@@ -420,7 +420,7 @@ pub fn render_swarm_gallery(
                 hidden,
                 if hidden == 1 { "" } else { "s" }
             ),
-            Style::default().fg(Color::Rgb(140, 140, 150)),
+            Style::default().fg(Color::Rgb(168, 168, 168)),
         )));
     }
 
@@ -432,7 +432,7 @@ mod tests {
     use super::*;
 
     fn tile(name: &str, body: &[&str]) -> SwarmTile {
-        SwarmTile::new(name, "running", Color::Rgb(255, 200, 100))
+        SwarmTile::new(name, "running", Color::Rgb(255, 175, 0))
             .with_body(body.iter().map(|s| s.to_string()).collect())
     }
 

@@ -444,7 +444,7 @@ fn resume_todo_dots_follow_item_statuses() {
         rgb(129, 199, 132),
         rgb(255, 213, 79),
         rgb(140, 140, 140),
-        rgb(80, 80, 80),
+        rgb(118, 118, 118),
     ]) {
         assert_eq!(dot.content, "●");
         assert_eq!(dot.style.fg, Some(color));

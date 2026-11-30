@@ -92,8 +92,8 @@ impl RuntimeRow {
 }
 
 fn runtime_rows(data: &InfoWidgetData) -> Vec<RuntimeRow> {
-    let accent = rgb(140, 180, 255);
-    let muted = rgb(140, 140, 150);
+    let accent = rgb(95, 175, 215);
+    let muted = rgb(168, 168, 168);
     let mut rows = Vec::new();
 
     let is_openai = data

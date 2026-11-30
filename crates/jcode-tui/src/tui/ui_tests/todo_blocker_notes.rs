@@ -26,7 +26,7 @@ fn pause_footer_is_cell_bounded_and_clears_when_resolved() {
         assert!(lines.iter().all(|line| line.width() <= usize::from(width)));
         if width > 0 {
             for line in &lines {
-                assert_eq!(line.style.fg, Some(rgb(225, 180, 80)));
+                assert_eq!(line.style.fg, Some(rgb(215, 135, 0)));
             }
         }
         if width >= 80 {
@@ -84,7 +84,7 @@ fn blocker_footer_renders_immediately_above_input() {
         .take("✋ Needs".width())
         .filter(|cell| !cell.symbol().trim().is_empty())
     {
-        assert_eq!(cell.fg, rgb(225, 180, 80));
+        assert_eq!(cell.fg, rgb(215, 135, 0));
     }
 }
 

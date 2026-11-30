@@ -5,9 +5,9 @@ fn dm_group_only_total_tokens_use_severity_color() {
     markdown::set_center_code_blocks(false);
     for (each, expected_color) in [
         (1_999usize, rgb(118, 118, 118)),
-        (2_000, rgb(214, 184, 92)),
-        (5_999, rgb(214, 184, 92)),
-        (6_000, rgb(224, 118, 118)),
+        (2_000, rgb(215, 135, 0)),
+        (5_999, rgb(215, 135, 0)),
+        (6_000, rgb(215, 95, 95)),
     ] {
         let messages = [
             DisplayMessage::swarm("DM from fox", "a".repeat(each * 4)),

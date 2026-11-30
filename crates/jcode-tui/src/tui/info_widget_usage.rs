@@ -50,7 +50,7 @@ pub(super) fn render_usage_widget(data: &InfoWidgetData, inner: Rect) -> Framed 
                 format_tokens(info.input_tokens),
                 format_tokens(info.output_tokens)
             ),
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(rgb(168, 168, 168)),
         )])])
         .title(frame::label("Copilot tokens"))
         .footer(frame::dim(token_output_share(info))),
@@ -60,13 +60,13 @@ pub(super) fn render_usage_widget(data: &InfoWidgetData, inner: Rect) -> Framed 
                 format_tokens(info.input_tokens),
                 format_tokens(info.output_tokens)
             ),
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(rgb(168, 168, 168)),
         )])])
         .title(Line::from(vec![
-            Span::styled("💰 ", Style::default().fg(rgb(140, 180, 255))),
+            Span::styled("💰 ", Style::default().fg(rgb(95, 175, 215))),
             Span::styled(
                 format!("${:.4}", info.total_cost),
-                Style::default().fg(rgb(180, 180, 190)).bold(),
+                Style::default().fg(rgb(168, 168, 168)).bold(),
             ),
         ]))
         .footer(frame::dim(cost_rate(info))),
@@ -207,7 +207,7 @@ pub(super) fn render_usage_compact(
                 format_tokens(info.input_tokens),
                 format_tokens(info.output_tokens)
             ),
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(rgb(168, 168, 168)),
         )])];
     }
 
@@ -238,7 +238,7 @@ pub(super) fn render_usage_compact(
         lines.push(Line::from(vec![Span::styled(
             header,
             Style::default()
-                .fg(rgb(140, 140, 150))
+                .fg(rgb(168, 168, 168))
                 .add_modifier(ratatui::style::Modifier::DIM),
         )]));
     }
@@ -336,11 +336,11 @@ pub(crate) fn render_labeled_bar(
 /// Color for a limit with `left_pct` remaining, shared by every usage bar.
 pub(crate) fn limit_color(left_pct: u8) -> Color {
     if left_pct <= 20 {
-        rgb(255, 100, 100)
+        rgb(215, 95, 95)
     } else if left_pct <= 50 {
-        rgb(255, 200, 100)
+        rgb(255, 175, 0)
     } else {
-        rgb(100, 200, 100)
+        rgb(175, 175, 95)
     }
 }
 
@@ -403,7 +403,7 @@ impl LimitBar<'_> {
                 color,
                 vec![
                     Span::styled(percentage, Style::default().fg(color)),
-                    Span::styled(countdown, Style::default().fg(rgb(110, 110, 125))),
+                    Span::styled(countdown, Style::default().fg(rgb(118, 118, 118))),
                 ],
             );
         }
@@ -471,7 +471,7 @@ fn bar_line(
     );
 
     let mut spans = vec![
-        Span::styled(padded_label, Style::default().fg(rgb(140, 140, 150))),
+        Span::styled(padded_label, Style::default().fg(rgb(168, 168, 168))),
         Span::styled("▰".repeat(filled), Style::default().fg(color)),
         Span::styled("▱".repeat(empty), Style::default().fg(rgb(50, 50, 60))),
     ];
@@ -486,12 +486,12 @@ mod tests {
     #[test]
     fn inline_limit_bar_reuses_widget_colors_and_compacts_without_bar() {
         for (left, expected_color) in [
-            (100, rgb(100, 200, 100)),
-            (51, rgb(100, 200, 100)),
-            (50, rgb(255, 200, 100)),
-            (21, rgb(255, 200, 100)),
-            (20, rgb(255, 100, 100)),
-            (0, rgb(255, 100, 100)),
+            (100, rgb(175, 175, 95)),
+            (51, rgb(175, 175, 95)),
+            (50, rgb(255, 175, 0)),
+            (21, rgb(255, 175, 0)),
+            (20, rgb(215, 95, 95)),
+            (0, rgb(215, 95, 95)),
         ] {
             for used in [false, true] {
                 let spans = render_inline_limit_bar(left, 4, used);
@@ -603,7 +603,7 @@ mod tests {
 
         assert!(line_text(&left).contains("15% left"));
         assert!(line_text(&used).contains("85% used"));
-        assert_eq!(left.spans[1].style.fg, Some(rgb(255, 100, 100)));
+        assert_eq!(left.spans[1].style.fg, Some(rgb(215, 95, 95)));
         assert_eq!(used.spans[1].style.fg, left.spans[1].style.fg);
     }
 

@@ -234,23 +234,23 @@ fn status_icon(status: &str, blocked: bool) -> (&'static str, Color) {
         return ("⊘", rgb(180, 140, 100));
     }
     match status {
-        "completed" => ("✓", rgb(100, 180, 100)),
-        "in_progress" => ("▶", rgb(255, 200, 100)),
+        "completed" => ("✓", rgb(175, 175, 95)),
+        "in_progress" => ("▶", rgb(255, 175, 0)),
         "cancelled" => ("✗", rgb(150, 90, 90)),
-        _ => ("○", rgb(120, 120, 130)),
+        _ => ("○", rgb(118, 118, 118)),
     }
 }
 
 /// Leading marker (glyph + color) and the text color used for a change line.
 fn change_marker(kind: &TodoChangeKind) -> (&'static str, Color, Color) {
     match kind {
-        TodoChangeKind::CompletelyBlocked => ("✋", rgb(225, 165, 90), rgb(225, 165, 90)),
-        TodoChangeKind::Added => ("+", rgb(100, 180, 100), rgb(190, 200, 195)),
+        TodoChangeKind::CompletelyBlocked => ("✋", rgb(215, 135, 0), rgb(215, 135, 0)),
+        TodoChangeKind::Added => ("+", rgb(175, 175, 95), rgb(190, 200, 195)),
         TodoChangeKind::Removed => ("-", rgb(200, 110, 100), rgb(120, 120, 125)),
         TodoChangeKind::StatusChanged { to, blocked } => {
             let (icon, color) = status_icon(to, *blocked);
             let text = if to == "completed" || to == "cancelled" {
-                rgb(120, 120, 130)
+                rgb(118, 118, 118)
             } else {
                 rgb(190, 195, 205)
             };
@@ -364,7 +364,7 @@ pub(super) fn render_todo_change_lines(
                 Span::raw(indent.to_string()),
                 Span::styled(
                     format!("+{} more", remaining),
-                    Style::default().fg(rgb(110, 110, 120)),
+                    Style::default().fg(rgb(118, 118, 118)),
                 ),
             ]),
             width as usize,

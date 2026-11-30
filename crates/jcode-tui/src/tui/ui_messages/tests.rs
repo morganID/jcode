@@ -256,8 +256,8 @@ fn usage_card_styles_heading_and_account_statuses() {
         assert!(span.style.add_modifier.contains(Modifier::BOLD));
     }
     for (status, color) in [
-        (" · available", rgb(100, 220, 170)),
-        (" · 70% used", rgb(255, 200, 100)),
+        (" · available", rgb(0, 215, 95)),
+        (" · 70% used", rgb(255, 175, 0)),
         (" · hard limit", Color::Red),
         (" · error", Color::Red),
     ] {
@@ -309,10 +309,10 @@ fn usage_card_compacts_long_summary_without_mutating_report() {
 fn usage_card_colors_utilization_and_dims_empty_bars_and_countdowns() {
     use ratatui::style::Modifier;
     for (percent, color) in [
-        (0, rgb(100, 220, 170)),
-        (69, rgb(100, 220, 170)),
-        (70, rgb(255, 200, 100)),
-        (89, rgb(255, 200, 100)),
+        (0, rgb(0, 215, 95)),
+        (69, rgb(0, 215, 95)),
+        (70, rgb(255, 175, 0)),
+        (89, rgb(255, 175, 0)),
         (90, Color::Red),
         (100, Color::Red),
     ] {
@@ -365,7 +365,7 @@ fn usage_card_highlights_reset_counts_and_handles_empty_reports() {
                 Some(if count == 0 {
                     dim_color()
                 } else {
-                    rgb(100, 220, 170)
+                    rgb(0, 215, 95)
                 })
             );
             assert!(
@@ -906,7 +906,7 @@ fn render_background_task_failure_is_compact() {
         lines[0]
             .spans
             .iter()
-            .any(|span| span.content.contains('✗') && span.style.fg == Some(rgb(220, 100, 100)))
+            .any(|span| span.content.contains('✗') && span.style.fg == Some(rgb(215, 95, 95)))
     );
     assert!(
         lines[1]
@@ -989,7 +989,7 @@ fn render_background_task_success_is_compact_and_preserves_raw_output() {
     assert!(!plain.contains('╭') && !plain.contains('│') && !plain.contains('╰'));
     assert!(
         lines[0].spans.iter().any(|span| {
-            span.content.contains('✓') && span.style.fg == Some(rgb(120, 210, 140))
+            span.content.contains('✓') && span.style.fg == Some(rgb(175, 175, 95))
         })
     );
     assert!(
@@ -3316,7 +3316,7 @@ fn render_tool_message_failures_keep_normal_headers_and_muted_reasons() {
             assert!(header.contains(intent.unwrap_or(description)), "{header}");
             assert!(!header.contains("permission denied"));
             assert!(lines[0].spans.iter().any(
-                |span| span.content.contains("✗") && span.style.fg == Some(rgb(220, 100, 100))
+                |span| span.content.contains("✗") && span.style.fg == Some(rgb(215, 95, 95))
             ));
             assert!(
                 lines[0]

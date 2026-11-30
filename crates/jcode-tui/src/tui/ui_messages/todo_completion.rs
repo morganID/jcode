@@ -332,7 +332,7 @@ mod tests {
                 assert_eq!(lines[0].to_string(), "✓ Todo completion  ●");
                 assert!(
                     lines[0].spans.iter().any(
-                        |span| span.content == "●" && span.style.fg == Some(rgb(100, 180, 100))
+                        |span| span.content == "●" && span.style.fg == Some(rgb(175, 175, 95))
                     )
                 );
             }

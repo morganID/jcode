@@ -15,7 +15,7 @@ pub(super) fn command_suggestion_lines(
     let mut lines = Vec::new();
     if suggestions.len() == 1 {
         let (cmd, desc) = &suggestions[0];
-        let base = Style::default().fg(rgb(255, 213, 128));
+        let base = Style::default().fg(rgb(215, 135, 0));
         let mut spans = highlight(cmd, base);
         spans.push(Span::styled(format!("  {}", desc), base));
         lines.push(Line::from(spans));
@@ -36,14 +36,14 @@ pub(super) fn command_suggestion_lines(
         for (i, (cmd, desc)) in limited.iter().enumerate() {
             let is_selected = i == selected_visible;
             let description_style = if is_selected {
-                Style::default().fg(rgb(255, 213, 128))
+                Style::default().fg(rgb(215, 135, 0))
             } else {
                 Style::default().fg(dim_color())
             };
             let command_style = if is_selected {
-                Style::default().fg(rgb(255, 213, 128))
+                Style::default().fg(rgb(215, 135, 0))
             } else {
-                Style::default().fg(rgb(128, 203, 196))
+                Style::default().fg(rgb(95, 135, 135))
             };
             let mut spans = highlight(cmd, command_style);
             spans.push(Span::styled(format!("  {}", desc), description_style));

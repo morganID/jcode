@@ -131,7 +131,7 @@ fn image_tags_are_colored_without_changing_input_geometry() {
                 segments[index].text
             );
             for span in spans {
-                if span.style.fg == Some(rgb(102, 204, 221)) {
+                if span.style.fg == Some(rgb(95, 175, 215)) {
                     assert!(span.style.add_modifier.contains(Modifier::BOLD));
                     highlighted.push_str(&span.content);
                 }
@@ -171,9 +171,9 @@ fn image_tags_warn_when_payload_is_missing() {
         assert_eq!(
             tag.style.fg,
             Some(if index == 1 {
-                rgb(102, 204, 221)
+                rgb(95, 175, 215)
             } else {
-                rgb(255, 193, 7)
+                rgb(215, 135, 0)
             })
         );
     }
@@ -214,7 +214,7 @@ fn live_processing_line_uses_real_tokens_transport_and_tool_intent() {
         "stale websocket-opening detail should not show once streaming: {streaming_text}"
     );
     let stalled_line = live_processing_status_line(&status, Some(5.0), "⠋");
-    assert_eq!(stalled_line.spans[1].style.fg, Some(rgb(255, 193, 7)));
+    assert_eq!(stalled_line.spans[1].style.fg, Some(rgb(215, 135, 0)));
     status.stream_message_ended = true;
     let finalizing_text = live_processing_status_line(&status, Some(5.0), "⠋").to_string();
     assert!(finalizing_text.contains("finalizing…"), "{finalizing_text}");
@@ -288,10 +288,10 @@ fn overscroll_context_shows_small_bar_and_counts_and_compacts_when_narrow() {
         }
     }
     for (used, limit, expected, color) in [
-        (0, 0, "0%", rgb(100, 200, 100)),
-        (50, 100, "50%", rgb(255, 200, 100)),
-        (80, 100, "80%", rgb(255, 100, 100)),
-        (200, 100, "100%", rgb(255, 100, 100)),
+        (0, 0, "0%", rgb(175, 175, 95)),
+        (50, 100, "50%", rgb(255, 175, 0)),
+        (80, 100, "80%", rgb(215, 95, 95)),
+        (200, 100, "100%", rgb(215, 95, 95)),
     ] {
         let span = overscroll_context_percentage(used, limit);
         assert_eq!(span.content, expected);
@@ -833,7 +833,7 @@ fn shell_mode_hint_reflects_execution_target() {
 
 #[test]
 fn shell_mode_color_is_distinct() {
-    assert_eq!(shell_mode_color(), rgb(110, 214, 151));
+    assert_eq!(shell_mode_color(), rgb(215, 135, 95));
 }
 
 #[test]

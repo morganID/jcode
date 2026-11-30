@@ -516,53 +516,35 @@ fn test_scroll_down_past_bottom_does_not_accumulate_phantom_offset() {
 }
 
 #[test]
-fn test_scroll_acceleration_multiplier_scales_with_flick_speed() {
+fn test_scroll_acceleration_is_disabled() {
     use std::time::Duration;
-    // A fast flick (short gap between wheel events) gets a subtle 2x boost; a
-    // slow, deliberate notch stays at 1x for precise positioning.
-    assert_eq!(
-        App::scroll_acceleration_multiplier(Duration::from_millis(10)),
-        2
-    );
-    assert_eq!(
-        App::scroll_acceleration_multiplier(Duration::from_millis(100)),
-        1
-    );
-    assert_eq!(
-        App::scroll_acceleration_multiplier(Duration::from_millis(200)),
-        1
-    );
-    assert_eq!(
-        App::scroll_acceleration_multiplier(Duration::from_secs(5)),
-        1
-    );
+    // Droid-style scrolling stays one row per notch regardless of flick speed.
+    for gap in [
+        Duration::from_millis(10),
+        Duration::from_millis(100),
+        Duration::from_millis(200),
+        Duration::from_secs(5),
+    ] {
+        assert_eq!(App::scroll_acceleration_multiplier(gap), 1);
+    }
 }
 
 #[test]
-fn test_fast_flick_enqueues_more_lines_than_a_slow_notch() {
+fn test_fast_flick_and_slow_notch_commit_the_same_single_row() {
     use std::time::Duration;
-    // "Scroll power": the lines committed per wheel notch scale with flick speed
-    // (shorter inter-event gap => bigger multiplier => more lines), capped so the
-    // hardest flick stays controllable. Shared by the chat and /resume preview.
     let fast = App::scroll_intent_lines(App::scroll_acceleration_multiplier(
         Duration::from_millis(10),
     ));
     let slow = App::scroll_intent_lines(App::scroll_acceleration_multiplier(
         Duration::from_millis(400),
     ));
-    assert!(
-        fast > slow,
-        "a fast flick commits more lines than a slow notch ({fast} > {slow})"
-    );
-    assert_eq!(slow, 3, "a deliberate notch uses the base intent");
-    // Even a maximum-velocity multiplier stays within the controllable cap.
-    assert!(App::scroll_intent_lines(8) <= 5, "intent is capped");
+    assert_eq!(fast, 1);
+    assert_eq!(slow, 1);
+    assert_eq!(App::scroll_intent_lines(8), 1, "intent is capped at one row");
 }
 
 #[test]
-fn test_momentum_drain_decelerates_to_one_line() {
-    // The drain rate eases out: a large queue glides several lines per frame,
-    // decelerating to a single line as it empties (natural momentum decay).
+fn test_momentum_drain_is_always_one_line() {
     let mut app = create_test_app();
     app.mouse_scroll_queue = 40;
     let big = app.mouse_scroll_drain_amount();
@@ -573,11 +555,9 @@ fn test_momentum_drain_decelerates_to_one_line() {
     app.mouse_scroll_queue = 0;
     let empty = app.mouse_scroll_drain_amount();
 
-    assert!(
-        big > small,
-        "large momentum should drain faster ({big} > {small})"
-    );
-    assert_eq!(tail, 1, "the last line should drain one at a time");
+    assert_eq!(big, 1);
+    assert_eq!(small, 1);
+    assert_eq!(tail, 1);
     let _ = empty;
 }
 

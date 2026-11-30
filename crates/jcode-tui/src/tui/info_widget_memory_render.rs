@@ -30,7 +30,7 @@ pub(super) fn render_memory_widget(data: &InfoWidgetData, inner: Rect) -> Framed
                     ),
                     max_width,
                 ),
-                Style::default().fg(rgb(120, 120, 130)),
+                Style::default().fg(rgb(118, 118, 118)),
             ))
         });
 
@@ -59,7 +59,7 @@ pub(super) fn render_memory_widget(data: &InfoWidgetData, inner: Rect) -> Framed
         };
         lines.push(Line::from(Span::styled(
             clip(&detail, max_width),
-            Style::default().fg(rgb(120, 120, 130)),
+            Style::default().fg(rgb(118, 118, 118)),
         )));
     }
     lines.truncate(inner.height as usize);
@@ -69,10 +69,10 @@ pub(super) fn render_memory_widget(data: &InfoWidgetData, inner: Rect) -> Framed
 fn render_memory_header_line(info: &MemoryInfo, max_width: usize) -> Line<'static> {
     let title = memory_count_label(info.total_count);
     Line::from(vec![
-        Span::styled("🧠 ", Style::default().fg(rgb(200, 150, 255))),
+        Span::styled("🧠 ", Style::default().fg(rgb(175, 175, 255))),
         Span::styled(
             clip(&title, max_width.saturating_sub(3).max(6)),
-            Style::default().fg(rgb(210, 210, 220)).bold(),
+            Style::default().fg(rgb(218, 218, 218)).bold(),
         ),
     ])
 }
@@ -210,14 +210,14 @@ fn memory_compact_summary(info: &MemoryInfo) -> String {
 
 fn memory_status_badge(activity: Option<&MemoryActivity>) -> (String, Color) {
     let Some(activity) = activity else {
-        return ("IDLE".to_string(), rgb(120, 120, 130));
+        return ("IDLE".to_string(), rgb(118, 118, 118));
     };
 
     if let Some(pipeline) = &activity.pipeline {
         let live_step = [
-            ("SEARCH", &pipeline.search, rgb(140, 180, 255)),
-            ("JEV", &pipeline.verify, rgb(255, 200, 100)),
-            ("INJECT", &pipeline.inject, rgb(200, 150, 255)),
+            ("SEARCH", &pipeline.search, rgb(95, 175, 215)),
+            ("JEV", &pipeline.verify, rgb(255, 175, 0)),
+            ("INJECT", &pipeline.inject, rgb(175, 175, 255)),
             ("UPDATE", &pipeline.maintain, rgb(120, 220, 180)),
         ]
         .into_iter()
@@ -231,7 +231,7 @@ fn memory_status_badge(activity: Option<&MemoryActivity>) -> (String, Color) {
                     label.to_string()
                 },
                 if matches!(status, StepStatus::Error) {
-                    rgb(255, 100, 100)
+                    rgb(215, 95, 95)
                 } else {
                     color
                 },
@@ -239,18 +239,18 @@ fn memory_status_badge(activity: Option<&MemoryActivity>) -> (String, Color) {
         }
 
         if memory_recent_done(activity) {
-            return ("DONE".to_string(), rgb(100, 200, 100));
+            return ("DONE".to_string(), rgb(175, 175, 95));
         }
     }
 
     match &activity.state {
-        MemoryState::Idle => ("IDLE".to_string(), rgb(120, 120, 130)),
-        MemoryState::Embedding => ("SEARCH".to_string(), rgb(140, 180, 255)),
-        MemoryState::SidecarChecking { .. } => ("JEV".to_string(), rgb(255, 200, 100)),
-        MemoryState::FoundRelevant { .. } => ("READY".to_string(), rgb(100, 200, 100)),
-        MemoryState::Extracting { .. } => ("SAVE".to_string(), rgb(200, 150, 255)),
+        MemoryState::Idle => ("IDLE".to_string(), rgb(118, 118, 118)),
+        MemoryState::Embedding => ("SEARCH".to_string(), rgb(95, 175, 215)),
+        MemoryState::SidecarChecking { .. } => ("JEV".to_string(), rgb(255, 175, 0)),
+        MemoryState::FoundRelevant { .. } => ("READY".to_string(), rgb(175, 175, 95)),
+        MemoryState::Extracting { .. } => ("SAVE".to_string(), rgb(175, 175, 255)),
         MemoryState::Maintaining { .. } => ("UPDATE".to_string(), rgb(120, 220, 180)),
-        MemoryState::ToolAction { .. } => ("TOOL".to_string(), rgb(140, 200, 255)),
+        MemoryState::ToolAction { .. } => ("TOOL".to_string(), rgb(95, 175, 215)),
     }
 }
 
@@ -286,7 +286,7 @@ fn render_memory_status_line(activity: &MemoryActivity, max_width: usize) -> Lin
     };
 
     let mut spans = vec![
-        Span::styled(prefix, Style::default().fg(rgb(120, 120, 130))),
+        Span::styled(prefix, Style::default().fg(rgb(118, 118, 118))),
         Span::styled(
             clip(&summary, available),
             Style::default().fg(badge_color).bold(),
@@ -295,7 +295,7 @@ fn render_memory_status_line(activity: &MemoryActivity, max_width: usize) -> Lin
 
     if show_age {
         spans.push(Span::styled(" · ", Style::default().fg(rgb(90, 90, 100))));
-        spans.push(Span::styled(age, Style::default().fg(rgb(120, 120, 130))));
+        spans.push(Span::styled(age, Style::default().fg(rgb(118, 118, 118))));
     }
 
     Line::from(spans)
@@ -466,11 +466,11 @@ fn render_memory_last_trace_line(
     }
 
     Some(Line::from(vec![
-        Span::styled("Trace: ", Style::default().fg(rgb(120, 120, 130))),
+        Span::styled("Trace: ", Style::default().fg(rgb(118, 118, 118))),
         Span::styled(format!("{} ", icon), Style::default().fg(color)),
         Span::styled(
             clip(&text, max_width.saturating_sub(7)),
-            Style::default().fg(rgb(160, 160, 170)),
+            Style::default().fg(rgb(168, 168, 168)),
         ),
     ]))
 }
@@ -485,37 +485,37 @@ fn render_memory_step_line(
     let (marker, marker_color, label_color, detail_color, fallback) = match status {
         StepStatus::Pending => (
             "·",
-            rgb(100, 100, 110),
-            rgb(140, 140, 150),
-            rgb(120, 120, 130),
+            rgb(118, 118, 118),
+            rgb(168, 168, 168),
+            rgb(118, 118, 118),
             Some("waiting"),
         ),
         StepStatus::Running => (
             current_memory_spinner_frame(),
-            rgb(255, 200, 100),
+            rgb(255, 175, 0),
             rgb(220, 220, 230),
-            rgb(255, 200, 100),
+            rgb(255, 175, 0),
             Some("running"),
         ),
         StepStatus::Done => (
             "✓",
-            rgb(100, 200, 100),
-            rgb(180, 180, 190),
-            rgb(160, 160, 170),
+            rgb(175, 175, 95),
+            rgb(168, 168, 168),
+            rgb(168, 168, 168),
             Some("done"),
         ),
         StepStatus::Error => (
             "!",
-            rgb(255, 100, 100),
+            rgb(215, 95, 95),
             rgb(220, 180, 180),
-            rgb(255, 140, 140),
+            rgb(215, 95, 95),
             Some("failed"),
         ),
         StepStatus::Skipped => (
             "-",
-            rgb(100, 100, 110),
-            rgb(120, 120, 130),
-            rgb(120, 120, 130),
+            rgb(118, 118, 118),
+            rgb(118, 118, 118),
+            rgb(118, 118, 118),
             Some("skipped"),
         ),
     };
@@ -528,7 +528,7 @@ fn render_memory_step_line(
         .saturating_sub(UnicodeWidthStr::width(marker))
         .saturating_sub(label.chars().count() + 4);
     let rail_color = if matches!(status, StepStatus::Running) {
-        rgb(255, 200, 100)
+        rgb(255, 175, 0)
     } else {
         rgb(80, 80, 92)
     };
@@ -544,7 +544,7 @@ fn render_memory_step_line(
                 Style::default().fg(label_color)
             },
         ),
-        Span::styled("  ", Style::default().fg(rgb(100, 100, 110))),
+        Span::styled("  ", Style::default().fg(rgb(118, 118, 118))),
         Span::styled(clip(&detail, available), Style::default().fg(detail_color)),
     ])
 }
@@ -635,17 +635,17 @@ pub(super) fn render_memory_compact(info: &MemoryInfo, inner_width: u16) -> Vec<
     let accent = if let Some(activity) = info.activity.as_ref() {
         memory_status_badge(Some(activity)).1
     } else if info.total_count > 0 {
-        rgb(160, 160, 170)
+        rgb(168, 168, 168)
     } else {
-        rgb(140, 200, 255)
+        rgb(95, 175, 215)
     };
 
     let mut spans = vec![
-        Span::styled("🧠 ", Style::default().fg(rgb(200, 150, 255))),
-        Span::styled(title, Style::default().fg(rgb(180, 180, 190)).bold()),
+        Span::styled("🧠 ", Style::default().fg(rgb(175, 175, 255))),
+        Span::styled(title, Style::default().fg(rgb(168, 168, 168)).bold()),
     ];
     if show_activity {
-        spans.push(Span::styled(" · ", Style::default().fg(rgb(100, 100, 110))));
+        spans.push(Span::styled(" · ", Style::default().fg(rgb(118, 118, 118))));
         spans.push(Span::styled(
             clip(&summary, summary_width.max(8)),
             Style::default().fg(accent),

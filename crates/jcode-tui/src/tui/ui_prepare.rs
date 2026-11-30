@@ -122,10 +122,6 @@ fn map_display_lines_to_logical_lines(
     Some(maps)
 }
 
-fn user_prompt_number_style(color: Color) -> Style {
-    Style::default().fg(color).bg(user_bg())
-}
-
 fn user_prompt_accent_style() -> Style {
     Style::default().fg(user_color()).bg(user_bg())
 }
@@ -194,13 +190,13 @@ fn push_user_prompt_lines(
     line_raw_overrides: &mut Vec<Option<WrappedLineMap>>,
     line_copy_offsets: &mut Vec<usize>,
     user_line_indices: &mut Vec<usize>,
-    prompt_num: usize,
-    num_color: Color,
+    _prompt_num: usize,
+    _num_color: Color,
     content: &str,
     align: ratatui::layout::Alignment,
 ) {
-    let prefix_width = unicode_width::UnicodeWidthStr::width(prompt_num.to_string().as_str())
-        + unicode_width::UnicodeWidthStr::width("› ");
+    // Droid marks user turns with a short orange bar, not a numbered `N›`.
+    let prefix_width = unicode_width::UnicodeWidthStr::width("> ");
     // Callers supply already projected user-facing content.
     let normalized = content.replace("\r\n", "\n").replace('\r', "\n");
     for (line_idx, content_line) in normalized.split('\n').enumerate() {
@@ -214,13 +210,7 @@ fn push_user_prompt_lines(
         }
 
         let prefix_spans = if is_first_line {
-            vec![
-                Span::styled(
-                    format!("{}", prompt_num),
-                    user_prompt_number_style(num_color),
-                ),
-                Span::styled("› ", user_prompt_accent_style()),
-            ]
+            vec![Span::styled("> ", user_prompt_accent_style())]
         } else {
             vec![Span::styled(
                 " ".repeat(prefix_width),
@@ -438,7 +428,7 @@ fn prepare_active_batch_progress(
         let mut header = vec![
             Span::styled(
                 format!("  {spinner} "),
-                Style::default().fg(rgb(255, 193, 94)),
+                Style::default().fg(rgb(215, 135, 0)),
             ),
             Span::styled("codemode", Style::default().fg(tool_color())),
         ];
@@ -468,7 +458,7 @@ fn prepare_active_batch_progress(
     };
 
     let centered = app.centered_mode();
-    let accent = rgb(255, 193, 94);
+    let accent = rgb(215, 135, 0);
     let spinner = super::activity_indicator(app.animation_elapsed(), 12.5);
     let block_width = if centered {
         super::centered_content_block_width(width, 96)
@@ -513,7 +503,7 @@ fn prepare_active_batch_progress(
                 hidden_completed += 1;
                 continue;
             }
-            crate::bus::BatchSubcallState::Failed => ("✗", rgb(220, 100, 100)),
+            crate::bus::BatchSubcallState::Failed => ("✗", rgb(215, 95, 95)),
         };
 
         lines.push(tools_ui::render_batch_subcall_line(
@@ -786,7 +776,7 @@ fn prepare_messages_inner(app: &dyn TuiState, width: u16, height: u16) -> Prepar
                             format!("{}[{}] ", pad, i + 1),
                             Style::default().fg(rgb(138, 180, 248)),
                         ),
-                        Span::styled(label.clone(), Style::default().fg(rgb(200, 200, 200))),
+                        Span::styled(label.clone(), Style::default().fg(rgb(218, 218, 218))),
                     ]
                 };
                 wrapped_lines.push(Line::from(spans).alignment(suggestion_align));

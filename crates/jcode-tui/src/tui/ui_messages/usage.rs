@@ -307,7 +307,7 @@ impl<'a> ProviderCard<'a> {
         const PERCENT: usize = 10; // " 100% left"
         let label_style = Style::default().fg(rgb(LABEL_STYLE.0, LABEL_STYLE.1, LABEL_STYLE.2));
         let value_style = Style::default().fg(rgb(VALUE_STYLE.0, VALUE_STYLE.1, VALUE_STYLE.2));
-        let countdown_style = Style::default().fg(rgb(110, 110, 125));
+        let countdown_style = Style::default().fg(rgb(118, 118, 118));
         let countdown = |reset: &str| format!("↻ {reset}");
         let widest = |f: &dyn Fn(&CardRow<'a>) -> Option<usize>| {
             self.rows.iter().filter_map(f).max().unwrap_or(0)
@@ -853,9 +853,9 @@ pub(crate) fn usage_utilization_style(percent: f32) -> Style {
     Style::default().fg(if percent >= 90.0 {
         Color::Red
     } else if percent >= 70.0 {
-        rgb(255, 200, 100)
+        rgb(255, 175, 0)
     } else {
-        rgb(100, 220, 170)
+        rgb(0, 215, 95)
     })
 }
 

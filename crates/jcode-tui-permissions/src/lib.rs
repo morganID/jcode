@@ -155,9 +155,9 @@ impl PermissionsApp {
             let cursor = if is_selected { "❯" } else { " " };
 
             let (urgency_icon, urgency_color) = match req.urgency {
-                Urgency::High => ("●", rgb(255, 100, 100)),
-                Urgency::Normal => ("●", rgb(255, 200, 100)),
-                Urgency::Low => ("○", rgb(120, 120, 130)),
+                Urgency::High => ("●", rgb(215, 95, 95)),
+                Urgency::Normal => ("●", rgb(255, 175, 0)),
+                Urgency::Low => ("○", rgb(118, 118, 118)),
             };
 
             let age = format_age(now - req.created_at);
@@ -167,13 +167,13 @@ impl PermissionsApp {
                     .fg(Color::White)
                     .add_modifier(Modifier::BOLD)
             } else {
-                Style::default().fg(rgb(180, 180, 190))
+                Style::default().fg(rgb(168, 168, 168))
             };
 
             let desc_style = if is_selected {
-                Style::default().fg(rgb(160, 160, 170))
+                Style::default().fg(rgb(168, 168, 168))
             } else {
-                Style::default().fg(rgb(120, 120, 130))
+                Style::default().fg(rgb(118, 118, 118))
             };
 
             let urgency_label = match req.urgency {
@@ -193,7 +193,7 @@ impl PermissionsApp {
                 Span::styled(
                     format!(" {} ", cursor),
                     Style::default().fg(if is_selected {
-                        rgb(140, 180, 255)
+                        rgb(95, 175, 215)
                     } else {
                         rgb(60, 60, 70)
                     }),
@@ -204,7 +204,7 @@ impl PermissionsApp {
                 ),
                 Span::styled(action_text, action_style),
                 Span::raw(padding),
-                Span::styled(format!("{} ", age), Style::default().fg(rgb(100, 100, 110))),
+                Span::styled(format!("{} ", age), Style::default().fg(rgb(118, 118, 118))),
             ]));
 
             let desc_text = truncate(&req.description, area.width.saturating_sub(8) as usize);
@@ -245,9 +245,9 @@ impl PermissionsApp {
         let mut lines: Vec<Line<'static>> = Vec::new();
 
         let label_style = Style::default()
-            .fg(rgb(140, 180, 255))
+            .fg(rgb(95, 175, 215))
             .add_modifier(Modifier::BOLD);
-        let value_style = Style::default().fg(rgb(180, 180, 190));
+        let value_style = Style::default().fg(rgb(168, 168, 168));
         let review = extract_permission_review(req);
 
         push_wrapped_field(
@@ -363,23 +363,23 @@ impl PermissionsApp {
 
         lines.push(Line::from(vec![
             Span::styled(" ID: ", label_style),
-            Span::styled(req.id.clone(), Style::default().fg(rgb(100, 100, 110))),
+            Span::styled(req.id.clone(), Style::default().fg(rgb(118, 118, 118))),
         ]));
 
         lines.push(Line::from(vec![
             Span::styled(" Created: ", label_style),
             Span::styled(
                 req.created_at.format("%Y-%m-%d %H:%M:%S UTC").to_string(),
-                Style::default().fg(rgb(100, 100, 110)),
+                Style::default().fg(rgb(118, 118, 118)),
             ),
         ]));
 
         if req.wait {
             lines.push(Line::from(vec![
-                Span::styled(" ⏳ ", Style::default().fg(rgb(255, 200, 100))),
+                Span::styled(" ⏳ ", Style::default().fg(rgb(255, 175, 0))),
                 Span::styled(
                     "Agent is waiting for this decision",
-                    Style::default().fg(rgb(255, 200, 100)),
+                    Style::default().fg(rgb(255, 175, 0)),
                 ),
             ]));
         }
@@ -390,7 +390,7 @@ impl PermissionsApp {
                 Span::styled(
                     " Deny reason: ",
                     Style::default()
-                        .fg(rgb(255, 100, 100))
+                        .fg(rgb(215, 95, 95))
                         .add_modifier(Modifier::BOLD),
                 ),
                 Span::styled(format!("{}▌", deny_text), Style::default().fg(Color::White)),
@@ -422,11 +422,11 @@ impl PermissionsApp {
                 let mut s = vec![
                     Span::styled(
                         format!(" {} ", key),
-                        Style::default().fg(rgb(30, 30, 35)).bg(rgb(140, 180, 255)),
+                        Style::default().fg(rgb(30, 30, 35)).bg(rgb(95, 175, 215)),
                     ),
                     Span::styled(
                         format!(" {} ", desc),
-                        Style::default().fg(rgb(140, 140, 150)),
+                        Style::default().fg(rgb(168, 168, 168)),
                     ),
                 ];
                 if i < help_items.len() - 1 {
@@ -457,7 +457,7 @@ impl PermissionsApp {
             Line::raw(""),
             Line::from(Span::styled(
                 "  No pending permission requests.",
-                Style::default().fg(rgb(120, 120, 130)),
+                Style::default().fg(rgb(118, 118, 118)),
             )),
             Line::raw(""),
             Line::from(Span::styled(
@@ -487,20 +487,20 @@ impl PermissionsApp {
         if self.approved_count > 0 {
             lines.push(Line::from(vec![Span::styled(
                 format!("  ✓ {} approved", self.approved_count),
-                Style::default().fg(rgb(100, 200, 100)),
+                Style::default().fg(rgb(175, 175, 95)),
             )]));
         }
         if self.denied_count > 0 {
             lines.push(Line::from(vec![Span::styled(
                 format!("  ✗ {} denied", self.denied_count),
-                Style::default().fg(rgb(255, 100, 100)),
+                Style::default().fg(rgb(215, 95, 95)),
             )]));
         }
 
         lines.push(Line::raw(""));
         lines.push(Line::from(Span::styled(
             "  Done! Press any key to exit.",
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(rgb(168, 168, 168)),
         )));
 
         frame.render_widget(Paragraph::new(lines), inner);

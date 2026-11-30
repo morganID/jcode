@@ -2812,9 +2812,17 @@ fn draw_inner(frame: &mut Frame, app: &dyn TuiState) {
     // This is critical on macOS terminals where ratatui's diff-based updates
     // can leave outdated content when layout dimensions change between frames
     // (e.g., diagram pane toggling, streaming text clearing, tool calls finishing).
-    // Uses Color::Reset (terminal default bg) so text selection highlighting works
-    // natively in all terminal emulators.
     clear_area(frame, area);
+    // Droid paints its own surface instead of inheriting the terminal profile.
+    // The measured factory-dark background is #1e1e1e (theme declares #1c1c1c).
+    // Widgets that set their own background still overwrite these cells.
+    for y in area.top()..area.bottom() {
+        for x in area.left()..area.right() {
+            if let Some(cell) = frame.buffer_mut().cell_mut((x, y)) {
+                cell.bg = Color::Rgb(30, 30, 30);
+            }
+        }
+    }
 
     if let Some(hash) = app.panel_image_preview() {
         panel_image_preview::draw_preview(frame, area, hash);
@@ -2935,7 +2943,8 @@ fn draw_inner(frame: &mut Frame, app: &dyn TuiState) {
     };
     let pane_enabled = app.diagram_pane_enabled();
     let pane_position = app.diagram_pane_position();
-    let has_side_panel_content = !swarm_page_active && app.side_panel().focused_page().is_some();
+    // Side panel is disabled for the droid-style layout; tool details stay inline.
+    let has_side_panel_content = false;
     let diff_mode = app.diff_mode();
     let has_file_diff_edits =
         !swarm_page_active && diff_mode.is_file() && app.has_display_edit_tool_messages();
@@ -3193,7 +3202,9 @@ fn draw_inner(frame: &mut Frame, app: &dyn TuiState) {
     // prepares a single width; the second width is only built at a visibility
     // transition. This is safe because narrow wraps at least as much as wide, so
     // "narrow fits" implies "wide fits".
-    let scrollbar_enabled = app.chat_native_scrollbar() && chat_area.width > 1;
+    // Droid relies on terminal-native scrolling; never reserve or paint an
+    // in-TUI scrollbar column.
+    let scrollbar_enabled = false;
     let initial_content_height;
     let (prepared, chat_scrollbar_visible) = if !scrollbar_enabled {
         let prepared_wide = prepare_at(wide_prepare_width);

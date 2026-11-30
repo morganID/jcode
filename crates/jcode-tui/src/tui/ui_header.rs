@@ -5,7 +5,6 @@ use super::{
 };
 use crate::auth::{AuthState, AuthStatus};
 use crate::tui::color_support::rgb;
-use crate::tui::connection_type_icon;
 use ratatui::prelude::*;
 #[path = "ui_header/account_router.rs"]
 mod account_router;
@@ -61,7 +60,7 @@ fn client_header_text(name: &str, icon: &str, connection: Option<&str>) -> Strin
 }
 
 fn model_header_span(model: String) -> Span<'static> {
-    Span::styled(model, Style::default().fg(rgb(255, 150, 200)).bold())
+    Span::styled(model, Style::default().fg(header_name_color()).bold())
 }
 
 fn model_is_placeholder(model: &str) -> bool {
@@ -79,6 +78,7 @@ fn model_header_line(
     upstream: Option<&str>,
     width: usize,
     placeholder: bool,
+    raw_model: Option<&str>,
 ) -> Line<'static> {
     use unicode_width::UnicodeWidthStr;
     let mut spans = Vec::new();
@@ -99,6 +99,12 @@ fn model_header_line(
         }
     }
     spans.push(model_header_span(nice_model.to_owned()));
+    if let Some(raw) = raw_model.filter(|raw| !raw.is_empty() && *raw != nice_model) {
+        let suffix = format!(" ({raw})");
+        if used + suffix.width() <= budget {
+            spans.push(Span::styled(suffix, Style::default().fg(dim_color())));
+        }
+    }
     if let Some(upstream) = upstream.filter(|_| !placeholder) {
         let suffix = format!(" via {upstream}");
         if used + suffix.width() <= budget {
@@ -160,6 +166,7 @@ pub(crate) fn build_preview_header(
             None,
             width as usize,
             model_is_placeholder(model),
+            Some(model),
         ));
     }
     // Resuming a local transcript runs in this client, so its version belongs
@@ -467,9 +474,9 @@ fn claude_version_segment(raw: &str, family: &str) -> Option<String> {
 
 fn auth_dot_color(state: AuthState) -> Color {
     match state {
-        AuthState::Available => rgb(100, 200, 100),
-        AuthState::Expired => rgb(255, 200, 100),
-        AuthState::NotConfigured => rgb(80, 80, 80),
+        AuthState::Available => rgb(175, 175, 95),
+        AuthState::Expired => rgb(255, 175, 0),
+        AuthState::NotConfigured => rgb(118, 118, 118),
     }
 }
 
@@ -716,7 +723,6 @@ fn build_persistent_header_with_auth(
     // (🌐/🔌) replaced it entirely, which hid the name icon for every remote
     // client. Keep the connection icon as a separate trailing hint instead.
     let icon = crate::id::session_icon(&session_name);
-    let connection_icon = connection_type_icon(app.connection_type().as_deref());
     let nice_model = header_model_display_name(&model, &app.provider_name());
     let align = Alignment::Left;
     let mut lines: Vec<Line> = Vec::new();
@@ -761,7 +767,7 @@ fn build_persistent_header_with_auth(
                 if compact_version_label(server) == compact_version_label(client)
         );
     let version_style = if version_mismatch {
-        Style::default().fg(rgb(255, 200, 100))
+        Style::default().fg(rgb(255, 175, 0))
     } else {
         Style::default().fg(dim_color())
     };
@@ -799,7 +805,7 @@ fn build_persistent_header_with_auth(
     }
 
     if !session_name.is_empty() {
-        let client_text = client_header_text(&session_name, icon, connection_icon);
+        let client_text = client_header_text(&session_name, icon, None);
         let mut spans = vec![Span::styled(
             client_text.clone(),
             Style::default().fg(dim_color()),
@@ -853,6 +859,7 @@ fn build_persistent_header_with_auth(
             upstream.as_deref(),
             w,
             model_is_placeholder,
+            Some(&model),
         ));
     }
 

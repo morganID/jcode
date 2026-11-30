@@ -26,7 +26,7 @@ use crate::tui::session_facts;
 use ratatui::{prelude::*, style::Modifier, widgets::Paragraph};
 
 fn shell_mode_color() -> Color {
-    rgb(110, 214, 151)
+    rgb(215, 135, 95) // droid toolName #d7875f for Bash mode
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -149,9 +149,9 @@ pub(super) fn draw_prompt_history_search_overlay(
     };
     const VISIBLE_LIMIT: usize = 8;
 
-    let accent = Style::default().fg(rgb(255, 213, 128));
+    let accent = Style::default().fg(rgb(215, 135, 0));
     let dim = Style::default().fg(dim_color());
-    let normal = Style::default().fg(rgb(128, 203, 196));
+    let normal = Style::default().fg(rgb(95, 135, 135));
 
     let mut lines: Vec<Line<'static>> = Vec::new();
     lines.push(Line::from(vec![
@@ -318,24 +318,25 @@ pub(super) fn send_mode_reserved_width(app: &dyn TuiState) -> usize {
 }
 
 pub(super) fn input_prompt(app: &dyn TuiState) -> (&'static str, Color) {
+    // Droid uses a single `>` marker. Mode is carried by color, not glyph.
     if app.login_input_hint().is_some() {
-        return (" login> ", accent_color());
+        return ("> ", accent_color());
     }
     let mode = composer_mode(app.input(), app.is_remote_mode());
     if mode.is_shell() {
-        ("$ ", shell_mode_color())
+        ("> ", shell_mode_color())
     } else if app.is_processing() {
-        ("… ", queued_color())
+        ("> ", queued_color())
     } else if app.active_skill().is_some() {
-        ("» ", accent_color())
+        ("> ", accent_color())
     } else {
         ("> ", user_color())
     }
 }
 
-pub(crate) fn input_prompt_len(app: &dyn TuiState, next_prompt: usize) -> usize {
+pub(crate) fn input_prompt_len(app: &dyn TuiState, _next_prompt: usize) -> usize {
     let (prompt_char, _) = input_prompt(app);
-    next_prompt.to_string().chars().count() + prompt_char.chars().count()
+    prompt_char.chars().count()
 }
 
 pub(crate) fn next_input_prompt_number(app: &dyn TuiState) -> usize {
@@ -356,7 +357,7 @@ pub(super) fn wrapped_input_line_count(
         return 1;
     }
 
-    let num_str = next_prompt.to_string();
+    let num_str = String::new(); // droid prompt has no numeric prefix
     let (prompt_char, caret_color) = input_prompt(app);
     let preview = app.voice_composer_preview();
     let (lines, _, _) = wrap_input_text_with_ghost(
@@ -812,7 +813,7 @@ pub(super) fn live_processing_status_line(
             };
             return Line::from(vec![Span::styled(
                 format!("{glyph} {} · {elapsed}", single_line(reason)),
-                Style::default().fg(rgb(225, 165, 90)),
+                Style::default().fg(rgb(215, 135, 0)),
             )]);
         }
     };
@@ -937,7 +938,7 @@ fn streaming_status_spans(
     spans.push(Span::styled(
         format!(" {}", status_text),
         Style::default().fg(if has_warning {
-            rgb(255, 193, 7)
+            rgb(215, 135, 0)
         } else {
             dim_color()
         }),
@@ -1191,9 +1192,6 @@ pub(crate) fn preview_overscroll_line_for_host(
     Line::from(spans).alignment(Alignment::Right)
 }
 
-/// Model name color on the overscroll status line.
-const OVERSCROLL_MODEL_PINK: Color = Color::Rgb(255, 135, 200);
-
 /// Raw facts for the overscroll status line, before width fitting.
 struct OverscrollFacts {
     /// Remote machine this session runs on (cloud VM or SSH host).
@@ -1251,7 +1249,7 @@ fn overscroll_fact_spans(
     facts: &OverscrollFacts,
     levels: OverscrollLevels,
 ) -> Vec<Vec<Span<'static>>> {
-    let muted = Style::default().fg(rgb(140, 140, 150));
+    let muted = Style::default().fg(rgb(168, 168, 168));
     let mut out: Vec<Vec<Span<'static>>> = Vec::new();
 
     let machine_spans = |levels: OverscrollLevels| -> Vec<Span<'static>> {
@@ -1271,7 +1269,7 @@ fn overscroll_fact_spans(
             }
             return spans;
         }
-        let cloud = Style::default().fg(rgb(170, 200, 255));
+        let cloud = Style::default().fg(rgb(95, 175, 215));
         let mut spans = vec![Span::styled("☁ ", cloud)];
         if levels.machine == 0 {
             spans.push(Span::styled(
@@ -1285,37 +1283,10 @@ fn overscroll_fact_spans(
         spans
     };
 
-    if let Some(dir) = &facts.dir {
-        let label = if levels.dir == 0 {
-            dir.clone()
-        } else {
-            dir.split(" → ")
-                .map(|path| path.rsplit('/').find(|seg| !seg.is_empty()).unwrap_or(path))
-                .collect::<Vec<_>>()
-                .join(" → ")
-        };
-        let mut group = machine_spans(levels);
-        if group.is_empty() {
-            group.push(Span::styled(" ", Style::default().fg(rgb(140, 180, 255))));
-        }
-        group.push(Span::styled(label, muted));
-        out.push(group);
-    } else if facts.machine.is_some() {
+    // Directory and branch now live in the header banner, so the bottom line
+    // keeps only runtime facts (git status, context, provider).
+    if facts.dir.is_none() && facts.machine.is_some() {
         out.push(machine_spans(levels));
-    }
-
-    if let Some(branch) = &facts.branch {
-        let label = match levels.branch {
-            0 => Some(branch.clone()),
-            1 => Some(overscroll_truncate_label(branch, 12)),
-            _ => None,
-        };
-        if let Some(label) = label {
-            out.push(vec![Span::styled(
-                format!(" {label}"),
-                Style::default().fg(rgb(150, 170, 140)),
-            )]);
-        }
     }
 
     if let Some(git) = &facts.git
@@ -1374,20 +1345,7 @@ fn overscroll_fact_spans(
         out.push(group);
     }
 
-    if let Some(model) = &facts.model {
-        let mut group = vec![Span::styled(
-            model.clone(),
-            Style::default().fg(OVERSCROLL_MODEL_PINK).bold(),
-        )];
-        if levels.model == 0
-            && let Some(effort) = &facts.effort
-            && !overscroll_model_already_includes_effort(model, effort)
-        {
-            group.push(Span::styled(format!(" {effort}"), muted));
-        }
-        out.push(group);
-    }
-
+    // Model and reasoning effort now live in the header banner.
     out
 }
 
@@ -1498,7 +1456,7 @@ fn overscroll_truncate_spans(spans: Vec<Span<'static>>, max_width: usize) -> Vec
         }
         break;
     }
-    out.push(Span::styled("…", Style::default().fg(rgb(100, 100, 110))));
+    out.push(Span::styled("…", Style::default().fg(rgb(118, 118, 118))));
     out
 }
 
@@ -1540,19 +1498,19 @@ fn overscroll_git_status_spans(
 ) -> Option<Vec<Span<'static>>> {
     let parts: Vec<(usize, &str, Color)> = match level {
         0 => vec![
-            (info.modified, "~", rgb(240, 200, 80)),
-            (info.staged, "+", rgb(100, 200, 100)),
-            (info.untracked, "?", rgb(140, 140, 150)),
-            (info.ahead, "↑", rgb(100, 200, 100)),
+            (info.modified, "~", rgb(215, 135, 0)),
+            (info.staged, "+", rgb(175, 175, 95)),
+            (info.untracked, "?", rgb(168, 168, 168)),
+            (info.ahead, "↑", rgb(175, 175, 95)),
             (info.behind, "↓", rgb(255, 140, 100)),
         ],
         1 => vec![
             (
                 info.modified + info.staged + info.untracked,
                 "±",
-                rgb(240, 200, 80),
+                rgb(215, 135, 0),
             ),
-            (info.ahead, "↑", rgb(100, 200, 100)),
+            (info.ahead, "↑", rgb(175, 175, 95)),
             (info.behind, "↓", rgb(255, 140, 100)),
         ],
         _ => return None,
@@ -1644,10 +1602,10 @@ fn overscroll_auth_label(
     match method {
         AuthMethod::Unknown => None,
         AuthMethod::ApiKey | AuthMethod::AnthropicApiKey | AuthMethod::OpenAIApiKey => {
-            Some(("API key", rgb(180, 180, 190)))
+            Some(("API key", rgb(168, 168, 168)))
         }
         AuthMethod::OpenRouterApiKey | AuthMethod::OpenCodeApiKey => {
-            Some(("API key", rgb(140, 180, 255)))
+            Some(("API key", rgb(95, 175, 215)))
         }
         AuthMethod::AnthropicOAuth => Some(("OAuth", rgb(255, 160, 100))),
         AuthMethod::OpenAIOAuth => Some(("OAuth", rgb(100, 200, 180))),
@@ -1739,11 +1697,11 @@ fn overscroll_context_percentage(used: usize, limit: usize) -> Span<'static> {
     // Match the info widget usage bar palette (based on remaining context).
     let left_pct = 100u16.saturating_sub(pct);
     let fill_color = if left_pct <= 20 {
-        rgb(255, 100, 100)
+        rgb(215, 95, 95)
     } else if left_pct <= 50 {
-        rgb(255, 200, 100)
+        rgb(255, 175, 0)
     } else {
-        rgb(100, 200, 100)
+        rgb(175, 175, 95)
     };
     Span::styled(format!("{}%", pct), Style::default().fg(fill_color).bold())
 }
@@ -1752,7 +1710,7 @@ fn overscroll_context_percentage(used: usize, limit: usize) -> Span<'static> {
 /// currently open session's draft, queue, selection, or cursor state.
 #[cfg(test)]
 pub(crate) fn draw_preview_input(frame: &mut Frame, area: Rect, next_prompt: usize) {
-    let number = next_prompt.to_string();
+    let number = String::new(); // droid prompt has no numeric prefix
     let prompt = "> ";
     let prompt_len = number.len() + prompt.len();
     let line_width = (area.width as usize).saturating_sub(prompt_len);
@@ -2136,9 +2094,9 @@ fn wrap_input_text_with_ghost<'a>(
                 .find(|(range, _)| range.contains(&position))
             {
                 let color = if *present {
-                    rgb(102, 204, 221)
+                    rgb(95, 175, 215)
                 } else {
-                    rgb(255, 193, 7)
+                    rgb(215, 135, 0)
                 };
                 Style::default().fg(color).bold()
             } else {
@@ -2178,7 +2136,7 @@ fn send_mode_indicator(app: &dyn TuiState) -> (&'static str, Color) {
     if mode.is_shell() {
         ("$", shell_mode_color())
     } else if app.next_prompt_new_session_armed() {
-        ("↗", rgb(120, 200, 255))
+        ("↗", rgb(95, 175, 215))
     } else if app.queue_mode() {
         ("⏳", queued_color())
     } else if let Some(ref conn) = app.connection_type() {
@@ -2188,7 +2146,8 @@ fn send_mode_indicator(app: &dyn TuiState) -> (&'static str, Color) {
         } else if lower.contains("subprocess") || lower.contains("cli") {
             ("󰆍", rgb(180, 160, 220))
         } else {
-            ("󰖟", rgb(140, 180, 255))
+            // No globe glyph for HTTP sessions; droid keeps the status line plain.
+            ("", asap_color())
         }
     } else {
         ("", asap_color())

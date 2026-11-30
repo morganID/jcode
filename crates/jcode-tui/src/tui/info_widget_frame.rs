@@ -32,7 +32,7 @@ pub(crate) fn dim(text: impl Into<String>) -> Span<'static> {
 pub(crate) fn more(hidden: usize) -> Span<'static> {
     Span::styled(
         format!("+{hidden} more"),
-        Style::default().fg(rgb(110, 110, 125)),
+        Style::default().fg(rgb(118, 118, 118)),
     )
 }
 

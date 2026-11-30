@@ -1683,7 +1683,7 @@ impl SessionPicker {
                 .border_style(Style::default().fg(empty_border_color));
             let body = vec![
                 Line::from(vec![
-                    Span::styled("⏳ ", Style::default().fg(rgb(255, 200, 100))),
+                    Span::styled("⏳ ", Style::default().fg(rgb(255, 175, 0))),
                     Span::styled(
                         message.to_string(),
                         Style::default()
@@ -1733,7 +1733,7 @@ impl SessionPicker {
         let preview_border_color = if self.focus == PaneFocus::Preview {
             rgb(130, 130, 160)
         } else {
-            rgb(70, 70, 70)
+            rgb(48, 48, 48)
         };
         let block = Block::default()
             .borders(Borders::ALL)
@@ -2114,7 +2114,7 @@ impl SessionPicker {
         if area.height == 0 {
             return;
         }
-        let accent = rgb(186, 139, 255);
+        let accent = rgb(215, 95, 0);
         let inner = area.inner(Margin {
             horizontal: 2,
             vertical: 1,
@@ -2163,8 +2163,8 @@ impl SessionPicker {
                 )
             } else {
                 (
-                    Style::default().fg(rgb(58, 62, 70)),
-                    Style::default().fg(rgb(170, 174, 182)).bg(rgb(58, 62, 70)),
+                    Style::default().fg(rgb(38, 38, 38)),
+                    Style::default().fg(rgb(170, 174, 182)).bg(rgb(38, 38, 38)),
                 )
             };
             vec![
@@ -2302,14 +2302,14 @@ impl SessionPicker {
 
             let cursor_char = if self.search_active { "▎" } else { "" };
             let search_line = Line::from(vec![
-                Span::styled(" 🔍 ", Style::default().fg(rgb(186, 139, 255))),
+                Span::styled(" 🔍 ", Style::default().fg(rgb(215, 95, 0))),
                 Span::styled(
                     &self.search_query,
                     Style::default()
                         .fg(Color::White)
                         .add_modifier(Modifier::BOLD),
                 ),
-                Span::styled(cursor_char, Style::default().fg(rgb(186, 139, 255))),
+                Span::styled(cursor_char, Style::default().fg(rgb(215, 95, 0))),
                 if self.search_active {
                     Span::styled("  Esc to clear", Style::default().fg(rgb(60, 60, 60)))
                 } else {
@@ -2375,7 +2375,7 @@ impl SessionPicker {
             Line::from(Span::styled(
                 "Enter/Y confirm · Esc/N cancel",
                 Style::default()
-                    .fg(rgb(255, 193, 7))
+                    .fg(rgb(215, 135, 0))
                     .add_modifier(Modifier::BOLD),
             )),
         ];
@@ -2385,7 +2385,7 @@ impl SessionPicker {
                     .title(" Explicit Claude takeover ")
                     .borders(Borders::ALL)
                     .border_type(BorderType::Rounded)
-                    .border_style(Style::default().fg(rgb(255, 193, 7))),
+                    .border_style(Style::default().fg(rgb(215, 135, 0))),
             )
             .wrap(ratatui::widgets::Wrap { trim: false });
         frame.render_widget(modal, area);

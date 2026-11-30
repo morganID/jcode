@@ -37,7 +37,7 @@ pub(super) fn draw_changelog_overlay(
             lines.push(Line::from(Span::styled(
                 heading,
                 Style::default()
-                    .fg(rgb(200, 200, 220))
+                    .fg(rgb(218, 218, 218))
                     .add_modifier(Modifier::BOLD),
             )));
             lines.push(Line::from(""));
@@ -72,7 +72,7 @@ pub(super) fn draw_changelog_overlay(
         .title(Span::styled(
             title,
             Style::default()
-                .fg(rgb(200, 200, 220))
+                .fg(rgb(218, 218, 218))
                 .add_modifier(Modifier::BOLD),
         ))
         .title_bottom(Line::from(Span::styled(
@@ -736,7 +736,7 @@ pub(super) fn draw_help_overlay(frame: &mut Frame, area: Rect, scroll: usize, ap
         .title(Span::styled(
             title,
             Style::default()
-                .fg(rgb(200, 200, 220))
+                .fg(rgb(218, 218, 218))
                 .add_modifier(Modifier::BOLD),
         ))
         .title_bottom(Line::from(Span::styled(
@@ -764,7 +764,7 @@ pub(super) fn draw_model_status_overlay(
     let title_style = Style::default()
         .fg(accent_color())
         .add_modifier(Modifier::BOLD);
-    let text_style = Style::default().fg(rgb(210, 210, 220));
+    let text_style = Style::default().fg(rgb(218, 218, 218));
     let dim_style = Style::default().fg(dim_color());
 
     let mut lines: Vec<Line<'static>> = Vec::new();

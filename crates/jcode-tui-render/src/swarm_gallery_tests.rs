@@ -1041,8 +1041,8 @@ fn compact_shows_agent_tally_node_counts_and_bar() {
     for span in &bar.spans {
         assert!(span.content.chars().all(|c| c == '▁'), "got: {bar_text:?}");
     }
-    assert_eq!(bar.spans[0].style.fg, Some(rgb(100, 200, 100)));
-    assert_eq!(bar.spans[1].style.fg, Some(rgb(255, 200, 100)));
+    assert_eq!(bar.spans[0].style.fg, Some(rgb(175, 175, 95)));
+    assert_eq!(bar.spans[1].style.fg, Some(rgb(255, 175, 0)));
 }
 
 #[test]

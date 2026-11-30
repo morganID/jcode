@@ -269,7 +269,7 @@ fn test_render_swarm_await_applies_semantic_span_styles() {
     assert_eq!(find_fg("Swarm await"), Some(rgb(145, 155, 175)));
     assert_eq!(find_fg(" · "), Some(dim_color()));
     assert_eq!(find_fg(", "), Some(dim_color()));
-    assert_eq!(find_fg("timed out"), Some(rgb(225, 180, 80)));
+    assert_eq!(find_fg("timed out"), Some(rgb(215, 135, 0)));
     assert_eq!(find_fg("0/2 matched"), Some(rgb(155, 165, 180)));
     assert_eq!(find_fg("1 failed"), Some(rgb(225, 105, 105)));
     assert_eq!(find_fg("1 completed"), Some(rgb(105, 205, 165)));

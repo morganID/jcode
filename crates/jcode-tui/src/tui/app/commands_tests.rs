@@ -233,7 +233,7 @@ mod colors {
             );
         }
         assert!(
-            output.contains("#8ab4f8"),
+            output.contains("#d75f00"),
             "listing should show hex values: {output}"
         );
     }

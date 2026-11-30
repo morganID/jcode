@@ -272,9 +272,9 @@ pub(crate) fn agent_roster_spans(
 
 fn agent_state_mark(status: &str) -> Option<(&'static str, Color)> {
     match status {
-        "waiting" => Some(("◷", rgb(225, 165, 90))),
+        "waiting" => Some(("◷", rgb(215, 135, 0))),
         "failed" | "crashed" => Some(("✗", todo_failure_color())),
-        "blocked" | "waiting_network" | "running_stale" => Some(("⏸", rgb(225, 165, 90))),
+        "blocked" | "waiting_network" | "running_stale" => Some(("⏸", rgb(215, 135, 0))),
         "stopped" => Some(("◼", todo_meta_color())),
         _ => None,
     }
@@ -343,11 +343,11 @@ fn pip_span(todo: &crate::todo::TodoItem) -> Span<'static> {
 
 fn status_pip_span(status: &str) -> Span<'static> {
     let (glyph, color) = match status {
-        "requires_user_auth" => ("✋", rgb(225, 165, 90)),
-        "blocked" => ("⊘", rgb(225, 165, 90)),
-        "completed" => ("●", rgb(100, 180, 100)),
+        "requires_user_auth" => ("✋", rgb(215, 135, 0)),
+        "blocked" => ("⊘", rgb(215, 135, 0)),
+        "completed" => ("●", rgb(175, 175, 95)),
         "in_progress" => ("●", asap_color()),
-        "self_in_progress" => ("●", rgb(255, 200, 100)),
+        "self_in_progress" => ("●", rgb(255, 175, 0)),
         _ => ("○", rgb(90, 90, 105)),
     };
     Span::styled(glyph, Style::default().fg(color))
@@ -524,7 +524,7 @@ fn lane_agent_chip(
             if todo_pip_status(todo) == "self_in_progress" && !seen.iter().any(|key| key == "@self")
             {
                 seen.push("@self".to_string());
-                spans.push(Span::styled("you", Style::default().fg(rgb(255, 200, 100))));
+                spans.push(Span::styled("you", Style::default().fg(rgb(255, 175, 0))));
             }
             continue;
         }
@@ -601,7 +601,7 @@ fn phase_style(index: usize, current: Option<usize>) -> Style {
 }
 
 fn later_phase_color() -> Color {
-    rgb(105, 100, 135)
+    rgb(175, 175, 255)
 }
 
 /// Group name (styled like its phase label) followed by the worker emoji.
@@ -707,7 +707,7 @@ fn lane_note_spans(
     {
         return vec![Span::styled(
             "Needs your login",
-            Style::default().fg(rgb(225, 165, 90)),
+            Style::default().fg(rgb(215, 135, 0)),
         )];
     }
     let meta = Style::default().fg(todo_meta_color());
@@ -748,7 +748,7 @@ fn lane_note_spans(
             .unwrap_or_else(|| "needs input".into());
         return vec![Span::styled(
             format!("⏸ {reason}"),
-            Style::default().fg(rgb(225, 165, 90)),
+            Style::default().fg(rgb(215, 135, 0)),
         )];
     }
     if let Some(agent) = assigned.iter().find(|agent| agent.status == "waiting") {
@@ -765,7 +765,7 @@ fn lane_note_spans(
                 jcode_tui_render::swarm_gallery::humanize_age(age)
             ));
         }
-        return vec![Span::styled(note, Style::default().fg(rgb(225, 165, 90)))];
+        return vec![Span::styled(note, Style::default().fg(rgb(215, 135, 0)))];
     }
     let Some(agent) = lane_live_agent(lane_todos, agents) else {
         return Vec::new();
@@ -788,7 +788,7 @@ fn lane_note_spans(
                     "quiet {}",
                     jcode_tui_render::swarm_gallery::humanize_age(age)
                 ),
-                Style::default().fg(rgb(225, 165, 90)),
+                Style::default().fg(rgb(215, 135, 0)),
             ));
         } else if age >= 2 {
             spans.push(Span::styled(
@@ -847,7 +847,7 @@ const MIN_TITLE_CELLS: usize = 8;
 /// A lane's titles in order (`a, b, c`), coloured by status, each capped to a
 /// fair share of the row so every task stays visible.
 fn lane_titles_spans(lane_todos: &[&crate::todo::TodoItem], width: usize) -> Vec<Span<'static>> {
-    let comma = || Span::styled(", ", Style::default().fg(rgb(105, 100, 135)));
+    let comma = || Span::styled(", ", Style::default().fg(rgb(175, 175, 255)));
     let title = |todo: &crate::todo::TodoItem| -> Span<'static> {
         // Index 2 is the title. Trailing spans (blocker suffix) are shown in
         // the blocked footer; budgets below are sized from the title width.

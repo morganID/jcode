@@ -20,13 +20,13 @@ pub enum Tone {
 // jcode-tui-style default palette roles
 pub const INK: Color = Color::Reset;
 pub const MUTED: Color = Color::Rgb(140, 140, 140);
-pub const FAINT: Color = Color::Rgb(120, 120, 120);
-pub const GOOD: Color = Color::Rgb(100, 200, 100);
-pub const WARN: Color = Color::Rgb(255, 200, 100);
-pub const BAD: Color = Color::Rgb(255, 100, 100);
-pub const BORDER: Color = Color::Rgb(100, 100, 110);
-pub const ACCENT: Color = Color::Rgb(186, 139, 255);
-pub const SELECTION: Color = Color::Rgb(60, 60, 80);
+pub const FAINT: Color = Color::Rgb(215, 135, 95);
+pub const GOOD: Color = Color::Rgb(175, 175, 95);
+pub const WARN: Color = Color::Rgb(255, 175, 0);
+pub const BAD: Color = Color::Rgb(215, 95, 95);
+pub const BORDER: Color = Color::Rgb(118, 118, 118);
+pub const ACCENT: Color = Color::Rgb(215, 95, 0);
+pub const SELECTION: Color = Color::Rgb(48, 48, 48);
 pub const HEADER: Color = Color::Rgb(190, 210, 235);
 
 pub type Spans = Vec<Span<'static>>;

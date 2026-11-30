@@ -15,13 +15,13 @@ fn account_priority_titles_and_normalized_colors_are_width_safe() {
         assert!(picker_render_width(&picker, available) <= available);
         assert!(display_width(&pad_left_display(&title, available)) <= available);
     }
-    let base = Color::Rgb(200, 200, 220);
+    let base = Color::Rgb(218, 218, 218);
     let bright = account_priority_color(base, 40, [40, 50, 90].into_iter());
     let middle = account_priority_color(base, 50, [40, 50, 90].into_iter());
     let dim = account_priority_color(base, 90, [40, 50, 90].into_iter());
     assert_eq!(bright, base);
-    assert_eq!(middle, Color::Rgb(160, 160, 176));
-    assert_eq!(dim, Color::Rgb(120, 120, 132));
+    assert_eq!(middle, Color::Rgb(174, 174, 174));
+    assert_eq!(dim, Color::Rgb(130, 130, 130));
     let indexed = Color::Indexed(239);
     assert_eq!(
         account_priority_color(indexed, 0, [0, 1].into_iter()),

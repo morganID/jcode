@@ -91,7 +91,7 @@ fn render_commits_at(data: &InfoWidgetData, inner: Rect, now: i64) -> Framed {
     if unpushed > 0 {
         framed = framed.footer_right(Span::styled(
             format!("↑{unpushed} unpushed"),
-            Style::default().fg(rgb(140, 180, 255)),
+            Style::default().fg(rgb(95, 175, 215)),
         ));
     }
     let hidden = info.recent_commits.len() - rows;
@@ -105,7 +105,7 @@ fn render_commits_at(data: &InfoWidgetData, inner: Rect, now: i64) -> Framed {
 
 fn commit_line(commit: &RecentCommit, width: usize, now: i64) -> Line<'static> {
     let marker = if commit.unpushed {
-        Span::styled("● ", Style::default().fg(rgb(140, 180, 255)))
+        Span::styled("● ", Style::default().fg(rgb(95, 175, 215)))
     } else {
         Span::styled("  ", Style::default())
     };
@@ -150,22 +150,22 @@ fn commit_line(commit: &RecentCommit, width: usize, now: i64) -> Line<'static> {
         Span::styled(
             subject,
             Style::default().fg(if commit.unpushed {
-                rgb(210, 210, 220)
+                rgb(218, 218, 218)
             } else {
-                rgb(160, 160, 170)
+                rgb(168, 168, 168)
             }),
         ),
         Span::raw(" ".repeat(pad)),
     ];
     if show_stat && let Some((a, r)) = stat {
         spans.push(Span::raw(" "));
-        spans.push(Span::styled(a, Style::default().fg(rgb(90, 170, 100))));
-        spans.push(Span::styled(r, Style::default().fg(rgb(200, 100, 95))));
+        spans.push(Span::styled(a, Style::default().fg(rgb(175, 175, 95))));
+        spans.push(Span::styled(r, Style::default().fg(rgb(215, 95, 95))));
     }
     if show_age {
         spans.push(Span::styled(
             format!(" {age}"),
-            Style::default().fg(rgb(120, 120, 130)),
+            Style::default().fg(rgb(118, 118, 118)),
         ));
     }
     let line = Line::from(spans);

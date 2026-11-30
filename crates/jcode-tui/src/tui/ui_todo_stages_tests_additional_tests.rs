@@ -5,7 +5,7 @@ fn self_owned_todos_have_amber_pips_and_you_badges() {
     let local = assigned(todo("local", "Local task", "in_progress", Some(1)), "@self");
     let unknown = todo("unknown", "Unknown task", "in_progress", Some(1));
     let worker = assigned(todo("worker", "Worker task", "in_progress", Some(1)), "fox");
-    let amber = Some(rgb(255, 200, 100));
+    let amber = Some(rgb(255, 175, 0));
     assert_eq!(pip_span(&local).style.fg, amber);
     assert_eq!(pip_span(&unknown).style.fg, Some(asap_color()));
     assert_eq!(pip_span(&worker).style.fg, Some(asap_color()));

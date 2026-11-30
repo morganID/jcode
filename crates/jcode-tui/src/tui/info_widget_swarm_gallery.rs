@@ -220,7 +220,7 @@ pub(crate) fn render_swarm_page_lines(
         .count();
 
     let mut out = vec![Line::from(vec![
-        Span::styled("🐝 ", Style::default().fg(Color::Rgb(255, 200, 100))),
+        Span::styled("🐝 ", Style::default().fg(Color::Rgb(255, 175, 0))),
         Span::styled(
             "swarm",
             Style::default().fg(Color::Rgb(230, 230, 240)).bold(),
@@ -432,12 +432,12 @@ fn render_swarm_tree_row(
     let mut spans = vec![
         Span::styled(
             if selected { "▸ " } else { "  " },
-            Style::default().fg(Color::Rgb(255, 200, 100)),
+            Style::default().fg(Color::Rgb(255, 175, 0)),
         ),
         Span::styled(prefix, Style::default().fg(Color::Rgb(75, 75, 88))),
         Span::styled(
             format!("{icon} "),
-            Style::default().fg(Color::Rgb(255, 200, 100)),
+            Style::default().fg(Color::Rgb(255, 175, 0)),
         ),
         Span::styled(
             format!("{} ", status_glyph(&member.status, spinner_frame)),

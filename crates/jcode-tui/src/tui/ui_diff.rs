@@ -2,11 +2,11 @@ use crate::{message::ToolCall, tui::ui::tools_ui};
 use ratatui::prelude::*;
 
 pub(super) fn diff_add_color() -> Color {
-    Color::Rgb(100, 200, 100)
+    Color::Rgb(95, 255, 95) // droid diff.added #5fff5f
 }
 
 pub(super) fn diff_del_color() -> Color {
-    Color::Rgb(200, 100, 100)
+    Color::Rgb(255, 95, 95) // droid diff.removed #ff5f5f
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

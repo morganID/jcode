@@ -78,11 +78,10 @@ fn is_mouse_scroll_kind(kind: MouseEventKind) -> bool {
 }
 
 impl App {
-    const MOUSE_SCROLL_INTENT_LINES: i16 = 3;
-    /// Upper bound on lines enqueued per wheel notch after velocity
-    /// acceleration. Kept close to the base intent so the boost is only a subtle
-    /// nudge on fast flicks rather than a large jump.
-    const MOUSE_SCROLL_MAX_INTENT_LINES: i16 = 5;
+    /// One wheel notch = one row. Droid-style scrolling stays deliberate.
+    const MOUSE_SCROLL_INTENT_LINES: i16 = 1;
+    /// No velocity acceleration: a fast flick must not amplify into a jump.
+    const MOUSE_SCROLL_MAX_INTENT_LINES: i16 = 1;
     /// Maximum accumulated scroll momentum. Slightly above the original so a fast
     /// flick still glides a touch, without long runaway momentum.
     const MOUSE_SCROLL_MAX_QUEUE: i16 = 30;
@@ -817,9 +816,8 @@ impl App {
     /// little more ground. The boost is intentionally subtle: at most a modest
     /// bump on rapid flicks, with deliberate notches staying at 1x for precise
     /// positioning.
-    pub(super) fn scroll_acceleration_multiplier(gap: std::time::Duration) -> i16 {
-        let ms = gap.as_millis();
-        if ms <= 30 { 2 } else { 1 }
+    pub(super) fn scroll_acceleration_multiplier(_gap: std::time::Duration) -> i16 {
+        1
     }
 
     /// Lines enqueued per wheel notch for a given velocity multiplier, capped so
@@ -832,15 +830,10 @@ impl App {
         // Gentle ease-out: drain a few lines per frame for a fresh flick,
         // decelerating to one line as the queue empties. Kept close to the
         // original feel so momentum does not glide far.
-        let queued = self.mouse_scroll_queue.unsigned_abs() as usize;
-
-        if queued >= 6 {
-            3
-        } else if queued >= 3 {
-            2
-        } else {
-            1
-        }
+        // Always advance exactly one row per animation tick: predictable and
+        // light, matching terminal-native wheel feel.
+        let _queued = self.mouse_scroll_queue.unsigned_abs() as usize;
+        1
     }
 
     fn drain_mouse_scroll_animation(&mut self, max_steps: usize) {

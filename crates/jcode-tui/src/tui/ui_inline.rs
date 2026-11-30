@@ -99,7 +99,7 @@ fn draw_inline_view(
     for line in &view.lines {
         lines.push(Line::from(Span::styled(
             line.clone(),
-            Style::default().fg(rgb(200, 200, 220)),
+            Style::default().fg(rgb(218, 218, 218)),
         )));
     }
 

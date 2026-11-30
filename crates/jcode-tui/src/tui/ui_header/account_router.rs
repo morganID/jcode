@@ -205,7 +205,7 @@ fn banked_expiry_color(expires_at: Option<&str>, now: chrono::DateTime<chrono::U
     };
     let remaining = expiry.signed_duration_since(now);
     if remaining <= chrono::Duration::hours(24) {
-        Color::Rgb(255, 100, 100)
+        Color::Rgb(215, 95, 95)
     } else if remaining <= chrono::Duration::days(3) {
         Color::Rgb(255, 180, 80)
     } else if remaining <= chrono::Duration::days(7) {
@@ -353,7 +353,7 @@ fn detail(state: impl Into<CredentialStatus>, label: String, selected: bool) -> 
     let (dot, color) = match state.into() {
         CredentialStatus::Available => ("●", auth_dot_color(AuthState::Available)),
         CredentialStatus::Attention => ("◐", auth_dot_color(AuthState::Expired)),
-        CredentialStatus::Blocked => ("●", rgb(255, 100, 100)),
+        CredentialStatus::Blocked => ("●", rgb(215, 95, 95)),
         CredentialStatus::Unknown => ("○", auth_dot_color(AuthState::NotConfigured)),
     };
     Line::from(vec![
@@ -976,7 +976,7 @@ mod tests {
                 "◐",
                 auth_dot_color(AuthState::Expired),
             ),
-            (CredentialStatus::Blocked, "●", rgb(255, 100, 100)),
+            (CredentialStatus::Blocked, "●", rgb(215, 95, 95)),
             (
                 CredentialStatus::Unknown,
                 "○",
@@ -1061,8 +1061,8 @@ mod tests {
             .unwrap()
             .with_timezone(&chrono::Utc);
         for (hours, expected) in [
-            (-1, Color::Rgb(255, 100, 100)),
-            (24, Color::Rgb(255, 100, 100)),
+            (-1, Color::Rgb(215, 95, 95)),
+            (24, Color::Rgb(215, 95, 95)),
             (25, Color::Rgb(255, 180, 80)),
             (72, Color::Rgb(255, 180, 80)),
             (73, Color::Rgb(230, 210, 100)),

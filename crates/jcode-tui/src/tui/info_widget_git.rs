@@ -170,11 +170,11 @@ pub(super) fn render_changes_framed(data: &InfoWidgetData, inner: Rect) -> Frame
         framed = framed.title_right(Line::from(vec![
             Span::styled(
                 format!("+{}", info.added_total),
-                Style::default().fg(rgb(90, 170, 100)),
+                Style::default().fg(rgb(175, 175, 95)),
             ),
             Span::styled(
                 format!(" −{}", info.removed_total),
-                Style::default().fg(rgb(200, 100, 95)),
+                Style::default().fg(rgb(215, 95, 95)),
             ),
         ]));
     }
@@ -264,11 +264,11 @@ pub(super) fn render_git_widget(data: &InfoWidgetData, inner: Rect) -> Vec<Line<
                 spans.push(Span::raw(" ".repeat(pad)));
                 spans.push(Span::styled(
                     format!("+{}", info.added_total),
-                    Style::default().fg(rgb(90, 170, 100)),
+                    Style::default().fg(rgb(175, 175, 95)),
                 ));
                 spans.push(Span::styled(
                     format!(" −{}", info.removed_total),
-                    Style::default().fg(rgb(200, 100, 95)),
+                    Style::default().fg(rgb(215, 95, 95)),
                 ));
                 spans.push(Span::styled(" all", dim));
             }
@@ -347,7 +347,7 @@ fn render_dual_git(
         };
         lines.push(Line::from(Span::styled(
             safe(&format!("{label}: {summary}")),
-            Style::default().fg(rgb(140, 180, 255)),
+            Style::default().fg(rgb(95, 175, 215)),
         )));
         if let RepoState::Ready(info) = state {
             let overflow = info.dirty_total > row_budget;
@@ -396,12 +396,12 @@ fn line_counts(file: &DirtyFile) -> Option<(String, String)> {
 
 fn changes_file_line(file: &DirtyFile, agent: bool, count_w: usize, width: usize) -> Line<'static> {
     let (letter_color, path_color) = match file.status {
-        'A' => (rgb(100, 200, 100), rgb(170, 190, 170)),
+        'A' => (rgb(175, 175, 95), rgb(170, 190, 170)),
         'D' => (rgb(255, 120, 110), rgb(150, 130, 130)),
-        'R' => (rgb(140, 180, 255), rgb(160, 170, 190)),
+        'R' => (rgb(95, 175, 215), rgb(160, 170, 190)),
         'U' => (rgb(255, 90, 90), rgb(230, 170, 160)),
         '?' => (rgb(120, 120, 135), rgb(130, 130, 145)),
-        _ => (rgb(240, 200, 80), rgb(170, 170, 180)),
+        _ => (rgb(215, 135, 0), rgb(170, 170, 180)),
     };
     // Layout: `M● name   +84 −12`. Counts are dropped before the name gets
     // unreadably short.
@@ -442,9 +442,9 @@ fn changes_file_line(file: &DirtyFile, agent: bool, count_w: usize, width: usize
         let pad = width.saturating_sub(PREFIX + name_len + this_w);
         spans.push(Span::raw(" ".repeat(pad)));
         if !a.is_empty() {
-            spans.push(Span::styled(a, Style::default().fg(rgb(90, 170, 100))));
+            spans.push(Span::styled(a, Style::default().fg(rgb(175, 175, 95))));
             spans.push(Span::raw(" "));
-            spans.push(Span::styled(r, Style::default().fg(rgb(200, 100, 95))));
+            spans.push(Span::styled(r, Style::default().fg(rgb(215, 95, 95))));
         }
     }
     Line::from(spans)

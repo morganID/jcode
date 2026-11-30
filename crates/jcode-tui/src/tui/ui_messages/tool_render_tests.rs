@@ -74,7 +74,7 @@ fn batch_subcall_groups_duration_and_tokens() {
     let line = crate::tui::ui::tools_ui::render_batch_subcall_line(
         &tool,
         "✓",
-        rgb(100, 180, 100),
+        rgb(175, 175, 95),
         50,
         Some(80),
         Some("[tool timing: duration=73ms] config content"),
@@ -122,9 +122,9 @@ fn render_tool_message_colors_duration_independently_from_tokens() {
     for (seconds, duration_color) in [
         (0.42, rgb(118, 118, 118)),
         (9.99, rgb(118, 118, 118)),
-        (10.0, rgb(214, 184, 92)),
-        (59.99, rgb(214, 184, 92)),
-        (60.0, rgb(224, 118, 118)),
+        (10.0, rgb(215, 135, 0)),
+        (59.99, rgb(215, 135, 0)),
+        (60.0, rgb(215, 95, 95)),
     ] {
         for content in ["ok".to_owned(), "x".repeat(48_000)] {
             let mut msg = DisplayMessage::tool(
@@ -166,14 +166,14 @@ fn batch_subcall_colors_duration_independently_from_tokens() {
     };
     for (timing, color) in [
         ("420ms", rgb(118, 118, 118)),
-        ("10s", rgb(214, 184, 92)),
-        ("1m", rgb(224, 118, 118)),
+        ("10s", rgb(215, 135, 0)),
+        ("1m", rgb(215, 95, 95)),
     ] {
         let content = format!("[tool timing: duration={timing}] {}", "x".repeat(48_000));
         let line = crate::tui::ui::tools_ui::render_batch_subcall_line(
             &tool,
             "✓",
-            rgb(100, 180, 100),
+            rgb(175, 175, 95),
             50,
             Some(60),
             Some(&content),
@@ -189,7 +189,7 @@ fn batch_subcall_colors_duration_independently_from_tokens() {
             .iter()
             .find(|span| span.content.ends_with(" tok"))
             .expect("missing token span");
-        assert_eq!(tokens.style.fg, Some(rgb(224, 118, 118)));
+        assert_eq!(tokens.style.fg, Some(rgb(215, 95, 95)));
         assert!(line.width() <= 60);
     }
 }
@@ -218,7 +218,7 @@ fn render_tool_message_colors_high_token_badge() {
         .find(|span| span.content.contains("12k tok"))
         .expect("missing token badge");
 
-    assert_eq!(badge_span.style.fg, Some(rgb(224, 118, 118)));
+    assert_eq!(badge_span.style.fg, Some(rgb(215, 95, 95)));
 }
 
 #[test]

@@ -63,9 +63,9 @@ fn test_patch_headers_preserve_line_counts_and_token_severity() {
         for (tokens, color) in [
             (0, rgb(118, 118, 118)),
             (3_999, rgb(118, 118, 118)),
-            (4_000, rgb(214, 184, 92)),
-            (11_999, rgb(214, 184, 92)),
-            (12_000, rgb(224, 118, 118)),
+            (4_000, rgb(215, 135, 0)),
+            (11_999, rgb(215, 135, 0)),
+            (12_000, rgb(215, 95, 95)),
         ] {
             let output = "x".repeat(tokens * crate::util::APPROX_CHARS_PER_TOKEN);
             let msg = DisplayMessage {
@@ -114,8 +114,8 @@ fn test_token_badges_survive_full_terminal_draw() {
         for width in [60, 120] {
             for (tokens, color) in [
                 (1_900, rgb(118, 118, 118)),
-                (4_000, rgb(214, 184, 92)),
-                (12_000, rgb(224, 118, 118)),
+                (4_000, rgb(215, 135, 0)),
+                (12_000, rgb(215, 95, 95)),
             ] {
                 for batch in [false, true] {
                     let output = "x".repeat(tokens * crate::util::APPROX_CHARS_PER_TOKEN);
@@ -895,7 +895,7 @@ fn test_render_batch_subcall_line_keeps_full_bash_summary_when_row_fits() {
     };
 
     let line =
-        tools_ui::render_batch_subcall_line(&tool, "✓", rgb(100, 180, 100), 32, Some(160), None);
+        tools_ui::render_batch_subcall_line(&tool, "✓", rgb(175, 175, 95), 32, Some(160), None);
     let rendered = extract_line_text(&line);
 
     assert!(
@@ -918,7 +918,7 @@ fn test_render_batch_subcall_line_shows_model_provided_intent() {
     };
 
     let line =
-        tools_ui::render_batch_subcall_line(&tool, "✓", rgb(100, 180, 100), 50, Some(120), None);
+        tools_ui::render_batch_subcall_line(&tool, "✓", rgb(175, 175, 95), 50, Some(120), None);
     let rendered = extract_line_text(&line);
 
     assert!(
@@ -942,7 +942,7 @@ fn test_render_batch_subcall_line_hides_technical_detail_by_default() {
     };
 
     let line =
-        tools_ui::render_batch_subcall_line(&tool, "✓", rgb(100, 180, 100), 50, Some(120), None);
+        tools_ui::render_batch_subcall_line(&tool, "✓", rgb(175, 175, 95), 50, Some(120), None);
     let rendered = extract_line_text(&line);
 
     assert!(
@@ -989,7 +989,7 @@ fn test_render_batch_subcall_line_shows_first_subcall_token_badge() {
     let line = tools_ui::render_batch_subcall_line(
         &tool,
         "✓",
-        rgb(100, 180, 100),
+        rgb(175, 175, 95),
         50,
         Some(120),
         Some("query: pending_soft_interrupt\nmatches: 1 in 1 files\n"),

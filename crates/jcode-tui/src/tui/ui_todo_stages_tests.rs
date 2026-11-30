@@ -507,7 +507,7 @@ fn blocked_marker_overrides_live_worker_and_clears_with_the_dependency() {
     assert_eq!(statuses, vec![("blocked", false)]);
     let strip = lane_strip_spans(&statuses, 2);
     assert_eq!(strip[0].content, "⊘");
-    assert_eq!(strip[0].style.fg, Some(rgb(225, 165, 90)));
+    assert_eq!(strip[0].style.fg, Some(rgb(215, 135, 0)));
     assert!(!Line::from(strip).to_string().contains(LIVE_DOT_SENTINEL));
 
     // A todo that is only waiting on a task is not blocked work.
@@ -1079,7 +1079,7 @@ fn lanes_of_later_phases_are_dimmed() {
             .unwrap()
             .style
     };
-    let dim = Some(rgb(105, 100, 135));
+    let dim = Some(rgb(175, 175, 255));
     assert_ne!(style_of("parser").fg, dim, "active phase lane stays bright");
     assert_eq!(
         style_of("integration").fg,

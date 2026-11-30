@@ -7,7 +7,7 @@ pub(super) fn voice_ghost(
     let color = if preview.recording {
         rgb(200, 200, 210)
     } else {
-        rgb(140, 200, 255)
+        rgb(95, 175, 215)
     };
     Some((
         preview.live.as_str(),
@@ -106,7 +106,7 @@ pub(super) fn voice_waveform_line(
         let text = truncate_cells(&text, width);
         spans.push(Span::styled(
             text,
-            Style::default().fg(rgb(140, 200, 255)).bold(),
+            Style::default().fg(rgb(95, 175, 215)).bold(),
         ));
         return Line::from(spans);
     }

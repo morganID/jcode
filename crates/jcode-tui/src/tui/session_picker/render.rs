@@ -13,7 +13,7 @@ impl SessionPicker {
                 let color = match session.todo_statuses[index].as_str() {
                     "completed" => rgb(129, 199, 132),
                     "in_progress" => rgb(255, 213, 79),
-                    "cancelled" => rgb(80, 80, 80),
+                    "cancelled" => rgb(118, 118, 118),
                     _ => rgb(140, 140, 140),
                 };
                 Span::styled("●", Style::default().fg(color))
@@ -250,25 +250,25 @@ impl SessionPicker {
         spinner_frame: usize,
     ) -> Vec<Line<'static>> {
         let dim: Color = rgb(100, 100, 100);
-        let dimmer: Color = rgb(70, 70, 70);
-        let batch_restore: Color = rgb(255, 140, 140);
+        let dimmer: Color = rgb(48, 48, 48);
+        let batch_restore: Color = rgb(215, 95, 95);
 
         // Same timestamp the list is sorted by (`display.resume_time`).
         let active_ago = format_time_ago(session_resume_time(session));
         let in_batch_restore = self.crashed_session_ids.contains(&session.id);
         let is_marked = self.selected_session_ids.contains(&session.id);
         let same_dir = self.session_in_current_dir(session);
-        let same_dir_clr: Color = rgb(120, 200, 140);
+        let same_dir_clr: Color = rgb(175, 175, 95);
         let highlight_tokens = self.active_highlight_tokens();
 
         let recently_closed = self.session_recently_closed(session);
         let name_style = if is_selected {
             Style::default()
-                .fg(rgb(140, 220, 160))
+                .fg(rgb(175, 175, 95))
                 .add_modifier(Modifier::BOLD)
         } else if recently_closed {
             Style::default()
-                .fg(rgb(255, 193, 7))
+                .fg(rgb(215, 135, 0))
                 .add_modifier(Modifier::BOLD)
         } else {
             Style::default().fg(Color::White)
@@ -279,7 +279,7 @@ impl SessionPicker {
         let selection_marker = if is_marked { "● " } else { "○ " };
         let selection_style = if is_marked {
             Style::default()
-                .fg(rgb(140, 220, 160))
+                .fg(rgb(175, 175, 95))
                 .add_modifier(Modifier::BOLD)
         } else {
             Style::default().fg(rgb(90, 90, 90))
@@ -292,7 +292,7 @@ impl SessionPicker {
             Span::styled(selection_marker, selection_style),
             Span::styled(
                 format!("{} ", session.icon),
-                Style::default().fg(rgb(110, 210, 255)),
+                Style::default().fg(rgb(95, 175, 215)),
             ),
         ];
         line1_spans.extend(Self::highlight_spans(
@@ -338,7 +338,7 @@ impl SessionPicker {
             line1_spans.push(Span::styled(
                 "  ◀ current",
                 Style::default()
-                    .fg(rgb(110, 210, 255))
+                    .fg(rgb(95, 175, 215))
                     .add_modifier(Modifier::BOLD),
             ));
         }
@@ -381,7 +381,7 @@ impl SessionPicker {
             let frames = jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES;
             detail_spans.push(Span::styled(
                 format!("  {} running", frames[spinner_frame % frames.len()]),
-                Style::default().fg(rgb(255, 193, 7)),
+                Style::default().fg(rgb(215, 135, 0)),
             ));
         } else {
             let activity = format!("  {active_ago}");
@@ -536,7 +536,7 @@ impl SessionPicker {
         {
             let line = Line::from(Span::styled(
                 warning.to_string(),
-                Style::default().fg(rgb(255, 200, 100)),
+                Style::default().fg(rgb(255, 175, 0)),
             ));
             let line = jcode_tui_render::truncate_line_with_ellipsis_to_width(
                 &line,
@@ -578,7 +578,7 @@ impl SessionPicker {
         } else {
             0..self.items.len()
         };
-        let server_color: Color = rgb(255, 200, 100);
+        let server_color: Color = rgb(255, 175, 0);
         let dim: Color = rgb(100, 100, 100);
         let spinner_frame = Self::running_spinner_frame();
         let spinner = jcode_tui_render::swarm_gallery::STRIP_SPINNER_FRAMES
@@ -587,7 +587,7 @@ impl SessionPicker {
         let items: Vec<ListItem> = if let Some(message) = self.loading_message.as_deref() {
             vec![
                 ListItem::new(Line::from(vec![
-                    Span::styled("  ⏳ ", Style::default().fg(rgb(255, 200, 100))),
+                    Span::styled("  ⏳ ", Style::default().fg(rgb(255, 175, 0))),
                     Span::styled(
                         message.to_string(),
                         Style::default()
@@ -714,7 +714,7 @@ impl SessionPicker {
                     " loading sessions "
                 },
                 Style::default()
-                    .fg(rgb(255, 200, 100))
+                    .fg(rgb(255, 175, 0))
                     .add_modifier(Modifier::BOLD),
             ));
         } else if self.filter_mode == jcode_tui_session_picker::SessionFilterMode::Active {
@@ -733,14 +733,14 @@ impl SessionPicker {
             title_parts.push(Span::styled(
                 format!(" {} active ", working + ready),
                 Style::default()
-                    .fg(rgb(200, 200, 200))
+                    .fg(rgb(218, 218, 218))
                     .add_modifier(Modifier::BOLD),
             ));
             title_parts.push(Span::styled(
                 format!("{}{} working", spinner, working),
-                Style::default().fg(rgb(255, 193, 7)),
+                Style::default().fg(rgb(215, 135, 0)),
             ));
-            title_parts.push(Span::styled(" · ", Style::default().fg(rgb(80, 80, 80))));
+            title_parts.push(Span::styled(" · ", Style::default().fg(rgb(118, 118, 118))));
             title_parts.push(Span::styled(
                 format!("●{} ready", ready),
                 Style::default().fg(rgb(100, 220, 130)),
@@ -749,12 +749,12 @@ impl SessionPicker {
             title_parts.push(Span::styled(
                 format!(" {} ", self.visible_sessions.len()),
                 Style::default()
-                    .fg(rgb(200, 200, 200))
+                    .fg(rgb(218, 218, 218))
                     .add_modifier(Modifier::BOLD),
             ));
             title_parts.push(Span::styled(
                 "sessions",
-                Style::default().fg(rgb(120, 120, 120)),
+                Style::default().fg(rgb(215, 135, 95)),
             ));
         }
 
@@ -768,28 +768,28 @@ impl SessionPicker {
         if !self.search_active {
             title_parts.push(Span::styled(
                 " (s/S filter)",
-                Style::default().fg(rgb(80, 80, 80)),
+                Style::default().fg(rgb(118, 118, 118)),
             ));
         }
 
         if self.hidden_test_count > 0 && !self.search_active {
             title_parts.push(Span::styled(
                 format!(" (+{} hidden)", self.hidden_test_count),
-                Style::default().fg(rgb(80, 80, 80)),
+                Style::default().fg(rgb(118, 118, 118)),
             ));
         }
 
         if !self.search_query.is_empty() {
             title_parts.push(Span::styled(
                 format!("  🔍 \"{}\"", self.search_query),
-                Style::default().fg(rgb(186, 139, 255)),
+                Style::default().fg(rgb(215, 95, 0)),
             ));
         }
 
         if self.selection_count() > 0 {
             title_parts.push(Span::styled(
                 format!("  ✓ {} selected", self.selection_count()),
-                Style::default().fg(rgb(140, 220, 160)),
+                Style::default().fg(rgb(175, 175, 95)),
             ));
         }
 
@@ -866,7 +866,7 @@ impl SessionPicker {
         };
         let help = Self::fit_footer_help(&help_segments, area.width.saturating_sub(2) as usize);
 
-        let border_dim: Color = rgb(70, 70, 70);
+        let border_dim: Color = rgb(48, 48, 48);
         let border_focus: Color = rgb(130, 130, 160);
         let border_color = if self.search_busy_visible() && self.search_selection.following() {
             rgb(220, 180, 100)
@@ -901,7 +901,7 @@ impl SessionPicker {
                     .title(Line::from(title_parts))
                     .title_bottom(Line::from(Span::styled(
                         help,
-                        Style::default().fg(rgb(80, 80, 80)),
+                        Style::default().fg(rgb(118, 118, 118)),
                     )))
                     .border_style(Style::default().fg(border_color)),
             )
@@ -911,7 +911,7 @@ impl SessionPicker {
                 Style::default().fg(rgb(150, 150, 160))
             } else {
                 Style::default()
-                    .fg(rgb(140, 220, 160))
+                    .fg(rgb(175, 175, 95))
                     .bg(rgb(36, 43, 42))
                     .add_modifier(Modifier::BOLD)
             });
@@ -967,7 +967,7 @@ impl SessionPicker {
         let names = info.display_names.join(", ");
         let body = vec![
             Line::from(vec![
-                Span::styled("💥 ", Style::default().fg(rgb(255, 140, 140))),
+                Span::styled("💥 ", Style::default().fg(rgb(215, 95, 95))),
                 Span::styled(names, Style::default().fg(Color::White)),
             ]),
             Line::from(vec![Span::styled(
@@ -982,7 +982,7 @@ impl SessionPicker {
                     .title(title)
                     .borders(Borders::ALL)
                     .border_type(BorderType::Rounded)
-                    .border_style(Style::default().fg(rgb(255, 140, 140))),
+                    .border_style(Style::default().fg(rgb(215, 95, 95))),
             )
             .wrap(Wrap { trim: false });
         frame.render_widget(block, area);

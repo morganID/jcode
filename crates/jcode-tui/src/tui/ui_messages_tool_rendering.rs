@@ -76,7 +76,7 @@ pub(crate) fn render_tool_message(
             .or_else(|| tc.input.get("tag").and_then(|v| v.as_str()))
             .unwrap_or("fact");
         let title = format!("🧠 saved ({}) · {}", category, token_badge.label.as_str());
-        let border_style = Style::default().fg(rgb(255, 200, 100));
+        let border_style = Style::default().fg(rgb(255, 175, 0));
         let text_style = Style::default().fg(dim_color());
         let max_box = (width.saturating_sub(4) as usize).min(72);
         let inner_width = max_box.saturating_sub(4);
@@ -161,11 +161,11 @@ pub(crate) fn render_tool_message(
         .unwrap_or(false);
 
     let (icon, icon_color) = if is_partial_batch {
-        ("⚠", rgb(214, 184, 92))
+        ("⚠", rgb(215, 135, 0))
     } else if is_error {
-        ("✗", rgb(220, 100, 100))
+        ("✗", rgb(215, 95, 95))
     } else {
-        ("✓", rgb(100, 180, 100))
+        ("✓", rgb(175, 175, 95))
     };
 
     let is_edit_tool = tools_ui::is_edit_tool_name(&tc.name);
@@ -424,9 +424,9 @@ pub(crate) fn render_tool_message(
                 })
             });
             let (sub_icon, sub_icon_color) = if sub_errored {
-                ("✗", rgb(220, 100, 100))
+                ("✗", rgb(215, 95, 95))
             } else {
-                ("✓", rgb(100, 180, 100))
+                ("✓", rgb(175, 175, 95))
             };
 
             lines.push(tools_ui::render_batch_subcall_line(

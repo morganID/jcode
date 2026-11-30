@@ -518,9 +518,9 @@ pub(super) fn model_suggestion_lines(
         let unavailable = route.is_some_and(|r| !r.available);
         let limited = route.is_some_and(|r| route_detail_is_limited(&r.detail));
         let style = if row == selected {
-            Style::default().fg(rgb(255, 213, 128))
+            Style::default().fg(rgb(215, 135, 0))
         } else {
-            Style::default().fg(rgb(128, 203, 196))
+            Style::default().fg(rgb(95, 135, 135))
         };
         let mut spans = vec![Span::styled(
             format!(
@@ -792,17 +792,17 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
     if is_preview {
         header_spans.push(Span::styled(
             picker.preview_submit_hint(),
-            Style::default().fg(rgb(60, 60, 80)).italic(),
+            Style::default().fg(rgb(48, 48, 48)).italic(),
         ));
     } else {
         header_spans.push(Span::styled(
             picker.active_submit_hint(),
-            Style::default().fg(rgb(60, 60, 80)),
+            Style::default().fg(rgb(48, 48, 48)),
         ));
         if picker.shows_default_shortcut_hint() {
             header_spans.push(Span::styled(
                 "  Ctrl-O=set default",
-                Style::default().fg(rgb(60, 60, 80)).italic(),
+                Style::default().fg(rgb(48, 48, 48)).italic(),
             ));
         }
     }
@@ -897,9 +897,9 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
             _ => None,
         };
         let mut primary_style = if unavailable {
-            Style::default().fg(rgb(80, 80, 80))
+            Style::default().fg(rgb(118, 118, 118))
         } else if is_row_selected && col == 0 {
-            Style::default().fg(Color::White).bg(rgb(60, 60, 80)).bold()
+            Style::default().fg(Color::White).bg(rgb(48, 48, 48)).bold()
         } else if let Some(color) = account_action_color {
             Style::default().fg(color).bold()
         } else if entry.is_current {
@@ -909,9 +909,9 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         } else if entry.recommended {
             Style::default().fg(rgb(255, 220, 120))
         } else if entry.old {
-            Style::default().fg(rgb(120, 120, 130))
+            Style::default().fg(rgb(118, 118, 118))
         } else {
-            Style::default().fg(rgb(200, 200, 220))
+            Style::default().fg(rgb(218, 218, 218))
         };
 
         if is_account_picker
@@ -974,9 +974,9 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
             };
 
             let state_style = if unavailable {
-                Style::default().fg(rgb(80, 80, 80))
+                Style::default().fg(rgb(118, 118, 118))
             } else if is_row_selected {
-                Style::default().fg(Color::White).bg(rgb(60, 60, 80)).bold()
+                Style::default().fg(Color::White).bg(rgb(48, 48, 48)).bold()
             } else if entry.is_current {
                 Style::default().fg(accent_color()).bold()
             } else if let Some(color) = account_action_color {
@@ -1064,11 +1064,11 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         let pw = provider_width.saturating_sub(1);
         let provider_display = format!(" {}", pad_left_display(provider_label.as_str(), pw));
         let provider_style = if unavailable {
-            Style::default().fg(rgb(80, 80, 80))
+            Style::default().fg(rgb(118, 118, 118))
         } else if is_row_selected && col == 1 {
-            Style::default().fg(Color::White).bg(rgb(60, 60, 80)).bold()
+            Style::default().fg(Color::White).bg(rgb(48, 48, 48)).bold()
         } else {
-            Style::default().fg(rgb(140, 180, 255))
+            Style::default().fg(rgb(95, 175, 215))
         };
 
         let via_raw = route
@@ -1077,9 +1077,9 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         let vw = via_width.saturating_sub(1);
         let via_display = format!(" {}", pad_left_display(via_raw.as_str(), vw));
         let via_style = if unavailable {
-            Style::default().fg(rgb(80, 80, 80))
+            Style::default().fg(rgb(118, 118, 118))
         } else if is_row_selected && col == 2 {
-            Style::default().fg(Color::White).bg(rgb(60, 60, 80)).bold()
+            Style::default().fg(Color::White).bg(rgb(48, 48, 48)).bold()
         } else if is_usage_picker {
             Style::default().fg(rgb(196, 170, 255))
         } else {

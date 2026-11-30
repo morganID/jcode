@@ -25,7 +25,7 @@ pub(super) fn render_kv_cache_widget(data: &InfoWidgetData, inner: Rect) -> Fram
     framed = framed.footer_right(Line::from(vec![
         Span::styled(
             compact_token_count(total_missed),
-            Style::default().fg(rgb(255, 200, 100)),
+            Style::default().fg(rgb(255, 175, 0)),
         ),
         frame::dim(" missed"),
     ]));
@@ -41,15 +41,15 @@ pub(super) fn render_kv_cache_widget(data: &InfoWidgetData, inner: Rect) -> Fram
         framed.lines.push(Line::from(vec![
             Span::styled(
                 format_cache_turn_label(sample.turn_number, sample.call_index),
-                Style::default().fg(rgb(140, 180, 255)).bold(),
+                Style::default().fg(rgb(95, 175, 215)).bold(),
             ),
             Span::styled(
                 format!(" {} miss ", compact_token_count(sample.missed_tokens)),
-                Style::default().fg(rgb(255, 200, 100)),
+                Style::default().fg(rgb(255, 175, 0)),
             ),
             Span::styled(
                 format!("({})", clip(&sample.reason, reason_w.max(4))),
-                Style::default().fg(rgb(140, 140, 150)),
+                Style::default().fg(rgb(168, 168, 168)),
             ),
         ]));
     }
@@ -113,7 +113,7 @@ pub(super) fn render_kv_cache_rates_line(cache: &CacheHitInfo) -> Line<'static> 
     if let Some(last_pct) = last_pct {
         spans.push(Span::styled(
             "last ",
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(rgb(168, 168, 168)),
         ));
         spans.push(Span::styled(
             format!("{}%", last_pct),
@@ -123,7 +123,7 @@ pub(super) fn render_kv_cache_rates_line(cache: &CacheHitInfo) -> Line<'static> 
     }
     spans.push(Span::styled(
         "session ",
-        Style::default().fg(rgb(140, 140, 150)),
+        Style::default().fg(rgb(168, 168, 168)),
     ));
     spans.push(Span::styled(
         format!("{}%", lifetime_pct),
@@ -150,13 +150,13 @@ pub(super) fn render_kv_cache_summary_line(cache: &CacheHitInfo) -> Line<'static
 
     let mut spans = vec![Span::styled(
         "KV cache: ",
-        Style::default().fg(rgb(180, 180, 190)).bold(),
+        Style::default().fg(rgb(168, 168, 168)).bold(),
     )];
 
     if let Some(warm_pct) = warm_pct {
         spans.push(Span::styled(
             "yield ",
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(rgb(168, 168, 168)),
         ));
         spans.push(Span::styled(
             format!("{}%", warm_pct),
@@ -173,7 +173,7 @@ pub(super) fn render_kv_cache_summary_line(cache: &CacheHitInfo) -> Line<'static
         spans.push(Span::styled(" · ", Style::default().fg(rgb(80, 80, 90))));
         spans.push(Span::styled(
             "last ",
-            Style::default().fg(rgb(140, 140, 150)),
+            Style::default().fg(rgb(168, 168, 168)),
         ));
         spans.push(Span::styled(
             format!("{}%", last_pct),
@@ -184,7 +184,7 @@ pub(super) fn render_kv_cache_summary_line(cache: &CacheHitInfo) -> Line<'static
     spans.push(Span::styled(" · ", Style::default().fg(rgb(80, 80, 90))));
     spans.push(Span::styled(
         "session ",
-        Style::default().fg(rgb(140, 140, 150)),
+        Style::default().fg(rgb(168, 168, 168)),
     ));
     spans.push(Span::styled(
         format!("{}%", lifetime_pct),
@@ -201,8 +201,8 @@ pub(super) fn ratio_pct(ratio: f32) -> u8 {
 pub(super) fn kv_cache_optimal_color(pct: u8) -> Color {
     match pct {
         0..=24 => rgb(255, 110, 110),
-        25..=59 => rgb(255, 200, 100),
-        60..=84 => rgb(140, 180, 255),
+        25..=59 => rgb(255, 175, 0),
+        60..=84 => rgb(95, 175, 215),
         _ => rgb(110, 210, 140),
     }
 }

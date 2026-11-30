@@ -527,16 +527,16 @@ fn rendered_rule_width(max_width: Option<usize>) -> usize {
     }
 }
 
-// Colors matching ui.rs palette
+// Colors mapped to the droid factory-dark theme.
 use jcode_tui_workspace::color_support::rgb;
-const MATH_FOREGROUND: (u8, u8, u8) = (255, 255, 255);
-const MATH_INLINE_FOREGROUND: (u8, u8, u8) = (255, 255, 255);
+const MATH_FOREGROUND: (u8, u8, u8) = (238, 238, 238);
+const MATH_INLINE_FOREGROUND: (u8, u8, u8) = (238, 238, 238);
 
 fn code_bg() -> Color {
-    rgb(45, 45, 45)
+    rgb(38, 38, 38) // #262626, same family as droid userBg
 }
 fn code_fg() -> Color {
-    rgb(180, 180, 180)
+    rgb(218, 218, 218) // #dadada
 }
 fn math_fg() -> Color {
     rgb(MATH_FOREGROUND.0, MATH_FOREGROUND.1, MATH_FOREGROUND.2)
@@ -549,31 +549,31 @@ fn math_inline_fg() -> Color {
     )
 }
 fn link_fg() -> Color {
-    rgb(120, 180, 240)
+    rgb(95, 175, 215) // droid syntax function / links
 }
 fn html_fg() -> Color {
-    rgb(140, 140, 150)
+    rgb(118, 118, 118) // text.muted
 }
 fn text_color() -> Color {
-    rgb(200, 200, 195)
+    rgb(218, 218, 218) // observed assistant prose #dadada
 }
 fn bold_color() -> Color {
-    rgb(240, 240, 235)
+    rgb(238, 238, 238) // theme text.primary #eeeeee
 }
 fn heading_h1_color() -> Color {
-    rgb(255, 215, 100)
+    rgb(218, 218, 218) // droid headings are bold #dadada, no gold tiering
 }
 fn heading_h2_color() -> Color {
-    rgb(240, 190, 90)
+    rgb(218, 218, 218)
 }
 fn heading_h3_color() -> Color {
-    rgb(220, 170, 80)
+    rgb(218, 218, 218)
 }
 fn heading_color() -> Color {
-    rgb(200, 155, 75)
+    rgb(218, 218, 218)
 }
 fn md_dim_color() -> Color {
-    rgb(100, 100, 100)
+    rgb(118, 118, 118)
 }
 const RULE_LEN: usize = 24;
 

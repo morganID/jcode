@@ -119,7 +119,7 @@ pub(super) fn action_icon(item: &AccountPickerItem) -> (&'static str, Color) {
         ActionSection::Login => ("R", Color::Rgb(229, 187, 111)),
         ActionSection::Overview => ("S", Color::Rgb(140, 176, 255)),
         ActionSection::Setting => (".", Color::Rgb(189, 200, 255)),
-        ActionSection::Remove => ("x", Color::Rgb(255, 140, 140)),
+        ActionSection::Remove => ("x", Color::Rgb(215, 95, 95)),
         ActionSection::Other => ("-", Color::Rgb(180, 190, 220)),
     }
 }
@@ -141,7 +141,7 @@ pub(super) fn action_kind_badge(command: &AccountPickerCommand) -> (&'static str
         "overview" => ("overview", Color::Rgb(129, 184, 255)),
         "login" => ("login", Color::Rgb(111, 214, 181)),
         "setting" => ("setting", Color::Rgb(229, 187, 111)),
-        "danger" => ("remove", Color::Rgb(255, 140, 140)),
+        "danger" => ("remove", Color::Rgb(215, 95, 95)),
         "account" => ("account", Color::Rgb(182, 154, 255)),
         _ => ("action", Color::Rgb(180, 190, 220)),
     }

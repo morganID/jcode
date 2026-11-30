@@ -11,12 +11,12 @@ use ratatui::prelude::*;
 
 fn accent(status: &str) -> Color {
     match status {
-        "running" => Color::Rgb(255, 200, 100),
-        "thinking" => Color::Rgb(140, 180, 255),
-        "done" => Color::Rgb(100, 200, 100),
+        "running" => Color::Rgb(255, 175, 0),
+        "thinking" => Color::Rgb(95, 175, 215),
+        "done" => Color::Rgb(175, 175, 95),
         "blocked" => Color::Rgb(255, 170, 80),
-        "failed" => Color::Rgb(255, 100, 100),
-        _ => Color::Rgb(140, 140, 150),
+        "failed" => Color::Rgb(215, 95, 95),
+        _ => Color::Rgb(168, 168, 168),
     }
 }
 
@@ -40,7 +40,7 @@ fn print_lines(label: &str, lines: &[Line<'static>]) {
 fn main() {
     let header = Line::from(Span::styled(
         "🐝 swarm · 3 agents running",
-        Style::default().fg(Color::Rgb(255, 200, 100)),
+        Style::default().fg(Color::Rgb(255, 175, 0)),
     ));
 
     let three = vec![

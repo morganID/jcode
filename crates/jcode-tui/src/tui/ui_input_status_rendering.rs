@@ -83,10 +83,10 @@ pub(in super::super) fn draw_status(
     let line = if let Some(build_progress) = crate::build::read_build_progress() {
         let spinner = super::super::activity_indicator(elapsed, 12.5);
         Line::from(vec![
-            Span::styled(spinner, Style::default().fg(rgb(255, 193, 7))),
+            Span::styled(spinner, Style::default().fg(rgb(215, 135, 0))),
             Span::styled(
                 format!(" {}", build_progress),
-                Style::default().fg(rgb(255, 193, 7)),
+                Style::default().fg(rgb(215, 135, 0)),
             ),
         ])
     } else if let Some(remaining) = app.rate_limit_remaining() {
@@ -104,13 +104,13 @@ pub(in super::super) fn draw_status(
             format!("{}s", secs)
         };
         Line::from(vec![
-            Span::styled(spinner, Style::default().fg(rgb(255, 193, 7))),
+            Span::styled(spinner, Style::default().fg(rgb(215, 135, 0))),
             Span::styled(
                 format!(
                     " Rate limited. Auto-retry in {}...{}",
                     time_str, queued_suffix
                 ),
-                Style::default().fg(rgb(255, 193, 7)),
+                Style::default().fg(rgb(215, 135, 0)),
             ),
         ])
     } else if app.is_processing() {
@@ -136,15 +136,15 @@ pub(in super::super) fn draw_status(
                     .connection_phase_elapsed()
                     .map_or(elapsed, |d| d.as_secs_f32());
                 let label_color = match phase {
-                    crate::message::ConnectionPhase::Retrying { .. } => rgb(255, 193, 7),
+                    crate::message::ConnectionPhase::Retrying { .. } => rgb(215, 135, 0),
                     crate::message::ConnectionPhase::Authenticating if phase_elapsed > 10.0 => {
-                        rgb(255, 193, 7)
+                        rgb(215, 135, 0)
                     }
                     crate::message::ConnectionPhase::Connecting if phase_elapsed > 10.0 => {
-                        rgb(255, 193, 7)
+                        rgb(215, 135, 0)
                     }
                     crate::message::ConnectionPhase::SendingRequest if phase_elapsed > 10.0 => {
-                        rgb(255, 193, 7)
+                        rgb(215, 135, 0)
                     }
                     _ => dim_color(),
                 };
@@ -194,7 +194,7 @@ pub(in super::super) fn draw_status(
                         1,
                         Span::styled(
                             format!(" ⚠ {miss_str} cache miss ·"),
-                            Style::default().fg(rgb(255, 193, 7)),
+                            Style::default().fg(rgb(215, 135, 0)),
                         ),
                     );
                 }
@@ -203,14 +203,14 @@ pub(in super::super) fn draw_status(
             }
             ProcessingStatus::WaitingForNetwork { listener } => {
                 let mut spans = vec![
-                    Span::styled("↻ ", Style::default().fg(rgb(255, 193, 7))),
+                    Span::styled("↻ ", Style::default().fg(rgb(215, 135, 0))),
                     Span::styled(
                         format!(
                             "network disconnected, waiting to retry · {} · {}",
                             listener,
                             format_elapsed(elapsed)
                         ),
-                        Style::default().fg(rgb(255, 193, 7)),
+                        Style::default().fg(rgb(215, 135, 0)),
                     ),
                 ];
                 push_queued_suffix(&mut spans, &queued_suffix);
@@ -260,7 +260,7 @@ pub(in super::super) fn draw_status(
                 if let Some(notice) = experimental_notice {
                     spans.push(Span::styled(
                         format!(" · ⚠ {}", notice),
-                        Style::default().fg(rgb(255, 193, 7)).bold(),
+                        Style::default().fg(rgb(215, 135, 0)).bold(),
                     ));
                 }
 
@@ -291,7 +291,7 @@ pub(in super::super) fn draw_status(
                     };
                     spans.push(Span::styled(
                         format!(" · ⚠ {} cache miss", miss_str),
-                        Style::default().fg(rgb(255, 193, 7)),
+                        Style::default().fg(rgb(215, 135, 0)),
                     ));
                 }
 
@@ -320,9 +320,9 @@ pub(in super::super) fn draw_status(
                 .unwrap_or(1_000_000);
             let warning_color =
                 if total >= severe_token_threshold || app.session_compaction_count() >= 3 {
-                    rgb(255, 100, 100)
+                    rgb(215, 95, 95)
                 } else {
-                    rgb(255, 193, 7)
+                    rgb(215, 135, 0)
                 };
             Line::from(vec![
                 Span::styled("⚠ ", Style::default().fg(warning_color)),
@@ -398,7 +398,7 @@ pub(in super::super) fn draw_input(
     let has_suggestions = command_suggestions_active(app, &app.command_suggestions());
 
     let (prompt_char, caret_color) = input_prompt(app);
-    let num_str = format!("{}", next_prompt);
+    let num_str = String::new(); // droid prompt has no numeric prefix
     let prompt_len = input_prompt_len(app, next_prompt);
     let reserved_width = send_mode_reserved_width(app);
     let line_width = (area.width as usize).saturating_sub(prompt_len + reserved_width);
@@ -463,7 +463,7 @@ pub(in super::super) fn draw_input(
         hint_line = Some(hint.trim().to_string());
         lines.push(Line::from(Span::styled(
             hint,
-            Style::default().fg(rgb(120, 200, 255)),
+            Style::default().fg(rgb(95, 175, 215)),
         )));
     } else if app.is_processing() && !input_text.is_empty() {
         hint_shown = true;
@@ -646,7 +646,7 @@ pub(in super::super) fn build_notification_spans(app: &dyn TuiState) -> Vec<Span
         let color = if recording {
             rgb(255, 110, 110)
         } else {
-            rgb(140, 200, 255)
+            rgb(95, 175, 215)
         };
         spans.push(Span::styled(text, Style::default().fg(color).bold()));
     }
@@ -699,12 +699,12 @@ pub(in super::super) fn build_notification_spans(app: &dyn TuiState) -> Vec<Span
         push_sep(&mut spans);
         spans.push(Span::styled(
             flicker_notice.summary,
-            Style::default().fg(rgb(255, 193, 7)),
+            Style::default().fg(rgb(215, 135, 0)),
         ));
         push_sep(&mut spans);
         spans.push(Span::styled(
             flicker_notice.hint,
-            Style::default().fg(rgb(140, 180, 255)),
+            Style::default().fg(rgb(95, 175, 215)),
         ));
         spans.push(Span::raw(" "));
         if let Some(success) = copy_badge_ui.feedback_for_key(key, copy_badge_now) {
@@ -752,7 +752,7 @@ pub(in super::super) fn build_notification_spans(app: &dyn TuiState) -> Vec<Span
         push_sep(&mut spans);
         spans.push(Span::styled(
             normalize_repaint_sensitive_notice_text(&feedback),
-            Style::default().fg(rgb(102, 204, 221)),
+            Style::default().fg(rgb(95, 175, 215)),
         ));
     }
 
@@ -760,7 +760,7 @@ pub(in super::super) fn build_notification_spans(app: &dyn TuiState) -> Vec<Span
         let info = app.info_widget_data();
         if let Some(hint) = app.openai_reset_hint() {
             push_sep(&mut spans);
-            spans.push(Span::styled(hint, Style::default().fg(rgb(255, 193, 7))));
+            spans.push(Span::styled(hint, Style::default().fg(rgb(215, 135, 0))));
         }
         if let Some(schedule_notice) =
             crate::tui::scheduled_notification_text(info.ambient_info.as_ref())
@@ -768,7 +768,7 @@ pub(in super::super) fn build_notification_spans(app: &dyn TuiState) -> Vec<Span
             push_sep(&mut spans);
             spans.push(Span::styled(
                 schedule_notice,
-                Style::default().fg(rgb(140, 180, 255)),
+                Style::default().fg(rgb(95, 175, 215)),
             ));
         }
 
@@ -788,7 +788,7 @@ pub(in super::super) fn build_notification_spans(app: &dyn TuiState) -> Vec<Span
                 push_sep(&mut spans);
                 spans.push(Span::styled(
                     format!("🧊 cache cold{}", tokens_str),
-                    Style::default().fg(rgb(140, 180, 255)),
+                    Style::default().fg(rgb(95, 175, 215)),
                 ));
                 // Small gray age since the retention window elapsed, e.g. `1h 1m`.
                 spans.push(Span::styled(
@@ -817,7 +817,7 @@ pub(in super::super) fn build_notification_spans(app: &dyn TuiState) -> Vec<Span
                 push_sep(&mut spans);
                 spans.push(Span::styled(
                     format!("⏳ cache {}{}", time_str, tokens_str),
-                    Style::default().fg(rgb(255, 193, 7)),
+                    Style::default().fg(rgb(215, 135, 0)),
                 ));
             }
         }
@@ -827,7 +827,7 @@ pub(in super::super) fn build_notification_spans(app: &dyn TuiState) -> Vec<Span
         push_sep(&mut spans);
         spans.push(Span::styled(
             "📋 stash",
-            Style::default().fg(rgb(255, 193, 7)),
+            Style::default().fg(rgb(215, 135, 0)),
         ));
     }
 

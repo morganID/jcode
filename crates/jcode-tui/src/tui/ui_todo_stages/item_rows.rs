@@ -31,7 +31,7 @@ pub(crate) fn render_todo_item_line(
     let mut spans = todo_card_item_spans(todo, false);
     let agent = agents.iter().find(|agent| agent.matches(assigned));
     let owner = if assigned == "@self" {
-        Span::styled("you", Style::default().fg(rgb(255, 200, 100)))
+        Span::styled("you", Style::default().fg(rgb(255, 175, 0)))
     } else {
         Span::raw(
             agent

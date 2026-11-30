@@ -90,7 +90,7 @@ fn lozenge_pill_spans(label: &str, filled: bool) -> Vec<Span<'static>> {
     let (fill, text_fg, bold) = if filled {
         (welcome_accent(), rgb(20, 24, 32), true)
     } else {
-        (rgb(58, 62, 70), rgb(170, 174, 182), false)
+        (rgb(38, 38, 38), rgb(170, 174, 182), false)
     };
 
     let cap = Style::default().fg(fill);
@@ -247,7 +247,7 @@ fn telemetry_settings_lines(
     let pad = |used: usize| " ".repeat(block_width.saturating_sub(used));
 
     let filled = Style::default()
-        .fg(rgb(126, 211, 159))
+        .fg(rgb(175, 175, 95))
         .add_modifier(Modifier::BOLD);
     let empty = dim;
     let header_style = dim.add_modifier(Modifier::BOLD);
@@ -265,7 +265,7 @@ fn telemetry_settings_lines(
         let focused = page.cursor == i + 1;
         let checked = page.checked[i];
         let label_style = if checked {
-            Style::default().fg(rgb(210, 210, 210))
+            Style::default().fg(rgb(218, 218, 218))
         } else {
             dim
         };
@@ -329,7 +329,7 @@ fn telemetry_settings_lines(
 /// just being shown what we found before they hit Continue.
 fn import_summary_lines(prompt: &crate::tui::LoginImportPrompt) -> Vec<Line<'static>> {
     let check_style = Style::default()
-        .fg(rgb(126, 211, 159))
+        .fg(rgb(175, 175, 95))
         .add_modifier(Modifier::BOLD);
     // Pad every row to the widest so the centered block is left-aligned.
     use unicode_width::UnicodeWidthStr;
@@ -345,7 +345,7 @@ fn import_summary_lines(prompt: &crate::tui::LoginImportPrompt) -> Vec<Line<'sta
                 Span::styled("✓ ", check_style),
                 Span::styled(
                     row.provider_summary.clone(),
-                    Style::default().fg(rgb(210, 210, 210)),
+                    Style::default().fg(rgb(218, 218, 218)),
                 ),
                 Span::styled(
                     format!(" ({})", row.source_name),
@@ -395,7 +395,7 @@ fn import_two_column_lines(prompt: &crate::tui::LoginImportPrompt) -> Vec<Line<'
         format!("{}{}{}", " ".repeat(left), s, " ".repeat(right))
     };
 
-    let yes_color = rgb(126, 211, 159);
+    let yes_color = rgb(175, 175, 95);
     let filled = Style::default().fg(yes_color).add_modifier(Modifier::BOLD);
     let empty = Style::default().fg(dim_color());
     let header_style = Style::default()
@@ -421,7 +421,7 @@ fn import_two_column_lines(prompt: &crate::tui::LoginImportPrompt) -> Vec<Line<'
         let cursor_marker = if is_cursor { "> " } else { "  " };
         let cursor_style = Style::default().fg(welcome_accent());
         let label_style = if row.checked {
-            Style::default().fg(rgb(210, 210, 210))
+            Style::default().fg(rgb(218, 218, 218))
         } else {
             Style::default().fg(dim_color())
         };
@@ -723,7 +723,7 @@ fn welcome_body_lines(app: &dyn TuiState, width: u16) -> Vec<Line<'static>> {
                         format!("[{}] ", i + 1),
                         Style::default().fg(welcome_accent()),
                     ),
-                    Span::styled(label.clone(), Style::default().fg(rgb(200, 200, 200))),
+                    Span::styled(label.clone(), Style::default().fg(rgb(218, 218, 218))),
                 ]
             };
             lines.push(Line::from(spans).alignment(align));

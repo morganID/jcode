@@ -292,11 +292,11 @@ fn draw(f: &mut Frame, workers: &[MockWorker], max_pct: usize, paused: bool) {
             ),
             Span::styled(
                 format!("{max_pct}% "),
-                Style::default().fg(Color::Rgb(255, 200, 100)),
+                Style::default().fg(Color::Rgb(255, 175, 0)),
             ),
             Span::styled(
                 "(agents.swarm_gallery_max_pct)",
-                Style::default().fg(Color::Rgb(110, 110, 120)),
+                Style::default().fg(Color::Rgb(118, 118, 118)),
             ),
             Span::styled(
                 if paused { "   [PAUSED]" } else { "" },
@@ -306,7 +306,7 @@ fn draw(f: &mut Frame, workers: &[MockWorker], max_pct: usize, paused: bool) {
         Line::from(""),
         Line::from(vec![Span::styled(
             "  keys:  q/Esc quit   +/- agents   [ / ] band size   space pause",
-            Style::default().fg(Color::Rgb(120, 120, 130)),
+            Style::default().fg(Color::Rgb(118, 118, 118)),
         )]),
     ];
     let block = Block::default()
@@ -314,7 +314,7 @@ fn draw(f: &mut Frame, workers: &[MockWorker], max_pct: usize, paused: bool) {
         .border_style(Style::default().fg(Color::Rgb(70, 70, 80)))
         .title(Span::styled(
             " chat ",
-            Style::default().fg(Color::Rgb(120, 120, 130)),
+            Style::default().fg(Color::Rgb(118, 118, 118)),
         ));
     f.render_widget(
         Paragraph::new(help).block(block).wrap(Wrap { trim: false }),

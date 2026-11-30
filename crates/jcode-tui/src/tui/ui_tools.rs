@@ -1421,9 +1421,9 @@ pub(super) fn tool_usage_spans(
         return vec![Span::styled(label, Style::default().fg(token_color))];
     };
     let duration_color = if seconds >= 60.0 {
-        rgb(224, 118, 118)
+        rgb(215, 95, 95)
     } else if seconds >= 10.0 {
-        rgb(214, 184, 92)
+        rgb(215, 135, 0)
     } else {
         rgb(118, 118, 118)
     };
@@ -1450,8 +1450,8 @@ pub(super) fn render_batch_subcall_line(
         let tokens = crate::util::estimate_tokens(content);
         let color = match crate::util::approx_tool_output_token_severity(tokens) {
             crate::util::ApproxTokenSeverity::Normal => rgb(118, 118, 118),
-            crate::util::ApproxTokenSeverity::Warning => rgb(214, 184, 92),
-            crate::util::ApproxTokenSeverity::Danger => rgb(224, 118, 118),
+            crate::util::ApproxTokenSeverity::Warning => rgb(215, 135, 0),
+            crate::util::ApproxTokenSeverity::Danger => rgb(215, 95, 95),
         };
         (
             tool_usage_label(

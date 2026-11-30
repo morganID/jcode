@@ -208,7 +208,7 @@ fn render_event_line(ev: &TimelineEvent, width: usize, is_last: bool) -> Line<'s
         }
         TimelineEventKind::Edit => {
             spans.push(Span::styled("│ ", Style::default().fg(rgb(80, 80, 95))));
-            spans.push(Span::styled("✎ ", Style::default().fg(rgb(240, 200, 80))));
+            spans.push(Span::styled("✎ ", Style::default().fg(rgb(215, 135, 0))));
             let text = ev.detail.as_deref().unwrap_or(&ev.label);
             let max = width.saturating_sub(4 + reserved).max(4);
             spans.push(Span::styled(
@@ -217,7 +217,7 @@ fn render_event_line(ev: &TimelineEvent, width: usize, is_last: bool) -> Line<'s
             ));
         }
         TimelineEventKind::Commit => {
-            spans.push(Span::styled("◆ ", Style::default().fg(rgb(120, 200, 140))));
+            spans.push(Span::styled("◆ ", Style::default().fg(rgb(175, 175, 95))));
             let mut used = 2usize;
             if let Some(hash) = ev.detail.as_deref() {
                 let hash_disp = format!("{} ", hash);
@@ -236,7 +236,7 @@ fn render_event_line(ev: &TimelineEvent, width: usize, is_last: bool) -> Line<'s
     }
 
     if is_last {
-        spans.push(Span::styled(NOW_MARKER, Style::default().fg(rgb(255, 200, 100))));
+        spans.push(Span::styled(NOW_MARKER, Style::default().fg(rgb(255, 175, 0))));
     }
 
     Line::from(spans)
@@ -253,7 +253,7 @@ pub(super) fn render_timeline_widget(data: &InfoWidgetData, inner: Rect) -> Vec<
     let mut lines: Vec<Line<'static>> = Vec::new();
     lines.push(Line::from(vec![Span::styled(
         "Activity",
-        Style::default().fg(rgb(180, 180, 190)).bold(),
+        Style::default().fg(rgb(168, 168, 168)).bold(),
     )]));
 
     let budget = inner.height.saturating_sub(1).max(1) as usize;
@@ -317,7 +317,7 @@ pub(super) fn render_timeline_compact(data: &InfoWidgetData) -> Vec<Line<'static
     if commits > 0 {
         spans.push(Span::styled(
             format!(" · {} commits", commits),
-            Style::default().fg(rgb(120, 200, 140)),
+            Style::default().fg(rgb(175, 175, 95)),
         ));
     }
     vec![Line::from(spans)]

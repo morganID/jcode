@@ -81,12 +81,12 @@ impl SessionPicker {
         };
         let query = if self.search_query.is_empty() && !self.search_active {
             Line::from(vec![
-                Span::styled(" / ", Style::default().fg(rgb(186, 139, 255))),
+                Span::styled(" / ", Style::default().fg(rgb(215, 95, 0))),
                 Span::styled("Search sessions", Style::default().fg(rgb(130, 130, 145))),
             ])
         } else {
             Line::from(vec![
-                Span::styled(" 🔍 ", Style::default().fg(rgb(186, 139, 255))),
+                Span::styled(" 🔍 ", Style::default().fg(rgb(215, 95, 0))),
                 Span::styled(
                     self.search_query.clone(),
                     Style::default()
@@ -95,7 +95,7 @@ impl SessionPicker {
                 ),
                 Span::styled(
                     if self.search_active { "▎" } else { "" },
-                    Style::default().fg(rgb(186, 139, 255)),
+                    Style::default().fg(rgb(215, 95, 0)),
                 ),
             ])
         };
