@@ -153,7 +153,7 @@ fn tile_color(
                     rgb(130, 170, 220)
                 }
             } else if tick.is_multiple_of(2) {
-                rgb(140, 200, 255)
+                rgb(95, 175, 215)
             } else {
                 rgb(90, 140, 190)
             }

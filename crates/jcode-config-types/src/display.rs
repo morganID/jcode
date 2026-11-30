@@ -105,7 +105,7 @@ pub struct DisplayConfig {
     /// when the terminal switches light/dark mode. Default: auto.
     #[serde(default)]
     pub theme: String,
-    /// Per-role color overrides, e.g. `user = "#8ab4f8"`. Any TUI color can be
+    /// Per-role color overrides, e.g. `user = "#d75f00"`. Any TUI color can be
     /// configured: the named roles are substituted directly, and ad hoc shades
     /// used by widgets follow the role they belong to. Run `/colors` to list
     /// roles and `/colors harmony` to score the result.

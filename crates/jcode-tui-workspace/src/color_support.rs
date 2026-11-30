@@ -137,7 +137,7 @@ fn rgb_to_xterm256(r: u8, g: u8, b: u8) -> u8 {
     // perceptually closer. The previous `is_grayish` gate (all channels within
     // 15 of each other) excluded near-neutral colors whose channels happened to
     // span exactly 15, so subtle dark gray-blues like the user-prompt
-    // background `rgb(35,40,50)` snapped to a saturated navy cube corner
+    // background `rgb(38, 38, 38)` snapped to a saturated navy cube corner
     // (index 17 = `(0,0,95)`) on 256-color terminals such as Apple Terminal.
     // Comparing both candidates is strictly never worse and keeps these tones
     // reading as the intended neutral gray.
@@ -372,7 +372,7 @@ mod tests {
     }
 
     /// Regression for the Apple Terminal "navy user prompt" bug: the subtle
-    /// dark gray-blue user-prompt background `rgb(35,40,50)` must quantize to a
+    /// dark gray-blue user-prompt background `rgb(38, 38, 38)` must quantize to a
     /// neutral grayscale ramp entry, not a saturated navy cube corner
     /// (index 17 = `(0,0,95)`). Its channels span exactly 15, which the old
     /// `is_grayish` gate (`< 15`) excluded, snapping it to navy on 256-color

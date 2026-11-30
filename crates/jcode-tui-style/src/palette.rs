@@ -18,9 +18,9 @@
 //!
 //! ```toml
 //! [display.colors]
-//! user = "#8ab4f8"
+//! user = "#d75f00"
 //! ai = "#81c784"
-//! accent = "#ba8bff"
+//! accent = "#d75f00"
 //! ```
 
 use ratatui::style::Color;
@@ -144,31 +144,35 @@ impl Role {
             .find(|role| role.key() == normalized)
     }
 
-    /// Built-in default RGB, matching jcode's historical hard-coded palette.
+    /// Built-in default RGB, mapped to the droid `factory-dark` theme.
+    ///
+    /// These replace jcode's historical palette with the droid tokens from
+    /// `droid-theme-tokens.json`: primary `#d75f00`, user panel `#262626`,
+    /// muted `#767676`, tool `#d7875f`, spec `#afafff`, border `#878787`.
     pub const fn default_rgb(self) -> (u8, u8, u8) {
         match self {
-            Role::User => (138, 180, 248),
-            Role::Ai => (129, 199, 132),
-            Role::Tool => (120, 120, 120),
-            Role::FileLink => (180, 200, 255),
-            Role::Dim => (80, 80, 80),
-            Role::Accent => (186, 139, 255),
-            Role::System => (255, 170, 220),
-            Role::Queued => (255, 193, 7),
-            Role::Asap => (110, 210, 255),
-            Role::Pending => (140, 140, 140),
-            Role::UserText => (245, 245, 255),
-            Role::UserBg => (35, 40, 50),
-            Role::AiText => (220, 220, 215),
-            Role::HeaderIcon => (120, 210, 230),
-            Role::HeaderName => (190, 210, 235),
-            Role::HeaderSession => (255, 255, 255),
-            Role::Success => (100, 200, 100),
-            Role::Warning => (255, 200, 100),
-            Role::Error => (255, 100, 100),
-            Role::Info => (140, 180, 255),
-            Role::Border => (100, 100, 110),
-            Role::SelectionBg => (60, 60, 80),
+            Role::User => (215, 95, 0),        // text.userSymbol / primary
+            Role::Ai => (215, 135, 0),         // highlight (assistant marker)
+            Role::Tool => (215, 135, 95),      // toolName
+            Role::FileLink => (95, 175, 215),  // syntax function / info
+            Role::Dim => (118, 118, 118),      // text.muted
+            Role::Accent => (215, 95, 0),      // primary
+            Role::System => (175, 175, 255),   // spec
+            Role::Queued => (215, 135, 0),     // highlight
+            Role::Asap => (255, 175, 0),       // warning
+            Role::Pending => (168, 168, 168),  // text.secondary
+            Role::UserText => (216, 212, 210), // text.userText #D8D4D2
+            Role::UserBg => (38, 38, 38),      // text.userBg #262626
+            Role::AiText => (218, 218, 218),   // observed assistant #dadada
+            Role::HeaderIcon => (215, 95, 0),  // primary
+            Role::HeaderName => (238, 238, 238), // headerLogo
+            Role::HeaderSession => (168, 168, 168), // secondary
+            Role::Success => (175, 175, 95),   // success / agi
+            Role::Warning => (255, 175, 0),    // warning
+            Role::Error => (215, 95, 95),      // error / highlightDanger
+            Role::Info => (95, 175, 215),      // syntax function
+            Role::Border => (135, 135, 135),   // border #878787
+            Role::SelectionBg => (48, 48, 48), // selectionBg #303030
         }
     }
 
@@ -484,9 +488,9 @@ mod tests {
     }
 
     #[test]
-    fn default_palette_matches_historical_values() {
+    fn default_palette_matches_shipped_droid_values() {
         let palette = Palette::default();
-        assert_eq!(palette.rgb(Role::User), (138, 180, 248));
+        assert_eq!(palette.rgb(Role::User), (215, 95, 0));
         assert!(!palette.has_overrides());
     }
 
@@ -595,9 +599,8 @@ mod buffer_tests {
         buf
     }
 
-    // The default palette must render byte-identically to the historical
-    // hard-coded look. This is the regression that would silently recolor
-    // every existing user's terminal.
+    // The default palette leaves untagged colors untouched. Named colors only
+    // follow roles when the user configured an override.
     #[test]
     fn default_palette_leaves_the_frame_untouched() {
         with_palette(Palette::default(), || {
@@ -699,7 +702,7 @@ mod light_theme_interaction {
         set_palette(palette);
 
         let mut buf = Buffer::empty(Rect::new(0, 0, 1, 1));
-        buf.content[0].fg = Color::Rgb(255, 100, 100); // the error default
+        buf.content[0].fg = Color::Rgb(215, 95, 95); // droid error default #d75f5f
         // The actual display pipeline attributes overrides before contrast repair.
         adapt_buffer_for_display(&mut buf);
 
@@ -807,40 +810,35 @@ mod named_colors {
 mod default_palette_is_frozen {
     use super::*;
 
-    /// The exact hand-tuned palette jcode has always shipped.
+    /// The shipped droid-style palette (2026-11-30 reskin).
     ///
-    /// This is a deliberate, redundant copy of [`Role::default_rgb`]. It exists
-    /// so the shipped look cannot drift: the generator, the harmony scorer, and
-    /// the repair pass all consume these values, and it would be easy to "improve"
-    /// a default while tuning one of them. Any change here is a change to what
-    /// every existing user sees on launch, so it must be a deliberate edit to
-    /// this table rather than a side effect of tooling work.
-    ///
-    /// Values were chosen by hand and are not derived from any metric. A low
-    /// harmony score on this table is not a reason to change it.
+    /// This is a deliberate, redundant copy of [`Role::default_rgb`]. It still
+    /// guards against accidental drift in the generator, harmony scorer and
+    /// repair pass, but the values now follow `droid-theme-tokens.json`
+    /// (`factory-dark`) instead of jcode's original purple/blue palette.
     const HAND_TUNED: &[(Role, (u8, u8, u8))] = &[
-        (Role::User, (138, 180, 248)),
-        (Role::Ai, (129, 199, 132)),
-        (Role::Tool, (120, 120, 120)),
-        (Role::FileLink, (180, 200, 255)),
-        (Role::Dim, (80, 80, 80)),
-        (Role::Accent, (186, 139, 255)),
-        (Role::System, (255, 170, 220)),
-        (Role::Queued, (255, 193, 7)),
-        (Role::Asap, (110, 210, 255)),
-        (Role::Pending, (140, 140, 140)),
-        (Role::UserText, (245, 245, 255)),
-        (Role::UserBg, (35, 40, 50)),
-        (Role::AiText, (220, 220, 215)),
-        (Role::HeaderIcon, (120, 210, 230)),
-        (Role::HeaderName, (190, 210, 235)),
-        (Role::HeaderSession, (255, 255, 255)),
-        (Role::Success, (100, 200, 100)),
-        (Role::Warning, (255, 200, 100)),
-        (Role::Error, (255, 100, 100)),
-        (Role::Info, (140, 180, 255)),
-        (Role::Border, (100, 100, 110)),
-        (Role::SelectionBg, (60, 60, 80)),
+        (Role::User, (215, 95, 0)),
+        (Role::Ai, (215, 135, 0)),
+        (Role::Tool, (215, 135, 95)),
+        (Role::FileLink, (95, 175, 215)),
+        (Role::Dim, (118, 118, 118)),
+        (Role::Accent, (215, 95, 0)),
+        (Role::System, (175, 175, 255)),
+        (Role::Queued, (215, 135, 0)),
+        (Role::Asap, (255, 175, 0)),
+        (Role::Pending, (168, 168, 168)),
+        (Role::UserText, (216, 212, 210)),
+        (Role::UserBg, (38, 38, 38)),
+        (Role::AiText, (218, 218, 218)),
+        (Role::HeaderIcon, (215, 95, 0)),
+        (Role::HeaderName, (238, 238, 238)),
+        (Role::HeaderSession, (168, 168, 168)),
+        (Role::Success, (175, 175, 95)),
+        (Role::Warning, (255, 175, 0)),
+        (Role::Error, (215, 95, 95)),
+        (Role::Info, (95, 175, 215)),
+        (Role::Border, (135, 135, 135)),
+        (Role::SelectionBg, (48, 48, 48)),
     ];
 
     #[test]

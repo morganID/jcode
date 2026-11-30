@@ -1125,16 +1125,17 @@ impl Default for KeybindingsConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct NativeScrollbarConfig {
-    /// Show a native terminal scrollbar in the chat viewport (default: true)
+    /// Show an in-TUI scrollbar in the chat viewport. Disabled by default so
+    /// scrolling uses the terminal's own scrollback/gestures.
     pub chat: bool,
-    /// Show a native terminal scrollbar in the side panel (default: true)
+    /// Show an in-TUI scrollbar in the side panel. Disabled by default.
     pub side_panel: bool,
 }
 impl Default for NativeScrollbarConfig {
     fn default() -> Self {
         Self {
-            chat: true,
-            side_panel: true,
+            chat: false,
+            side_panel: false,
         }
     }
 }

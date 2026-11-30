@@ -79,7 +79,7 @@ pub fn selection_bg_color() -> Color {
 // Spinner frames for animated status. Keep these single-cell because the fast
 // spinner-only renderer patches one status cell between full TUI redraws. This
 // sequence should read as a circular spin, not a grow/recede pulse.
-const SPINNER_FRAMES: &[&str] = &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+const SPINNER_FRAMES: &[&str] = &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠏", "⠟"];
 
 /// Frame rate for slow, full-line "liveness" indicators that can only be
 /// repainted by a full TUI redraw (e.g. the running-tool progress bar) when
@@ -167,46 +167,28 @@ pub fn blend_color(from: Color, to: Color, t: f32) -> Color {
 }
 
 pub fn rainbow_prompt_color(distance: usize) -> Color {
-    // Rainbow colors (hue progression): red -> orange -> yellow -> green -> cyan -> blue -> violet
-    const RAINBOW: [(u8, u8, u8); 7] = [
-        (255, 80, 80),   // Red (softened)
-        (255, 160, 80),  // Orange
-        (255, 230, 80),  // Yellow
-        (80, 220, 100),  // Green
-        (80, 200, 220),  // Cyan
-        (100, 140, 255), // Blue
-        (180, 100, 255), // Violet
-    ];
+    // Droid keeps a single brand accent instead of jcode's rainbow prompt
+    // progression. Older prompts fade toward muted gray so the newest one
+    // carries the orange #d75f00 marker, matching droid's assistant gutter.
+    const ACCENT: (u8, u8, u8) = (215, 95, 0);
+    const GRAY: (u8, u8, u8) = (118, 118, 118);
 
-    // Gray target (dim_color())
-    const GRAY: (u8, u8, u8) = (80, 80, 80);
-
-    // Exponential decay factor - how quickly we fade to gray
-    // decay = e^(-distance * rate), rate of ~0.4 gives nice falloff
     let decay = (-0.4 * distance as f32).exp();
-
-    // Select rainbow color based on distance (cycle through)
-    let rainbow_idx = distance.min(RAINBOW.len() - 1);
-    let (r, g, b) = RAINBOW[rainbow_idx];
-
-    // Blend rainbow color with gray based on decay
-    // At distance 0: 100% rainbow, as distance increases: approaches gray
-    let blend = |rainbow: u8, gray: u8| -> u8 {
-        (rainbow as f32 * decay + gray as f32 * (1.0 - decay)) as u8
+    let blend = |accent: u8, gray: u8| -> u8 {
+        (accent as f32 * decay + gray as f32 * (1.0 - decay)) as u8
     };
-
-    rgb(blend(r, GRAY.0), blend(g, GRAY.1), blend(b, GRAY.2))
+    rgb(blend(ACCENT.0, GRAY.0), blend(ACCENT.1, GRAY.1), blend(ACCENT.2, GRAY.2))
 }
 
 pub fn prompt_entry_color(base: Color, t: f32) -> Color {
-    let peak = rgb(255, 230, 120);
+    let peak = rgb(215, 135, 0); // droid highlight #d78700
     // Quick pulse in/out over the animation window.
     let phase = if t < 0.5 { t * 2.0 } else { (1.0 - t) * 2.0 };
     blend_color(base, peak, phase.clamp(0.0, 1.0) * 0.7)
 }
 
 pub fn prompt_entry_bg_color(base: Color, t: f32) -> Color {
-    let spotlight = rgb(58, 66, 82);
+    let spotlight = rgb(48, 48, 48); // droid selectionBg #303030
     let ease_in = 1.0 - (1.0 - t).powi(3);
     let ease_out = (1.0 - t).powi(2);
     let phase = (ease_in * ease_out * 1.65).clamp(0.0, 1.0);
@@ -219,7 +201,7 @@ pub fn prompt_entry_shimmer_color(base: Color, pos: f32, t: f32) -> Color {
     let dist = (pos - travel).abs();
     let shimmer = (1.0 - (dist / width).clamp(0.0, 1.0)).powf(2.2);
     let pulse = (1.0 - t).powf(0.55);
-    let highlight = rgb(255, 248, 210);
+    let highlight = rgb(238, 238, 238); // droid headerLogo / bright white
     blend_color(base, highlight, shimmer * pulse * 0.7)
 }
 
@@ -232,10 +214,10 @@ pub fn animated_tool_color(elapsed: f32, enable_decorative_animations: bool) -> 
     // Cycle period of ~1.5 seconds
     let t = (elapsed * 2.0).sin() * 0.5 + 0.5; // 0.0 to 1.0
 
-    // Interpolate between cyan and purple
-    let r = (80.0 + t * 106.0) as u8; // 80 -> 186
-    let g = (200.0 - t * 61.0) as u8; // 200 -> 139
-    let b = (220.0 + t * 35.0) as u8; // 220 -> 255
+    // Interpolate between droid primary #d75f00 and highlight #d78700.
+    let r = (215.0 + t * 0.0) as u8;
+    let g = (95.0 + t * 40.0) as u8;
+    let b = (0.0 + t * 0.0) as u8;
 
     rgb(r, g, b)
 }
@@ -248,7 +230,7 @@ mod tests {
     fn spinner_frames_are_circular_braille_sequence() {
         assert_eq!(
             SPINNER_FRAMES,
-            &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+            &["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠏", "⠟"]
         );
         assert!(is_activity_indicator_frame("⠋"));
         assert!(is_activity_indicator_frame("⠏"));
@@ -259,7 +241,7 @@ mod tests {
     fn spinner_frame_wraps_at_sequence_length() {
         let fps = 10.0;
         assert_eq!(spinner_frame(0.0, fps), "⠋");
-        assert_eq!(spinner_frame(0.9, fps), "⠏");
+        assert_eq!(spinner_frame(0.9, fps), "⠟");
         assert_eq!(spinner_frame(1.0, fps), "⠋");
     }
 

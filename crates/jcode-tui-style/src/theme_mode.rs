@@ -569,7 +569,7 @@ mod tests {
         palette.set(crate::palette::Role::UserBg, (32, 32, 32));
         let mut buf = Buffer::empty(Rect::new(0, 0, 1, 1));
         buf.content[0].fg = Color::Rgb(245, 245, 245);
-        buf.content[0].bg = Color::Rgb(35, 40, 50);
+        buf.content[0].bg = Color::Rgb(38, 38, 38); // droid userBg #262626
         adapt_buffer_impl(&mut buf, ThemeMode::Light, Some(&palette));
         assert_eq!(buf.content[0].bg, crate::color::rgb(32, 32, 32));
         assert!(
@@ -584,8 +584,8 @@ mod tests {
         palette.set(crate::palette::Role::UserBg, (220, 220, 220));
         for mode in [ThemeMode::Light, ThemeMode::Dark] {
             let mut buf = Buffer::empty(Rect::new(0, 0, 1, 1));
-            buf.content[0].fg = Color::Rgb(80, 80, 80);
-            buf.content[0].bg = Color::Rgb(35, 40, 50);
+            buf.content[0].fg = Color::Rgb(118, 118, 118); // droid dim default #767676
+            buf.content[0].bg = Color::Rgb(38, 38, 38); // droid userBg #262626
             adapt_buffer_impl(&mut buf, mode, Some(&palette));
             assert_eq!(buf.content[0].fg, crate::color::rgb(210, 210, 210));
             assert_eq!(buf.content[0].bg, crate::color::rgb(220, 220, 220));

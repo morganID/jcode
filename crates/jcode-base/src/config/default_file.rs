@@ -336,37 +336,37 @@ prompt_entry_animation = true
 # named roles below are substituted directly, and the ad hoc shades individual
 # widgets use follow whichever role they belong to.
 #
-# Easiest path: run `/colors generate #8ab4f8` to derive a whole harmonious
+# Easiest path: run `/colors generate #d75f00` to derive a whole harmonious
 # palette from one color you like, then `/colors harmony` to score it and see
 # exactly what to fix. `/colors` lists every role, and `/colors export` prints
 # this section for you.
 #
-# The values below are the complete built-in default palette. Uncomment the
-# section and edit any line to change that role.
+# The values below are the complete built-in palette, mapped to the droid
+# `factory-dark` theme. Uncomment the section and edit any line to change a role.
 #
 # [display.colors]
-# user = "#8ab4f8"
-# ai = "#81c784"
-# tool = "#787878"
-# file_link = "#b4c8ff"
-# dim = "#505050"
-# accent = "#ba8bff"
-# system = "#ffaadc"
-# queued = "#ffc107"
-# asap = "#6ed2ff"
-# pending = "#8c8c8c"
-# user_text = "#f5f5ff"
-# user_bg = "#232832"
-# ai_text = "#dcdcd7"
-# header_icon = "#78d2e6"
-# header_name = "#bed2eb"
-# header_session = "#ffffff"
-# success = "#64c864"
-# warning = "#ffc864"
-# error = "#ff6464"
-# info = "#8cb4ff"
-# border = "#64646e"
-# selection_bg = "#3c3c50"
+# user = "#d75f00"
+# ai = "#d78700"
+# tool = "#d7875f"
+# file_link = "#5fafd7"
+# dim = "#767676"
+# accent = "#d75f00"
+# system = "#afafff"
+# queued = "#d78700"
+# asap = "#ffaf00"
+# pending = "#a8a8a8"
+# user_text = "#d8d4d2"
+# user_bg = "#262626"
+# ai_text = "#dadada"
+# header_icon = "#d75f00"
+# header_name = "#eeeeee"
+# header_session = "#a8a8a8"
+# success = "#afaf5f"
+# warning = "#ffaf00"
+# error = "#d75f5f"
+# info = "#5fafd7"
+# border = "#878787"
+# selection_bg = "#303030"
 
 [features]
 # Check for and install updates during startup. Set to false for the persistent

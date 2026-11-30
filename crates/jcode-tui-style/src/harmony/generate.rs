@@ -38,11 +38,15 @@ pub fn generate_from_seed(seed: (u8, u8, u8), background: (u8, u8, u8)) -> Palet
     let chroma = seed_lab.chroma().clamp(0.06, 0.14);
     // A near-neutral seed (black, white, gray) carries no meaningful hue: its
     // `a`/`b` are numerical noise, and using it would place every role at an
-    // arbitrary angle. Fall back to jcode's own blue so a gray seed yields a
-    // deliberate palette rather than a random one.
+    // arbitrary angle. Fall back to a fixed blue anchor so a gray seed yields a
+    // deliberate palette rather than a random one. This stays separate from
+    // `Role::default_rgb()`: the palette generator's output must remain stable
+    // across shipped palette changes, otherwise reskinning the defaults can
+    // silently break the CVD-distinctness invariants this module verifies.
     const NEUTRAL_SEED_CHROMA: f32 = 0.02;
+    const NEUTRAL_SEED_ANCHOR: (u8, u8, u8) = (138, 180, 248);
     let hue = if seed_lab.chroma() < NEUTRAL_SEED_CHROMA {
-        Oklab::from_rgb(Role::User.default_rgb()).hue_degrees()
+        Oklab::from_rgb(NEUTRAL_SEED_ANCHOR).hue_degrees()
     } else {
         seed_lab.hue_degrees()
     };
