@@ -81,11 +81,13 @@ pub fn terminal_window_title(
         .and_then(normalized_display_title)
         .map(|title| truncate_chars(&title, 48));
     let suffix = if is_selfdev { " [self-dev]" } else { "" };
+    // Session names carry no icon; only keep the separator when there is one.
+    let prefix = if icon.is_empty() { String::new() } else { format!("{icon} ") };
     let title = match display_title {
-        Some(title) => format!("{icon} {title}{suffix}"),
+        Some(title) => format!("{prefix}{title}{suffix}"),
         None => match fallback_label.and_then(normalized_display_title) {
-            Some(label) => format!("{icon} {label}{suffix}"),
-            None => format!("{icon}{suffix}"),
+            Some(label) => format!("{prefix}{label}{suffix}"),
+            None => format!("{}{suffix}", prefix.trim_end()),
         },
     };
     crate::output_style::terminal_text(&title).into_owned()

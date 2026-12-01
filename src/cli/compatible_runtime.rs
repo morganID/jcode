@@ -78,6 +78,33 @@ pub(super) async fn init_compatible_runtime(
     }
 }
 
+pub(super) async fn init_named_oauth_runtime(
+    profile_id: &str,
+    token_env: &str,
+    token: &str,
+    notify: &dyn Fn(&str),
+) -> Result<Arc<dyn provider::Provider>> {
+    disable_subscription_runtime_mode();
+    crate::env::set_var(token_env, token);
+    crate::env::set_var("JCODE_NAMED_PROVIDER_PROFILE", profile_id);
+    crate::provider::activation::apply_openai_compatible_runtime(None)?;
+    let cfg = crate::config::config();
+    let profile = cfg
+        .providers
+        .get(profile_id)
+        .ok_or_else(|| anyhow::anyhow!("Unknown provider profile '{}'", profile_id))?;
+    notify(&format!(
+        "Using {} via native OAuth as the initial provider",
+        profile_id
+    ));
+    Ok(Arc::new(
+        jcode_provider_openrouter_runtime::OpenRouterProvider::new_named_openai_compatible(
+            profile_id,
+            profile,
+        )?,
+    ))
+}
+
 async fn init_muse_subscription_runtime(
     choice: &ProviderChoice,
     notify: &dyn Fn(&str),

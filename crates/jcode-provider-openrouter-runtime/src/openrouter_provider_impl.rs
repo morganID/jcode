@@ -119,9 +119,19 @@ impl Provider for OpenRouterProvider {
             false
         };
 
+        // CodeBuddy's gateway rejects requests whose first message is not a
+        // system prompt (error 11128). Auth-test and tool smoke can have an
+        // empty system prompt, so supply a minimal one for that host.
+        let system_for_request = if self.api_base.contains("codebuddy.ai")
+            && system.trim().is_empty()
+        {
+            "You are a helpful assistant."
+        } else {
+            system
+        };
         let api_messages = jcode_provider_openrouter::request::build_chat_messages(
             &effective_messages,
-            system,
+            system_for_request,
             allow_reasoning,
             include_reasoning_content,
             allow_image_input,

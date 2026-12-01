@@ -893,8 +893,10 @@ fn cerebras_profile_exposes_live_chat_models_before_catalog_refresh() {
 #[test]
 fn openai_compatible_profiles_with_unverified_live_catalogs_have_static_fallbacks() {
     let cases = [
-        (jcode_provider_metadata::OPENCODE_PROFILE, "minimax-m2.7"),
-        (jcode_provider_metadata::OPENCODE_GO_PROFILE, "kimi-k2.5"),
+        (
+            jcode_provider_metadata::OPENCODE_PROFILE,
+            "deepseek-v4.1-flash-free",
+        ),
         (jcode_provider_metadata::ZAI_PROFILE, "glm-4.7"),
         (
             jcode_provider_metadata::AI302_PROFILE,

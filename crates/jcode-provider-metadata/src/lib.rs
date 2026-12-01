@@ -666,10 +666,6 @@ mod tests {
             Some("claude")
         );
         assert_eq!(
-            resolve_login_provider("opencodego").map(|provider| provider.id),
-            Some("opencode-go")
-        );
-        assert_eq!(
             resolve_login_provider("z.ai").map(|provider| provider.id),
             Some("zai")
         );

@@ -832,3 +832,61 @@ mod tests {
         );
     }
 }
+
+/// A labeled account from the optional multi-account sidecar store.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StoredAccount {
+    pub label: String,
+    #[serde(flatten)]
+    pub tokens: AntigravityTokens,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct AccountsFile {
+    #[serde(default)]
+    active: Option<String>,
+    #[serde(default)]
+    accounts: Vec<StoredAccount>,
+}
+
+fn accounts_path() -> Result<std::path::PathBuf> {
+    Ok(crate::storage::jcode_dir()?.join("antigravity_accounts.json"))
+}
+
+/// All imported Antigravity accounts. Falls back to the single active token
+/// file when the sidecar store does not exist.
+pub fn accounts() -> Result<Vec<StoredAccount>> {
+    let path = accounts_path()?;
+    if path.exists() {
+        crate::storage::harden_secret_file_permissions(&path);
+        let file: AccountsFile = crate::storage::read_json(&path)?;
+        if !file.accounts.is_empty() {
+            return Ok(file.accounts);
+        }
+    }
+    let tokens = load_tokens()?;
+    let label = tokens
+        .email
+        .clone()
+        .unwrap_or_else(|| "active".to_string());
+    Ok(vec![StoredAccount { label, tokens }])
+}
+
+/// Refresh a sidecar account without touching the active `antigravity_oauth.json`.
+pub async fn refresh_access_token_only(tokens: &AntigravityTokens) -> Result<AntigravityTokens> {
+    let token = crate::auth::google_oauth::refresh_access_token(
+        "Antigravity",
+        &antigravity_client_id(),
+        &antigravity_client_secret(),
+        &tokens.refresh_token,
+        Some(GOOGLE_OAUTH_USER_AGENT),
+    )
+    .await?;
+    Ok(AntigravityTokens {
+        access_token: token.access_token,
+        refresh_token: token.refresh_token,
+        expires_at: token.expires_at_ms,
+        email: tokens.email.clone(),
+        project_id: tokens.project_id.clone(),
+    })
+}

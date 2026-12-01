@@ -170,7 +170,7 @@ impl TodoCardAgent {
 fn fallback_icon(assigned_to: &str) -> String {
     let name = crate::id::extract_session_name(assigned_to).unwrap_or(assigned_to);
     let icon = crate::id::session_icon(name);
-    if icon == "💫" {
+    if icon.is_empty() || icon == "💫" {
         name.chars()
             .next()
             .map(|c| c.to_string())

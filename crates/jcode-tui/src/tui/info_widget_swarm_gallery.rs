@@ -29,7 +29,7 @@ fn member_label(member: &SwarmMemberStatus) -> String {
 pub(super) fn member_icon(member: &SwarmMemberStatus) -> Option<String> {
     let name = member.friendly_name.as_deref()?;
     let icon = crate::id::session_icon(name);
-    if icon == "💫" {
+    if icon.is_empty() || icon == "💫" {
         // Unknown word: don't show the generic fallback, keep the name.
         None
     } else {

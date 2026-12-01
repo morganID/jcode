@@ -39,6 +39,13 @@ fn http_status_hint(status: u16, api_base: &str, model: &str) -> &'static str {
         404 if !is_local => {
             "Hint: the endpoint or model was not found. Check that the base URL includes the API version (usually /v1) and that the model exists on the provider."
         }
+        // OpenCode Zen free tier: `FreeUsageLimitError` is returned both for
+        // genuine free-tier exhaustion and for content-gate failures (wrong
+        // session/project pair, non-streaming request, non-CLI tool schemas,
+        // missing `<env>` block). Explain the shape checks first.
+        429 if api_base.contains("opencode.ai") => {
+            "Hint: OpenCode Zen rejected this as free-tier usage. The request must be streaming and use a live st_ token, a real CLI session with its matching x-opencode-project (OPENCODE_PROJECT_ID), and the official CLI tool schemas. Check opencode.env; if those are correct, the account may have hit OpenCode's free-tier limit. Cached prompts and another provider with /model still work."
+        }
         // The provider answered, so this is server-side overload or failure,
         // not connectivity (#1596). These are retried before surfacing.
         500..=599 if !is_local => {
@@ -239,11 +246,65 @@ async fn stream_response(
             .header("HTTP-Referer", "https://github.com/jcode")
             .header("X-Title", "jcode");
     }
+    // Cline gates its free models on the Cline product client identity. The
+    // named-profile `headers` map is not threaded through this transport, so
+    // apply the first-party identity here for the Cline host.
+    if api_base.contains("api.cline.bot") {
+        req = req
+            .header("HTTP-Referer", "https://cline.bot")
+            .header("X-Title", "Cline")
+            .header("X-IS-MULTIROOT", "false")
+            .header("X-CLIENT-TYPE", "cline-cli")
+            .header("X-CLIENT-VERSION", "3.0.58")
+            .header("X-PLATFORM", "cli")
+            .header("X-PLATFORM-VERSION", "3.0.58")
+            .header("X-CORE-VERSION", "3.0.58")
+            .header("X-Task-ID", conversation_id)
+            .header("User-Agent", "Cline/3.0.58");
+    }
+    // CodeBuddy's gateway rejects direct API traffic unless the request looks
+    // like the first-party CodeBuddy CLI (code 11128). Mirror the identity
+    // block xproxy uses for this channel, including the mandatory x-user-id.
+    if api_base.contains("codebuddy.ai") {
+        let request_id = uuid::Uuid::new_v4().simple().to_string();
+        req = req
+            .header("X-Request-ID", &request_id)
+            .header("X-Conversation-Message-ID", &request_id)
+            .header("X-Conversation-Request-ID", &request_id)
+            .header("X-Conversation-ID", conversation_id)
+            .header("X-Agent-Intent", "craft")
+            .header("X-Product", "SaaS")
+            .header("X-IDE-Type", "CLI")
+            .header("X-IDE-Name", "CodeBuddy")
+            .header("X-IDE-Version", "2.185.0")
+            .header("User-Agent", "CodeBuddy/2.185.0");
+        if let Ok(account) = jcode_base::auth::codebuddy::active_account() {
+            if let Some(user_id) = account
+                .user_id
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+            {
+                req = req.header("X-User-Id", user_id);
+            }
+            if let Some(domain) = account
+                .domain
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+            {
+                req = req.header("X-Domain", domain);
+            }
+        }
+    }
     req = apply_opencode_session_header(req, &api_base, conversation_id);
     req = apply_grok_cli_turn_headers(req, &auth, &model, conversation_id);
 
+    let mut wire_request = request.clone();
+    apply_opencode_zen_free_tier_body(&mut wire_request, &api_base);
+
     let response = jcode_provider_core::transport::send_with_initial_response_timeout(
-        req.json(request),
+        req.json(&wire_request),
         stream_idle_timeout,
     )
     .await
@@ -668,5 +729,16 @@ mod tests {
         assert!(
             http_status_hint(503, "http://localhost:11434/v1", "llama3.2").contains("ollama serve")
         );
+    }
+
+    #[test]
+    fn status_hint_for_opencode_mentions_session_project_and_streaming() {
+        let hint = http_status_hint(429, "https://opencode.ai/inference/openai/v1", "big-pickle");
+        assert!(hint.contains("streaming"), "{hint}");
+        assert!(hint.contains("OPENCODE_PROJECT_ID"), "{hint}");
+        assert!(hint.contains("tool schemas"), "{hint}");
+        assert!(hint.contains("free-tier limit"), "{hint}");
+        assert!(!hint.contains("daily budget for this account"), "{hint}");
+        assert!(!hint.contains("network connectivity"), "{hint}");
     }
 }

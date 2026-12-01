@@ -44,8 +44,6 @@ pub enum ProviderChoice {
     Azure,
     #[value(alias = "opencode-zen", alias = "zen")]
     Opencode,
-    #[value(alias = "opencodego")]
-    OpencodeGo,
     #[value(alias = "z.ai", alias = "z-ai", alias = "zai-coding")]
     Zai,
     #[value(
@@ -127,6 +125,10 @@ pub enum ProviderChoice {
     Belvedir,
     #[value(alias = "orca-router")]
     Orcarouter,
+    #[value(alias = "cline-api")]
+    Cline,
+    #[value(alias = "codebuddy-cli", alias = "codebuddy-craft")]
+    Codebuddy,
     #[value(
         alias = "bailian",
         alias = "aliyun-bailian",
@@ -164,7 +166,6 @@ impl ProviderChoice {
             Self::Bedrock => "bedrock",
             Self::Azure => "azure",
             Self::Opencode => "opencode",
-            Self::OpencodeGo => "opencode-go",
             Self::Zai => "zai",
             Self::Kimi => "kimi",
             Self::Ai302 => "302ai",
@@ -203,6 +204,8 @@ impl ProviderChoice {
             Self::Cerebras => "cerebras",
             Self::Belvedir => "belvedir",
             Self::Orcarouter => "orcarouter",
+            Self::Cline => "cline",
+            Self::Codebuddy => "codebuddy",
             Self::AlibabaCodingPlan => "alibaba-coding-plan",
             Self::OpenaiCompatible => "openai-compatible",
             Self::Cursor => "cursor",
@@ -253,10 +256,6 @@ const PROVIDER_CHOICE_LOGIN_PROVIDERS: &[(ProviderChoice, LoginProviderDescripto
     (
         ProviderChoice::Opencode,
         crate::provider_catalog::OPENCODE_LOGIN_PROVIDER,
-    ),
-    (
-        ProviderChoice::OpencodeGo,
-        crate::provider_catalog::OPENCODE_GO_LOGIN_PROVIDER,
     ),
     (
         ProviderChoice::Zai,
@@ -409,6 +408,14 @@ const PROVIDER_CHOICE_LOGIN_PROVIDERS: &[(ProviderChoice, LoginProviderDescripto
     (
         ProviderChoice::Orcarouter,
         crate::provider_catalog::ORCAROUTER_LOGIN_PROVIDER,
+    ),
+    (
+        ProviderChoice::Cline,
+        crate::provider_catalog::CLINE_LOGIN_PROVIDER,
+    ),
+    (
+        ProviderChoice::Codebuddy,
+        crate::provider_catalog::CODEBUDDY_LOGIN_PROVIDER,
     ),
     (
         ProviderChoice::AlibabaCodingPlan,
@@ -1667,8 +1674,32 @@ async fn init_provider_with_model_policy(
             }
             Arc::new(multi)
         }
+        ProviderChoice::Cline => {
+            let account = crate::auth::cline::ensure_fresh_account().await?;
+            let token = if account.access_token.starts_with("workos:") {
+                account.access_token
+            } else {
+                format!("workos:{}", account.access_token)
+            };
+            super::compatible_runtime::init_named_oauth_runtime(
+                "cline",
+                "CLINE_API_KEY",
+                &token,
+                &init_notice,
+            )
+            .await?
+        }
+        ProviderChoice::Codebuddy => {
+            let account = crate::auth::codebuddy::active_account()?;
+            super::compatible_runtime::init_named_oauth_runtime(
+                "codebuddy",
+                "CODEBUDDY_API_KEY",
+                &account.access_token,
+                &init_notice,
+            )
+            .await?
+        }
         ProviderChoice::Opencode
-        | ProviderChoice::OpencodeGo
         | ProviderChoice::Zai
         | ProviderChoice::Ai302
         | ProviderChoice::Baseten

@@ -22,6 +22,7 @@ pub mod mcp;
 pub mod output;
 pub mod proctitle;
 pub mod provider_doctor;
+pub mod clean;
 pub mod provider_init;
 pub mod selfdev;
 pub mod ssh;

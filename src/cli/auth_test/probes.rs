@@ -72,6 +72,37 @@ fn probe_generic_provider_auth(
     provider: crate::provider_catalog::LoginProviderDescriptor,
     report: &mut AuthTestProviderReport,
 ) {
+    // Cline and CodeBuddy store device-OAuth accounts in their own JSON stores,
+    // not in the generic OpenAI-compatible API-key slot that AuthStatus probes.
+    if provider.id == "cline" || provider.id == "codebuddy" {
+        let account_label = if provider.id == "cline" {
+            crate::auth::cline::active_account().map(|account| account.label)
+        } else {
+            crate::auth::codebuddy::active_account().map(|account| account.label)
+        };
+        match account_label {
+            Ok(label) => report.push_step(
+                "credential_probe",
+                true,
+                format!(
+                    "Loaded {} device-OAuth account '{}'.",
+                    provider.display_name, label
+                ),
+            ),
+            Err(error) => report.push_step(
+                "credential_probe",
+                false,
+                format!("{} device-OAuth account unavailable: {error}", provider.display_name),
+            ),
+        }
+        report.push_step(
+            "refresh_probe",
+            true,
+            "Skipped: provider does not expose a dedicated refresh probe in jcode today.".to_string(),
+        );
+        return;
+    }
+
     // Keep generic provider probes provider-local. A DeepSeek/Z.AI/OpenRouter
     // auth-test should never be delayed or wedged by an unrelated Cursor/Gemini
     // external auth probe.

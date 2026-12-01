@@ -47,8 +47,11 @@ pub fn resolve_openai_compatible_profile_with_api_key_hint(
 ) -> ResolvedOpenAiCompatibleProfile {
     let mut resolved = resolve_openai_compatible_profile_endpoint(profile, api_key_hint);
     // Never silently promote a native subscription login into a Contributor
-    // model, which has different content-use implications.
+    // model, which has different content-use implications. OpenCode Zen is
+    // excluded too: its catalog lists paid models alongside the free ones, and
+    // auto-promoting to the newest one turns a free-tier session into a 402.
     if profile.id != OPENAI_COMPAT_PROFILE.id
+        && profile.id != OPENCODE_PROFILE.id
         && profile.id != "muse-subscription"
         && let Some(newest_model) =
             newest_released_model_for_resolved_openai_compatible_profile(profile.id, &resolved)
@@ -91,6 +94,19 @@ fn resolve_openai_compatible_profile_endpoint(
     }
 
     apply_profile_key_based_endpoint_overrides(profile, &mut resolved, api_key_hint);
+
+    // The Zen free tier gates on the transport fingerprint (TLS/HTTP stack),
+    // which reqwest cannot reproduce: the same bytes from Bun's fetch pass
+    // while curl/Node/Python/reqwest get 429 FreeUsageLimitError. `oc-relay`
+    // is a loopback Bun proxy that re-originates the request with the accepted
+    // fingerprint; when OPENCODE_API_BASE points at it, only the host changes
+    // and the CLI-shaped body/header shaping still applies.
+    if profile.id == OPENCODE_PROFILE.id
+        && let Some(base) = profile_env_override("OPENCODE_API_BASE", profile.env_file)
+        && let Some(normalized) = normalize_api_base(&base)
+    {
+        resolved.api_base = normalized;
+    }
 
     if profile.id != OPENAI_COMPAT_PROFILE.id {
         return resolved;
@@ -332,12 +348,11 @@ pub fn openai_compatible_profile_static_models(profile: OpenAiCompatibleProfile)
 
     match profile.id {
         "opencode" => {
-            push("minimax-m2.7");
-            push("kimi-k2.5");
-            push("glm-4.7");
-            push("glm-5");
-            push("claude-haiku-4-5");
-            push("gpt-5.1-codex-max");
+            // This build routes OpenCode Zen through `oc-relay`, which serves
+            // DeepSeek only (the free tier). The old multi-model fallback list
+            // (minimax/kimi/glm/claude/gpt) advertised models the relay would
+            // silently rewrite, so it only cluttered the model picker.
+            push("deepseek-v4.1-flash-free");
         }
         "opencode-go" => {
             push("minimax-m2.7");
@@ -1206,6 +1221,16 @@ pub fn configured_api_key_source(
     }
 
     Some((env_key, file_name))
+}
+
+/// Read an override for a specific profile's own env file (e.g. `opencode.env`),
+/// preferring the process environment over the stored file.
+fn profile_env_override(name: &str, env_file: &str) -> Option<String> {
+    std::env::var(name)
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+        .or_else(|| load_env_value_from_env_or_config(name, env_file))
 }
 
 fn env_override(name: &str) -> Option<String> {

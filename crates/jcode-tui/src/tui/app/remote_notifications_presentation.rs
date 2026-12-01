@@ -162,7 +162,12 @@ pub(in super::super) fn file_activity_stack_message(
                     let delta = own.clone().try_fold((0u64, 0u64), |(a, r), edit| {
                         edit.delta.map(|(added, removed)| (a + added, r + removed))
                     });
-                    let mut part = crate::id::session_icon(sender).to_string();
+                    let icon = crate::id::session_icon(sender);
+                    let mut part = if icon.is_empty() {
+                        sender.to_string()
+                    } else {
+                        format!("{icon} {sender}")
+                    };
                     if let Some((added, removed)) = delta {
                         part.push_str(&format!(" +{added} -{removed}"));
                     }
@@ -181,10 +186,14 @@ pub(in super::super) fn file_activity_stack_message(
     let body = stack
         .iter()
         .map(|edit| {
+            let icon = crate::id::session_icon(&edit.sender);
+            let label = if icon.is_empty() {
+                edit.sender.clone()
+            } else {
+                format!("{icon} {}", edit.sender)
+            };
             let mut part = format!(
-                "{} {} · {} · {}",
-                crate::id::session_icon(&edit.sender),
-                edit.sender,
+                "{label} · {} · {}",
                 compact_swarm_path(&edit.path),
                 edit.change_label()
             );

@@ -91,6 +91,85 @@ pub(super) async fn login_muse_subscription_flow(no_browser: bool) -> Result<Log
     Ok(LoginFlowOutcome::Completed)
 }
 
+pub(super) async fn login_cline_flow(
+    account_label: Option<&str>,
+    no_browser: bool,
+) -> Result<LoginFlowOutcome> {
+    let client = auth::cline::http_client()?;
+    let challenge = auth::cline::begin_login(&client).await?;
+    eprintln!();
+    eprintln!("  Open: {}", challenge.verification_uri);
+    eprintln!("  Code: {}", challenge.user_code);
+    eprintln!();
+    maybe_open_browser(&challenge.verification_uri, no_browser);
+    eprintln!("Waiting for Cline authorization...");
+
+    let deadline = std::time::Instant::now()
+        + std::time::Duration::from_secs(challenge.expires_in.max(60) as u64);
+    let mut interval = challenge.interval.max(1);
+    loop {
+        match auth::cline::poll_login(&client, &challenge).await? {
+            auth::cline::PollOutcome::Ready(credentials) => {
+                let label = auth::cline::save_account(account_label, credentials)?;
+                eprintln!("Cline account '{label}' saved.");
+                crate::telemetry::record_auth_success("cline", "oauth_device_code");
+                return Ok(LoginFlowOutcome::Completed);
+            }
+            auth::cline::PollOutcome::Pending => {}
+            auth::cline::PollOutcome::SlowDown { interval: next } => interval = next.max(1),
+            auth::cline::PollOutcome::Denied => {
+                anyhow::bail!("Cline login was denied or cancelled.")
+            }
+            auth::cline::PollOutcome::Expired => {
+                anyhow::bail!("The Cline device code expired. Start a new login.")
+            }
+        }
+        if std::time::Instant::now() >= deadline {
+            anyhow::bail!("Timed out waiting for Cline authorization.");
+        }
+        sleep_step(std::time::Duration::from_secs(interval)).await;
+    }
+}
+
+pub(super) async fn login_codebuddy_flow(
+    account_label: Option<&str>,
+    no_browser: bool,
+) -> Result<LoginFlowOutcome> {
+    let client = auth::codebuddy::http_client()?;
+    let challenge = auth::codebuddy::begin_login(&client).await?;
+    eprintln!();
+    eprintln!("  Open: {}", challenge.verification_uri);
+    eprintln!();
+    maybe_open_browser(&challenge.verification_uri, no_browser);
+    eprintln!("Waiting for CodeBuddy authorization...");
+
+    let deadline = std::time::Instant::now()
+        + std::time::Duration::from_secs(challenge.expires_in.max(60) as u64);
+    let mut interval = challenge.interval.max(1);
+    loop {
+        match auth::codebuddy::poll_login(&client, &challenge).await? {
+            auth::codebuddy::PollOutcome::Ready(credentials) => {
+                let label = auth::codebuddy::save_account(account_label, credentials)?;
+                eprintln!("CodeBuddy account '{label}' saved.");
+                crate::telemetry::record_auth_success("codebuddy", "oauth_device_code");
+                return Ok(LoginFlowOutcome::Completed);
+            }
+            auth::codebuddy::PollOutcome::Pending => {}
+            auth::codebuddy::PollOutcome::SlowDown { interval: next } => interval = next.max(1),
+            auth::codebuddy::PollOutcome::Denied => {
+                anyhow::bail!("CodeBuddy login was denied or cancelled.")
+            }
+            auth::codebuddy::PollOutcome::Expired => {
+                anyhow::bail!("The CodeBuddy device code expired. Start a new login.")
+            }
+        }
+        if std::time::Instant::now() >= deadline {
+            anyhow::bail!("Timed out waiting for CodeBuddy authorization.");
+        }
+        sleep_step(std::time::Duration::from_secs(interval)).await;
+    }
+}
+
 /// Drive shark's single-attempt `auth::muse::poll_login` to a terminal outcome.
 ///
 /// Pending/SlowDown sleep the caller-owned backoff here so the interactive CLI

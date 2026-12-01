@@ -360,6 +360,33 @@ pub(crate) enum Command {
         json: bool,
     },
 
+    /// Delete generated state (sessions, caches, logs) to reclaim disk space
+    Clean {
+        /// Delete saved session transcripts, their metadata index and live markers
+        #[arg(long)]
+        sessions: bool,
+
+        /// Delete caches (model catalogs, pricing, search indexes)
+        #[arg(long)]
+        cache: bool,
+
+        /// Delete log files
+        #[arg(long)]
+        logs: bool,
+
+        /// Delete everything (the default when no group is selected)
+        #[arg(long)]
+        all: bool,
+
+        /// Report what would be removed without deleting anything
+        #[arg(long)]
+        dry_run: bool,
+
+        /// Skip the confirmation prompt
+        #[arg(long, short = 'y')]
+        yes: bool,
+    },
+
     /// Inspect or change usage telemetry settings
     #[command(subcommand)]
     Telemetry(TelemetryCommand),

@@ -5,6 +5,8 @@ pub mod antigravity;
 pub mod api_key_login;
 pub mod azure;
 pub mod claude;
+pub mod cline;
+pub mod codebuddy;
 pub mod codex;
 mod commands;
 pub mod copilot;
@@ -579,7 +581,19 @@ impl AuthStatus {
             }
             crate::provider_catalog::LoginProviderTarget::GrokBuild => self.grok_build,
             crate::provider_catalog::LoginProviderTarget::OpenAiCompatible(profile) => {
-                if crate::provider_catalog::openai_compatible_profile_is_configured(profile) {
+                if profile.id == "cline" {
+                    if crate::auth::cline::active_account().is_ok() {
+                        AuthState::Available
+                    } else {
+                        AuthState::NotConfigured
+                    }
+                } else if profile.id == "codebuddy" {
+                    if crate::auth::codebuddy::active_account().is_ok() {
+                        AuthState::Available
+                    } else {
+                        AuthState::NotConfigured
+                    }
+                } else if crate::provider_catalog::openai_compatible_profile_is_configured(profile) {
                     AuthState::Available
                 } else {
                     AuthState::NotConfigured

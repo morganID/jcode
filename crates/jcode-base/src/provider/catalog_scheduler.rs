@@ -97,6 +97,17 @@ fn sweep_stale_profile_catalogs() -> usize {
         if !crate::provider_catalog::openai_compatible_profile_is_configured(profile) {
             continue;
         }
+        // A named profile with `model_catalog = false` intentionally ships a
+        // fixed model list (Cline free tier, CodeBuddy free tier, ...). Do not
+        // let the background sweeper replace it with the provider's full live
+        // catalog, which would leak paid models back into the picker.
+        if crate::config::config()
+            .providers
+            .get(profile.id)
+            .is_some_and(|named| !named.model_catalog)
+        {
+            continue;
+        }
         if !profile_catalog_cache_needs_refresh(profile) {
             continue;
         }

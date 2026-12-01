@@ -248,3 +248,34 @@ mod tests {
         }
     }
 }
+
+/// Fetch the per-model quota catalog for a specific account without reading or
+/// writing the active token file. Used by the multi-account `/usage` report.
+pub async fn fetch_catalog_snapshot_for_tokens(
+    client: &reqwest::Client,
+    tokens: &antigravity_auth::AntigravityTokens,
+) -> Result<CatalogSnapshot> {
+    if let Some(project_id) = tokens
+        .project_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        && let Ok(snapshot) =
+            fetch_available_models_with_project(client, &tokens.access_token, Some(project_id))
+                .await
+        && !snapshot.models.is_empty()
+    {
+        return Ok(snapshot);
+    }
+
+    if let Ok(project_id) = antigravity_auth::fetch_project_id(&tokens.access_token).await
+        && let Ok(snapshot) =
+            fetch_available_models_with_project(client, &tokens.access_token, Some(&project_id))
+                .await
+        && !snapshot.models.is_empty()
+    {
+        return Ok(snapshot);
+    }
+
+    fetch_available_models_with_project(client, &tokens.access_token, None).await
+}

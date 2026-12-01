@@ -253,6 +253,12 @@ impl App {
                 // JSON store, not in profile env files; clear them there.
                 if auth_muse::is_muse_subscription_profile(profile) {
                     auth_muse::logout_provider()
+                } else if profile.id == "cline" {
+                    let removed = crate::auth::cline::clear_accounts()?;
+                    Ok(format!("Logged out of {} Cline account(s).", removed))
+                } else if profile.id == "codebuddy" {
+                    let removed = crate::auth::codebuddy::clear_accounts()?;
+                    Ok(format!("Logged out of {} CodeBuddy account(s).", removed))
                 } else {
                     let resolved =
                         crate::provider_catalog::resolve_openai_compatible_profile(profile);

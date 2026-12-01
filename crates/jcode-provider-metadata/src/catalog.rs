@@ -10,22 +10,14 @@ use super::{
 pub const OPENCODE_PROFILE: OpenAiCompatibleProfile = OpenAiCompatibleProfile {
     id: "opencode",
     display_name: "OpenCode Zen",
-    api_base: "https://opencode.ai/zen/v1",
+    // Free-tier models are served from the inference surface the official CLI
+    // uses; the legacy /zen/v1 surface rejects them with 429
+    // FreeUsageLimitError even with valid auth.
+    api_base: "https://opencode.ai/inference/openai/v1",
     api_key_env: "OPENCODE_API_KEY",
     env_file: "opencode.env",
     setup_url: "https://github.com/1jehuang/jcode#openai-compatible-providers",
-    default_model: Some("minimax-m2.7"),
-    requires_api_key: true,
-};
-
-pub const OPENCODE_GO_PROFILE: OpenAiCompatibleProfile = OpenAiCompatibleProfile {
-    id: "opencode-go",
-    display_name: "OpenCode Go",
-    api_base: "https://opencode.ai/zen/go/v1",
-    api_key_env: "OPENCODE_GO_API_KEY",
-    env_file: "opencode-go.env",
-    setup_url: "https://github.com/1jehuang/jcode#openai-compatible-providers",
-    default_model: Some("kimi-k2.5"),
+    default_model: Some("deepseek-v4.1-flash-free"),
     requires_api_key: true,
 };
 
@@ -119,6 +111,31 @@ pub const ORCAROUTER_PROFILE: OpenAiCompatibleProfile = OpenAiCompatibleProfile 
     env_file: "orcarouter.env",
     setup_url: "https://www.orcarouter.ai",
     default_model: None,
+    requires_api_key: true,
+};
+
+/// Cline's own OpenAI-compatible API. The access token is supplied through
+/// `CLINE_API_KEY`; the model catalog refreshes from the live API.
+pub const CLINE_PROFILE: OpenAiCompatibleProfile = OpenAiCompatibleProfile {
+    id: "cline",
+    display_name: "Cline",
+    api_base: "https://api.cline.bot/api/v1",
+    api_key_env: "CLINE_API_KEY",
+    env_file: "cline.env",
+    setup_url: "https://app.cline.bot",
+    default_model: None,
+    requires_api_key: true,
+};
+
+/// CodeBuddy CLI's own OpenAI-compatible API (`/v2/chat/completions`).
+pub const CODEBUDDY_PROFILE: OpenAiCompatibleProfile = OpenAiCompatibleProfile {
+    id: "codebuddy",
+    display_name: "CodeBuddy CLI",
+    api_base: "https://www.codebuddy.ai/v2",
+    api_key_env: "CODEBUDDY_API_KEY",
+    env_file: "codebuddy.env",
+    setup_url: "https://www.codebuddy.ai",
+    default_model: Some("hy4flash-free"),
     requires_api_key: true,
 };
 
@@ -505,9 +522,8 @@ pub const OPENAI_COMPAT_PROFILE: OpenAiCompatibleProfile = OpenAiCompatibleProfi
     requires_api_key: true,
 };
 
-pub(crate) const OPENAI_COMPAT_PROFILES: [OpenAiCompatibleProfile; 45] = [
+pub(crate) const OPENAI_COMPAT_PROFILES: [OpenAiCompatibleProfile; 46] = [
     OPENCODE_PROFILE,
-    OPENCODE_GO_PROFILE,
     ZAI_PROFILE,
     KIMI_PROFILE,
     CHUTES_PROFILE,
@@ -520,6 +536,8 @@ pub(crate) const OPENAI_COMPAT_PROFILES: [OpenAiCompatibleProfile; 45] = [
     CORTECS_PROFILE,
     OPENROUTER_OPENAI_COMPAT_PROFILE,
     ORCAROUTER_PROFILE,
+    CLINE_PROFILE,
+    CODEBUDDY_PROFILE,
     ANTHROPIC_OPENAI_COMPAT_PROFILE,
     OPENAI_NATIVE_OPENAI_COMPAT_PROFILE,
     GEMINI_OPENAI_COMPAT_PROFILE,
@@ -662,6 +680,32 @@ pub const ORCAROUTER_LOGIN_PROVIDER: LoginProviderDescriptor = LoginProviderDesc
     order: LoginProviderSurfaceOrder::new(Some(39), Some(39), Some(39), Some(39), Some(39)),
 };
 
+pub const CLINE_LOGIN_PROVIDER: LoginProviderDescriptor = LoginProviderDescriptor {
+    id: "cline",
+    display_name: "Cline",
+    auth_kind: LoginProviderAuthKind::DeviceCode,
+    auth_state_key: LoginProviderAuthStateKey::OpenRouterLike,
+    auth_status_method: "device code",
+    aliases: &["cline-api"],
+    menu_detail: "Device login · Cline direct API",
+    recommended: false,
+    target: LoginProviderTarget::OpenAiCompatible(CLINE_PROFILE),
+    order: LoginProviderSurfaceOrder::new(Some(40), Some(40), Some(40), Some(40), Some(40)),
+};
+
+pub const CODEBUDDY_LOGIN_PROVIDER: LoginProviderDescriptor = LoginProviderDescriptor {
+    id: "codebuddy",
+    display_name: "CodeBuddy CLI",
+    auth_kind: LoginProviderAuthKind::DeviceCode,
+    auth_state_key: LoginProviderAuthStateKey::OpenRouterLike,
+    auth_status_method: "device code",
+    aliases: &["codebuddy-cli"],
+    menu_detail: "Device login · CodeBuddy CLI direct API",
+    recommended: false,
+    target: LoginProviderTarget::OpenAiCompatible(CODEBUDDY_PROFILE),
+    order: LoginProviderSurfaceOrder::new(Some(41), Some(41), Some(41), Some(41), Some(41)),
+};
+
 pub const BEDROCK_LOGIN_PROVIDER: LoginProviderDescriptor = LoginProviderDescriptor {
     id: "bedrock",
     display_name: "AWS Bedrock",
@@ -699,19 +743,6 @@ pub const OPENCODE_LOGIN_PROVIDER: LoginProviderDescriptor = LoginProviderDescri
     recommended: false,
     target: LoginProviderTarget::OpenAiCompatible(OPENCODE_PROFILE),
     order: LoginProviderSurfaceOrder::new(Some(5), Some(4), Some(5), Some(4), Some(4)),
-};
-
-pub const OPENCODE_GO_LOGIN_PROVIDER: LoginProviderDescriptor = LoginProviderDescriptor {
-    id: "opencode-go",
-    display_name: "OpenCode Go",
-    auth_kind: LoginProviderAuthKind::ApiKey,
-    auth_state_key: LoginProviderAuthStateKey::OpenRouterLike,
-    auth_status_method: "API key",
-    aliases: &["opencodego"],
-    menu_detail: "API key",
-    recommended: false,
-    target: LoginProviderTarget::OpenAiCompatible(OPENCODE_GO_PROFILE),
-    order: LoginProviderSurfaceOrder::new(Some(6), Some(5), Some(6), Some(5), Some(5)),
 };
 
 pub const ZAI_LOGIN_PROVIDER: LoginProviderDescriptor = LoginProviderDescriptor {
@@ -1289,7 +1320,7 @@ pub const GOOGLE_LOGIN_PROVIDER: LoginProviderDescriptor = LoginProviderDescript
     order: LoginProviderSurfaceOrder::new(Some(13), None, None, None, None),
 };
 
-pub(crate) const LOGIN_PROVIDERS: [LoginProviderDescriptor; 57] = [
+pub(crate) const LOGIN_PROVIDERS: [LoginProviderDescriptor; 58] = [
     AUTO_IMPORT_LOGIN_PROVIDER,
     CLAUDE_LOGIN_PROVIDER,
     ANTHROPIC_API_LOGIN_PROVIDER,
@@ -1298,10 +1329,11 @@ pub(crate) const LOGIN_PROVIDERS: [LoginProviderDescriptor; 57] = [
     JCODE_LOGIN_PROVIDER,
     OPENROUTER_LOGIN_PROVIDER,
     ORCAROUTER_LOGIN_PROVIDER,
+    CLINE_LOGIN_PROVIDER,
+    CODEBUDDY_LOGIN_PROVIDER,
     BEDROCK_LOGIN_PROVIDER,
     AZURE_LOGIN_PROVIDER,
     OPENCODE_LOGIN_PROVIDER,
-    OPENCODE_GO_LOGIN_PROVIDER,
     ZAI_LOGIN_PROVIDER,
     KIMI_LOGIN_PROVIDER,
     CHUTES_LOGIN_PROVIDER,

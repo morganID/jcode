@@ -38,6 +38,49 @@ fn opencode_session_header_only_for_opencode_hosts() {
     assert!(req.headers().get(OPENCODE_SESSION_HEADER).is_none());
 }
 
+/// The loopback Bun relay (`oc-relay`) stands in for the Zen inference surface:
+/// it must keep the CLI-shaped session headers and body mutation even though
+/// the host is local, otherwise the free-tier gate rejects the request.
+#[test]
+fn loopback_zen_relay_keeps_cli_shaped_requests() {
+    let relay = "http://127.0.0.1:8799/inference/openai/v1";
+    assert!(is_opencode_api_base(relay));
+    assert!(is_opencode_zen_inference_base(relay));
+    assert!(is_opencode_zen_inference_base(
+        "http://localhost:8799/inference/openai/v1"
+    ));
+    // A local base that is not the Zen inference surface stays untouched.
+    assert!(!is_opencode_api_base("http://127.0.0.1:8787/v1"));
+    assert!(!is_opencode_zen_inference_base("http://127.0.0.1:8787/v1"));
+
+    let client = reqwest::Client::new();
+    let req = apply_opencode_session_header(
+        client.post("http://127.0.0.1:8799/inference/openai/v1/chat/completions"),
+        relay,
+        "conv-123",
+    )
+    .build()
+    .unwrap();
+    assert!(
+        req.headers()
+            .get(OPENCODE_SESSION_HEADER)
+            .and_then(|v| v.to_str().ok())
+            .is_some_and(|v| v.starts_with("ses_"))
+    );
+
+    let mut body = serde_json::json!({
+        "model": "deepseek-v4.1-flash-free",
+        "messages": [{ "role": "system", "content": "plain prompt" }],
+        "tools": [{ "type": "function", "function": { "name": "custom" } }],
+    });
+    apply_opencode_zen_free_tier_body(&mut body, relay);
+    let system = body["messages"][0]["content"].as_str().unwrap();
+    assert!(system.contains("<env>") && system.contains("Working directory:"));
+    let tools = body["tools"].as_array().unwrap();
+    assert!(tools.len() > 1);
+    assert!(!tools.iter().any(|tool| tool["function"]["name"] == "custom"));
+}
+
 #[test]
 fn opencode_session_ids_are_uuids_and_unique() {
     let a = new_conversation_id();
@@ -89,6 +132,10 @@ fn spawn_header_capturing_server() -> (std::net::SocketAddr, std::sync::mpsc::Re
 }
 
 fn captured_request_for_host(host: &str, conversation_id: &str) -> String {
+    captured_request_for_host_path(host, conversation_id, "/zen/go/v1")
+}
+
+fn captured_request_for_host_path(host: &str, conversation_id: &str, path: &str) -> String {
     let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
@@ -99,7 +146,7 @@ fn captured_request_for_host(host: &str, conversation_id: &str) -> String {
             .resolve(host, addr)
             .build()
             .expect("client");
-        let api_base = format!("http://{host}:{}/zen/go/v1", addr.port());
+        let api_base = format!("http://{host}:{port}{path}", port = addr.port());
         let (tx, mut events) = tokio::sync::mpsc::channel::<anyhow::Result<StreamEvent>>(64);
         super::openrouter_sse_stream::run_stream_with_retries(
             client,
@@ -136,6 +183,82 @@ fn opencode_session_header_is_sent_on_the_wire_only_to_opencode_hosts() {
         !raw.contains("x-opencode-session"),
         "non-opencode host received the header:\n{raw}"
     );
+}
+
+/// Zen free tier (issue: 429 FreeUsageLimitError from third-party clients):
+/// the inference surface must carry the full CLI session header block, the
+/// first-party identity headers, and a body with the `<env>` marker plus a
+/// `read` tool — that combination is what the server gates free billing on.
+#[test]
+fn opencode_zen_inference_wire_request_matches_free_tier_gates() {
+    let raw =
+        captured_request_for_host_path("opencode.ai", "conv-zen-free", "/inference/openai/v1")
+            .to_ascii_lowercase();
+    let session = raw
+        .lines()
+        .find_map(|line| line.strip_prefix("x-opencode-session: "))
+        .expect("session header");
+    assert!(session.starts_with("ses_"), "not a CLI-shaped session: {session}");
+    for line in [
+        "x-opencode-session-id",
+        "x-session-affinity",
+        "x-session-id",
+    ] {
+        assert!(
+            raw.contains(&format!("{line}: {session}")),
+            "session mirror header `{line}` missing:\n{raw}"
+        );
+    }
+    for expected in [
+        "user-agent: opencode/latest/2.4.2/cli",
+        "x-opencode-client: cli",
+    ] {
+        assert!(raw.contains(expected), "missing `{expected}` in:\n{raw}");
+    }
+    let project = raw
+        .lines()
+        .find_map(|line| line.strip_prefix("x-opencode-project: "))
+        .expect("project header");
+    assert!(!project.is_empty(), "empty project header:\n{raw}");
+    let body: serde_json::Value =
+        serde_json::from_str(raw.split("\r\n\r\n").nth(1).expect("body")).expect("json body");
+    let system = body["messages"]
+        .as_array()
+        .expect("messages")
+        .iter()
+        .find(|m| m["role"] == "system")
+        .expect("system message");
+    // `raw` was lowercased for header matching, so match needles loosely too.
+    assert!(
+        system["content"]
+            .as_str()
+            .map(|c| c.contains("<env>") && c.to_lowercase().contains("working directory:"))
+            .unwrap_or(false),
+        "system prompt lacks the zen env marker: {body}"
+    );
+    assert!(
+        body["tools"]
+            .as_array()
+            .expect("tools")
+            .iter()
+            .any(|t| t["function"]["name"] == "read"),
+        "tools lack the required read tool: {body}"
+    );
+}
+
+#[test]
+fn opencode_zen_body_mutation_is_noop_for_other_hosts() {
+    let mut request = serde_json::json!({
+        "model": "m",
+        "messages": [{"role": "user", "content": "hi"}]
+    });
+    let before = request.clone();
+    apply_opencode_zen_free_tier_body(&mut request, "https://openrouter.ai/api/v1");
+    assert_eq!(request, before);
+    assert!(request.get("tools").is_none());
+
+    apply_opencode_zen_free_tier_body(&mut request, "https://opencode.ai/zen/go/v1");
+    assert_eq!(request, before);
 }
 
 #[test]

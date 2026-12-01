@@ -3259,11 +3259,12 @@ fn handle_server_event_inner(
                         );
                     }
                 }
-                app.set_status_notice(format!(
-                    "{} {} finished",
-                    crate::id::session_icon(&sender),
-                    sender
-                ));
+                let icon = crate::id::session_icon(&sender);
+                app.set_status_notice(if icon.is_empty() {
+                    format!("{sender} finished")
+                } else {
+                    format!("{icon} {sender} finished")
+                });
                 return false;
             }
             if let Some(edit) =

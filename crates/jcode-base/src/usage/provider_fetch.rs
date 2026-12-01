@@ -999,3 +999,293 @@ pub(crate) fn jcode_usage_report(me: &crate::subscription_api::SubscriptionMe) -
         ..Default::default()
     }
 }
+
+/// Per-account Antigravity report for the multi-account sidecar store.
+pub(super) async fn fetch_antigravity_usage_report_for(
+    account: crate::auth::antigravity::StoredAccount,
+) -> Option<ProviderUsage> {
+    let label = account.label.clone();
+    let mut tokens = account.tokens;
+    if tokens.is_expired()
+        && let Ok(refreshed) = crate::auth::antigravity::refresh_access_token_only(&tokens).await
+    {
+        tokens = refreshed;
+    }
+
+    let email = tokens.email.clone();
+    let display = email.as_deref().map(mask_email).unwrap_or_else(|| label.clone());
+    let provider_name = format!("Antigravity · {display}");
+    let client = crate::provider::shared_http_client();
+    let snapshot = match crate::provider::antigravity::fetch_catalog_snapshot_for_tokens(
+        &client, &tokens,
+    )
+    .await
+    {
+        Ok(snapshot) if !snapshot.models.is_empty() => snapshot,
+        Ok(_) => {
+            return Some(ProviderUsage {
+                provider_name,
+                error: Some("model catalog returned no models".to_string()),
+                extra_info: vec![("Account".to_string(), display)],
+                ..Default::default()
+            });
+        }
+        Err(error) => {
+            return Some(ProviderUsage {
+                provider_name,
+                error: Some(format!("quota fetch failed: {error}")),
+                extra_info: vec![("Account".to_string(), display)],
+                ..Default::default()
+            });
+        }
+    };
+
+    let mut limits = Vec::new();
+    let mut seen_names = std::collections::HashSet::new();
+    for model in &snapshot.models {
+        let Some(remaining_milli) = model.remaining_fraction_milli else {
+            continue;
+        };
+        if model.id.starts_with("chat_") || model.id.starts_with("tab_") {
+            continue;
+        }
+        let name = model
+            .display_name
+            .clone()
+            .unwrap_or_else(|| model.id.clone());
+        if !seen_names.insert(name.clone()) {
+            continue;
+        }
+        limits.push(UsageLimit {
+            name,
+            usage_percent: ((1000u16.saturating_sub(remaining_milli)) as f32) / 10.0,
+            resets_at: model.reset_time.clone(),
+        });
+    }
+
+    Some(ProviderUsage {
+        provider_name,
+        limits,
+        extra_info: vec![("Account".to_string(), display)],
+        hard_limit_reached: false,
+        openai_reset_credits: None,
+        anthropic_limit_reset: None,
+        error: None,
+        last_used_unix_secs: None,
+    })
+}
+
+/// CodeBuddy remaining credits. The billing summary exposes the account total
+/// plus per-group balances: the free plan base, plan bonus, top-up and the
+/// platform-reward bonus credits. All are credits, not percentage limits.
+pub(super) async fn fetch_codebuddy_usage_report(
+    account: crate::auth::codebuddy::Account,
+) -> Option<ProviderUsage> {
+    let display = account
+        .nickname
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(mask_email)
+        .unwrap_or_else(|| account.label.clone());
+    let provider_name = format!("CodeBuddy · {display}");
+    // www.codebuddy.ai intermittently resolves to 0.0.0.1 on this machine.
+    // Pin the first usable A record (or the known edge IP) so usage probes do
+    // not fail on a poisoned DNS answer.
+    let client = {
+        use std::net::ToSocketAddrs;
+        let mut builder = reqwest::Client::builder();
+        let mut pinned = ("www.codebuddy.ai", 443u16)
+            .to_socket_addrs()
+            .ok()
+            .and_then(|addresses| {
+                addresses
+                    .into_iter()
+                    .find(|address| !address.ip().is_unspecified())
+            });
+        if pinned.is_none() {
+            pinned = "43.169.32.91:443".parse().ok();
+        }
+        if let Some(address) = pinned {
+            builder = builder.resolve("www.codebuddy.ai", address);
+        }
+        builder
+            .build()
+            .unwrap_or_else(|_| crate::provider::shared_http_client())
+    };
+    let request = client
+        .post("https://www.codebuddy.ai/billing/meter/get-user-resource-summary")
+        .bearer_auth(&account.access_token)
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json")
+        .header("X-Product", "SaaS")
+        .header("X-IDE-Type", "CLI")
+        .header("X-IDE-Name", "CodeBuddy")
+        .header("X-IDE-Version", "2.185.0")
+        .header("User-Agent", "CodeBuddy/2.185.0")
+        .header("X-Client-Platform", "workbuddy")
+        .header("X-Domain", "www.codebuddy.ai")
+        .json(&serde_json::json!({}));
+    let request = match account
+        .user_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+    {
+        Some(user_id) => request.header("X-User-Id", user_id),
+        None => request,
+    };
+
+    let response = match request.send().await {
+        Ok(response) => response,
+        Err(error) => {
+            return Some(ProviderUsage {
+                provider_name: provider_name.clone(),
+                error: Some(format!("credit request failed: {error:#}")),
+                ..Default::default()
+            });
+        }
+    };
+    let status = response.status();
+    let body = response.text().await.unwrap_or_default();
+    if !status.is_success() {
+        return Some(ProviderUsage {
+            provider_name: provider_name.clone(),
+            error: Some(format!("credit request failed (HTTP {status})")),
+            ..Default::default()
+        });
+    }
+    let value: serde_json::Value = match serde_json::from_str(&body) {
+        Ok(value) => value,
+        Err(_) => {
+            return Some(ProviderUsage {
+                provider_name: provider_name.clone(),
+                error: Some("credit reply was not JSON".to_string()),
+                ..Default::default()
+            });
+        }
+    };
+    if value.get("code").and_then(serde_json::Value::as_i64) != Some(0) {
+        return Some(ProviderUsage {
+            provider_name: provider_name.clone(),
+            error: Some(
+                value
+                    .get("msg")
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or("credit request rejected")
+                    .to_string(),
+            ),
+            ..Default::default()
+        });
+    }
+
+    fn credits(value: Option<&serde_json::Value>) -> Option<f64> {
+        value.and_then(|value| match value {
+            serde_json::Value::Number(number) => number.as_f64(),
+            serde_json::Value::String(text) => text.trim().parse::<f64>().ok(),
+            _ => None,
+        })
+    }
+    fn group(data: &serde_json::Value, kind: &str) -> Option<f64> {
+        data.get("CreditGroups")
+            .and_then(serde_json::Value::as_array)?
+            .iter()
+            .find(|entry| entry.get("Kind").and_then(serde_json::Value::as_str) == Some(kind))
+            .and_then(|entry| credits(entry.get("CycleRemainCapacity")))
+    }
+
+    let data = value.get("data").unwrap_or(&serde_json::Value::Null);
+    let mut extra_info = Vec::new();
+    if let Some(total) = credits(data.get("TotalCredits")) {
+        extra_info.push((
+            "Total credits".to_string(),
+            format!("{total} credits remaining"),
+        ));
+    }
+    if let Some(free) = group(data, "plan_base") {
+        extra_info.push((
+            "Free credits".to_string(),
+            format!("{free} credits remaining"),
+        ));
+    }
+    if let Some(bonus) = group(data, "plan_bonus") {
+        extra_info.push((
+            "Plan bonus credits".to_string(),
+            format!("{bonus} credits remaining"),
+        ));
+    }
+    if let Some(reward) = group(data, "benefit") {
+        extra_info.push((
+            "Bonus credits".to_string(),
+            format!("{reward} credits remaining"),
+        ));
+    }
+    if let Some(topup) = group(data, "addon") {
+        extra_info.push((
+            "Top-up credits".to_string(),
+            format!("{topup} credits remaining"),
+        ));
+    }
+
+    // The summary's CreditGroups aggregate all active resources, but the
+    // resource endpoint distinguishes the monthly free plan from the daily
+    // 30-credit bonus packs and exposes their used/remaining capacity.
+    let resource_request = client
+        .post("https://www.codebuddy.ai/billing/meter/get-user-resource")
+        .bearer_auth(&account.access_token)
+        .header("Content-Type", "application/json")
+        .header("Accept", "application/json")
+        .header("X-Client-Platform", "workbuddy")
+        .header("X-User-Id", account.user_id.as_deref().unwrap_or_default())
+        .json(&serde_json::json!({}));
+    if let Ok(response) = resource_request.send().await
+        && let Ok(resource_body) = response.text().await
+        && let Ok(resource_value) = serde_json::from_str::<serde_json::Value>(&resource_body)
+    {
+        if let Some(accounts) = resource_value
+            .pointer("/data/Response/Data/Accounts")
+            .and_then(serde_json::Value::as_array)
+        {
+            let active = accounts
+                .iter()
+                .filter(|item| item.get("Status").and_then(serde_json::Value::as_i64) == Some(0))
+                .collect::<Vec<_>>();
+            for item in &active {
+                let name = item
+                    .get("PackageName")
+                    .and_then(serde_json::Value::as_str)
+                    .unwrap_or_default();
+                let used = credits(item.get("CycleCapacityUsedPrecise")).unwrap_or(0.0);
+                let size = credits(item.get("CycleCapacitySizePrecise")).unwrap_or(0.0);
+                let remain = credits(item.get("CycleCapacityRemainPrecise")).unwrap_or(0.0);
+                if name == "Free Plan Subscription" && size > 0.0 {
+                    let percent = (used / size * 100.0).round();
+                    extra_info.push((
+                        "Free plan usage".to_string(),
+                        format!("{used}/{size} credits used ({percent:.0}%)"),
+                    ));
+                } else if name == "Bonus Pack" && size > 0.0 {
+                    let cycle_end = item
+                        .get("CycleEndTime")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or_default();
+                    extra_info.push((
+                        "Bonus pack".to_string(),
+                        format!("{remain}/{size} credits · ends {cycle_end}"),
+                    ));
+                }
+            }
+        }
+    }
+
+    Some(ProviderUsage {
+        provider_name: provider_name.clone(),
+        limits: Vec::new(),
+        extra_info,
+        hard_limit_reached: false,
+        openai_reset_credits: None,
+        anthropic_limit_reset: None,
+        error: None,
+        last_used_unix_secs: None,
+    })
+}

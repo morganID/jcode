@@ -635,6 +635,12 @@ fn append_openai_compatible_profile_routes(
         .iter()
         .copied()
     {
+        // A named `[providers.<id>]` entry overrides the built-in profile of
+        // the same id. Emitting both creates duplicate picker groups (e.g.
+        // "CodeBuddy CLI" + "codebuddy") with different static model lists.
+        if crate::config::config().providers.contains_key(profile.id) {
+            continue;
+        }
         if !crate::provider_catalog::openai_compatible_profile_is_configured(profile) {
             continue;
         }

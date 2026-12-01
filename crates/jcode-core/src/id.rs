@@ -53,143 +53,78 @@ const SERVER_MODIFIERS: &[(&str, &str)] = &[
     ("hut", "🛖"),
 ];
 
-/// Session/client names with their icons.
-const SESSION_NAMES: &[(&str, &str)] = &[
-    // Animals, nature companions, and client entities. Every emoji here is a single, widely-supported
-    // codepoint (Unicode <= 12.0, no ZWJ sequences) with *default emoji
-    // presentation* (no VS16 / U+FE0F needed). Text-default codepoints that rely
-    // on VS16 render as monochrome outlines or tofu in macOS window titles
-    // (Ghostty/Terminal tab and titlebar fonts ignore the selector), so they are
-    // banned by `session_icons_render_as_single_safe_glyphs`.
-    ("ant", "🐜"),
-    ("bat", "🦇"),
-    ("bird", "🐦"),
-    ("bug", "🐛"),
-    ("cat", "🐱"),
-    ("chicken", "🐔"),
-    ("chick", "🐥"),
-    ("chipmunk", "🌰"),
-    ("cow", "🐄"),
-    ("crocodile", "🐊"),
-    ("cricket", "🦗"),
-    ("dog", "🐕"),
-    ("dove", "🤍"),
-    ("eagle", "🦅"),
-    ("fish", "🐟"),
-    ("fox", "🦊"),
-    ("giraffe", "🦒"),
-    ("hamster", "🐹"),
-    ("ladybug", "🐞"),
-    ("lobster", "🦞"),
-    ("mosquito", "🦟"),
-    ("owl", "🦉"),
-    ("ox", "🐂"),
-    ("pig", "🐷"),
-    ("rat", "🐀"),
-    ("ram", "🐏"),
-    ("rooster", "🐓"),
-    ("shrimp", "🦐"),
-    ("sauropod", "🦕"),
-    ("blowfish", "🐡"),
-    ("buffalo", "🐃"),
-    ("butterfly", "🦋"),
-    ("badger", "🦡"),
-    ("bear", "🐻"),
-    ("crab", "🦀"),
-    ("deer", "🦌"),
-    ("duck", "🦆"),
-    ("frog", "🐸"),
-    ("goat", "🐐"),
-    ("lion", "🦁"),
-    ("wolf", "🐺"),
-    ("horse", "🐴"),
-    ("koala", "🐨"),
-    ("llama", "🦙"),
-    ("mouse", "🐭"),
-    ("otter", "🦦"),
-    ("panda", "🐼"),
-    ("peacock", "🦚"),
-    ("penguin", "🐧"),
-    ("shark", "🦈"),
-    ("sheep", "🐑"),
-    ("sloth", "🦥"),
-    ("snail", "🐌"),
-    ("snake", "🐍"),
-    ("spider", "🧶"),
-    ("squid", "🦑"),
-    ("swan", "🦢"),
-    ("t-rex", "🦖"),
-    ("tiger", "🐯"),
-    ("turkey", "🦃"),
-    ("whale", "🐋"),
-    ("turtle", "🐢"),
-    ("rabbit", "🐰"),
-    ("parrot", "🦜"),
-    ("jaguar", "🐆"),
-    ("lizard", "🦎"),
-    ("monkey", "🐒"),
-    ("gorilla", "🦍"),
-    ("orangutan", "🦧"),
-    ("camel", "🐫"),
-    ("elephant", "🐘"),
-    ("rhino", "🦏"),
-    ("hippo", "🦛"),
-    ("boar", "🐗"),
-    ("unicorn", "🦄"),
-    ("kangaroo", "🦘"),
-    ("hedgehog", "🦔"),
-    ("skunk", "🦨"),
-    ("raccoon", "🦝"),
-    ("flamingo", "🦩"),
-    ("dolphin", "🐬"),
-    ("octopus", "🐙"),
-    ("scorpion", "🦂"),
-    ("zebra", "🦓"),
-    ("stallion", "🐎"),
-    ("dromedary", "🐪"),
-    ("hog", "🐖"),
-    ("kitten", "🐈"),
-    ("poodle", "🐩"),
-    ("hare", "🐇"),
-    ("vole", "🐁"),
-    ("dragon", "🐉"),
-    ("humpback", "🐳"),
-    ("guppy", "🐠"),
-    ("nautilus", "🐚"),
-    ("hatchling", "🐣"),
-    ("wyvern", "🐲"),
-    ("calf", "🐮"),
-    ("macaque", "🐵"),
-    ("tigress", "🐅"),
-    // Additional terminal-safe identities. These deliberately stay on Unicode
-    // 12 or older so they work in terminal tabs and window titles without a
-    // bundled emoji font. `bee` is intentionally absent: 🐝 is reserved for the
-    // global swarm marker rather than an individual client.
-    ("puppy", "🐶"),
-    ("duckling", "🐤"),
-    ("mizaru", "🙈"),
-    ("kikazaru", "🙉"),
-    ("iwazaru", "🙊"),
-    ("retriever", "🦮"),
-    ("pawprint", "🐾"),
-    ("piglet", "🐽"),
-    ("bonehound", "🦴"),
-    ("sabertooth", "🦷"),
-    ("microbe", "🦠"),
-    ("mushroom", "🍄"),
-    ("cactus", "🌵"),
-    ("clover", "🍀"),
-    ("sunflower", "🌻"),
-    ("hibiscus", "🌺"),
-    ("blossom", "🌸"),
-    ("daisy", "🌼"),
-    ("tulip", "🌷"),
-    ("rose", "🌹"),
-    ("maple", "🍁"),
-    ("seedling", "🌱"),
-    ("evergreen", "🌲"),
-    ("palmtree", "🌴"),
-    ("herb", "🌿"),
+/// Session/client names.
+///
+/// Greek and Egyptian identities: gods, titans, pharaohs and the places around
+/// them. Names are plain words on purpose — sessions render as "zeus", "isis",
+/// "obelisk", never with an emoji prefix, so terminal tabs and window titles
+/// stay legible in any font.
+const SESSION_NAMES: &[&str] = &[
+    // Greek: Olympians, titans, heroes and their places.
+    "zeus",
+    "hera",
+    "athena",
+    "apollo",
+    "artemis",
+    "ares",
+    "poseidon",
+    "hades",
+    "demeter",
+    "dionysus",
+    "aphrodite",
+    "hephaestus",
+    "hermes",
+    "persephone",
+    "hestia",
+    "kronos",
+    "rhea",
+    "gaia",
+    "nyx",
+    "helios",
+    "selene",
+    "eos",
+    "iris",
+    "atlas",
+    "prometheus",
+    "orpheus",
+    "medusa",
+    "minotaur",
+    "pegasus",
+    "cerberus",
+    "hydra",
+    "titan",
+    "delphi",
+    "troy",
+    "ithaca",
+    "corinth",
+    // Egyptian: gods, pharaohs and the places along the Nile.
+    "ra",
+    "horus",
+    "anubis",
+    "osiris",
+    "isis",
+    "thoth",
+    "sekhmet",
+    "bastet",
+    "sobek",
+    "amun",
+    "ptah",
+    "hathor",
+    "nut",
+    "geb",
+    "khepri",
+    "khonsu",
+    "giza",
+    "saqqara",
+    "karnak",
+    "obelisk",
+    "nile",
+    "oasis",
+    "nefertiti",
+    "cleopatra",
+    "serqet",
+    "taweret",
+    "nephthys",
 ];
 
 fn session_name_cursor() -> &'static AtomicUsize {
@@ -197,22 +132,15 @@ fn session_name_cursor() -> &'static AtomicUsize {
     CURSOR.get_or_init(|| AtomicUsize::new((rand::random::<u64>() as usize) % SESSION_NAMES.len()))
 }
 
-/// Get an emoji icon for a session/client name word.
+/// Sessions render as plain names, so a known name has no icon. Unknown names
+/// keep the generic marker callers already use to detect "not a session name".
 pub fn session_icon(name: &str) -> &'static str {
-    SESSION_NAMES
-        .iter()
-        .find(|(n, _)| *n == name)
-        .map(|(_, icon)| *icon)
-        .unwrap_or("💫")
+    if SESSION_NAMES.contains(&name) { "" } else { "💫" }
 }
 
-/// Get an emoji icon for a server/location name word.
+/// Servers render as plain location names too, so a known name has no icon.
 pub fn server_icon(name: &str) -> &'static str {
-    SERVER_MODIFIERS
-        .iter()
-        .find(|(n, _)| *n == name)
-        .map(|(_, icon)| *icon)
-        .unwrap_or("🔮")
+    if SERVER_MODIFIERS.iter().any(|(n, _)| *n == name) { "" } else { "🔮" }
 }
 
 /// Generate a memorable server name using a location noun.
@@ -280,7 +208,7 @@ fn select_available_session_name(
     (0..SESSION_NAMES.len())
         .find_map(|_| {
             let idx = cursor.fetch_add(1, Ordering::Relaxed) % SESSION_NAMES.len();
-            let (word, _) = SESSION_NAMES[idx];
+            let word = SESSION_NAMES[idx];
             // A competing allocator can advance the cursor before our next check.
             // The no-op production callback lets the regression test force that interleaving.
             after_candidate(idx);
@@ -291,12 +219,12 @@ fn select_available_session_name(
         .or_else(|| {
             SESSION_NAMES
                 .iter()
-                .map(|(word, _)| *word)
+                .copied()
                 .find(|word| !used_names.contains(*word))
         })
         .unwrap_or_else(|| {
             let idx = cursor.fetch_add(1, Ordering::Relaxed) % SESSION_NAMES.len();
-            SESSION_NAMES[idx].0
+            SESSION_NAMES[idx]
         })
 }
 
@@ -374,13 +302,8 @@ mod tests {
         // Full ID should contain the short name
         assert!(full_id.contains(&short_name));
 
-        // Short name should have a specific icon (not default)
-        let icon = session_icon(&short_name);
-        assert_ne!(
-            icon, "💫",
-            "Name '{}' should have a specific icon",
-            short_name
-        );
+        // Names render as plain words: no icon, no emoji prefix.
+        assert_eq!(session_icon(&short_name), "");
     }
 
     #[test]
@@ -418,21 +341,17 @@ mod tests {
     }
 
     #[test]
-    fn test_all_names_have_icons() {
-        for (name, expected_icon) in SESSION_NAMES {
-            let icon = session_icon(name);
-            assert_eq!(icon, *expected_icon, "Icon mismatch for '{}'", name);
-            assert_ne!(icon, "💫", "Name '{}' should have a specific icon", name);
+    fn test_all_names_have_no_icon() {
+        for name in SESSION_NAMES {
+            assert_eq!(session_icon(name), "", "Name '{name}' must not carry an icon");
         }
     }
 
     #[test]
     fn session_identity_pool_is_expanded_and_reserves_bee_for_swarm() {
-        assert_eq!(SESSION_NAMES.len(), 125);
+        assert_eq!(SESSION_NAMES.len(), 63);
         assert!(
-            SESSION_NAMES
-                .iter()
-                .all(|(name, icon)| *name != "bee" && *icon != "🐝"),
+            SESSION_NAMES.iter().all(|name| *name != "bee"),
             "the bee identity must remain reserved for the global swarm marker"
         );
         assert_eq!(session_icon("bee"), "💫");
@@ -456,10 +375,10 @@ mod tests {
     #[test]
     fn avoiding_allocator_finds_the_last_free_identity_while_others_advance_the_cursor() {
         let free_index = SESSION_NAMES.len() / 2;
-        let free = SESSION_NAMES[free_index].0;
+        let free = SESSION_NAMES[free_index];
         let used: HashSet<String> = SESSION_NAMES
             .iter()
-            .map(|(word, _)| word.to_string())
+            .map(|word| (*word).to_string())
             .filter(|word| word != free)
             .collect();
         let cursor = AtomicUsize::new(0);
@@ -508,43 +427,10 @@ mod tests {
     }
 
     #[test]
-    fn session_icons_render_as_single_safe_glyphs() {
-        for (name, emoji) in SESSION_NAMES {
-            assert!(
-                !is_fragile_emoji(emoji),
-                "session name '{}' uses fragile emoji '{}' (ZWJ or Unicode 13+); \
-                 pick a single widely-supported codepoint instead",
-                name,
-                emoji
-            );
-        }
-    }
-
-    #[test]
-    fn session_names_and_icons_are_unique() {
+    fn session_names_are_unique() {
         let mut names = std::collections::HashSet::new();
-        let mut icons = std::collections::HashSet::new();
-        for (name, emoji) in SESSION_NAMES {
-            assert!(names.insert(*name), "duplicate session name '{}'", name);
-            assert!(
-                icons.insert(*emoji),
-                "duplicate session icon '{}' (reused by '{}')",
-                emoji,
-                name
-            );
-        }
-    }
-
-    #[test]
-    fn server_icons_render_as_single_safe_glyphs() {
-        for (name, emoji) in SERVER_MODIFIERS {
-            assert!(
-                !is_fragile_emoji(emoji),
-                "server name '{}' uses fragile emoji '{}' (ZWJ or Unicode 13+); \
-                 pick a single widely-supported codepoint instead",
-                name,
-                emoji
-            );
+        for name in SESSION_NAMES {
+            assert!(names.insert(*name), "duplicate session name '{name}'");
         }
     }
 
@@ -561,13 +447,8 @@ mod tests {
         // Full ID should contain the short name
         assert!(full_id.contains(&short_name));
 
-        // Short name should have a specific icon (not default)
-        let icon = server_icon(&short_name);
-        assert_ne!(
-            icon, "🔮",
-            "Modifier '{}' should have a specific icon",
-            short_name
-        );
+        // Server names are plain words: no icon.
+        assert_eq!(server_icon(&short_name), "");
     }
 
     #[test]
@@ -600,15 +481,9 @@ mod tests {
     }
 
     #[test]
-    fn test_all_modifiers_have_icons() {
-        for (name, expected_icon) in SERVER_MODIFIERS {
-            let icon = server_icon(name);
-            assert_eq!(icon, *expected_icon, "Icon mismatch for '{}'", name);
-            assert_ne!(
-                icon, "🔮",
-                "Modifier '{}' should have a specific icon",
-                name
-            );
+    fn test_all_modifiers_have_no_icon() {
+        for (name, _) in SERVER_MODIFIERS {
+            assert_eq!(server_icon(name), "", "Modifier '{name}' must not carry an icon");
         }
     }
 }

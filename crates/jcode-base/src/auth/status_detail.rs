@@ -79,6 +79,13 @@ impl AuthStatus {
                 }
             }
             crate::provider_catalog::LoginProviderTarget::OpenAiCompatible(profile) => {
+                if profile.id == "cline" || profile.id == "codebuddy" {
+                    return if self.state_for_provider(provider) == AuthState::Available {
+                        "Device OAuth account".to_string()
+                    } else {
+                        format!("not configured (run `jcode login {}`)", profile.id)
+                    };
+                }
                 let resolved = crate::provider_catalog::resolve_openai_compatible_profile(profile);
                 if self.state_for_provider(provider) == AuthState::Available {
                     if resolved.requires_api_key {

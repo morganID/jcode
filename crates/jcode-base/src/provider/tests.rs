@@ -660,7 +660,7 @@ fn configured_openai_compatible_profile_routes_use_live_cache_when_not_active_pr
         .expect("save opencode key");
         save_test_openrouter_model_cache(
             "opencode",
-            "https://opencode.ai/zen/v1",
+            "https://opencode.ai/inference/openai/v1",
             &["kimi-k2.6", "zen-live-only-model"],
         );
 

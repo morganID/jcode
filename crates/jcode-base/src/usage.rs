@@ -481,11 +481,29 @@ fn enqueue_provider_usage_tasks(tasks: &mut tokio::task::JoinSet<Option<Provider
     }
 
     if auth::antigravity::has_cached_auth() {
-        tasks.spawn(async {
-            fetch_antigravity_usage_report().await.map(|mut report| {
-                attach_activity(&mut report, "antigravity");
-                report
-            })
+        // Report every imported account, not just the active token file.
+        let accounts = auth::antigravity::accounts().unwrap_or_default();
+        for account in accounts {
+            tasks.spawn(async move {
+                fetch_antigravity_usage_report_for(account)
+                    .await
+                    .map(|mut report| {
+                        attach_activity(&mut report, "antigravity");
+                        report
+                    })
+            });
+            total += 1;
+        }
+    }
+
+    for account in auth::codebuddy::accounts().unwrap_or_default() {
+        tasks.spawn(async move {
+            fetch_codebuddy_usage_report(account)
+                .await
+                .map(|mut report| {
+                    attach_activity(&mut report, "codebuddy");
+                    report
+                })
         });
         total += 1;
     }

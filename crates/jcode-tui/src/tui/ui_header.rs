@@ -53,9 +53,11 @@ fn product_header_line(is_canary: bool, status_items: &[&str]) -> Line<'static> 
 }
 
 fn client_header_text(name: &str, icon: &str, connection: Option<&str>) -> String {
+    // Names render without an emoji prefix now, so avoid a dangling space.
+    let icon = if icon.is_empty() { String::new() } else { format!(" {icon}") };
     match connection {
-        Some(conn) => format!("client: {} {} {}", capitalize(name), icon, conn),
-        None => format!("client: {} {}", capitalize(name), icon),
+        Some(conn) => format!("client: {}{icon} {conn}", capitalize(name)),
+        None => format!("client: {}{icon}", capitalize(name)),
     }
 }
 

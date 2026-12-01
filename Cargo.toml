@@ -658,3 +658,7 @@ jcode-tui = { path = "crates/jcode-tui", default-features = false, features = ["
 [patch.crates-io]
 ratatui-core = { path = "vendor/ratatui-jcode/ratatui-core" }
 ratatui-widgets = { path = "vendor/ratatui-jcode/ratatui-widgets" }
+
+# Vendored pinned git dependency for offline builds.
+[patch."https://github.com/1jehuang/agentgrep.git"]
+agentgrep = { path = "vendor/agentgrep" }

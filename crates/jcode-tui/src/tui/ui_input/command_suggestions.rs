@@ -15,9 +15,12 @@ pub(super) fn command_suggestion_lines(
     let mut lines = Vec::new();
     if suggestions.len() == 1 {
         let (cmd, desc) = &suggestions[0];
-        let base = Style::default().fg(rgb(215, 135, 0));
+        let base = Style::default().fg(rgb(215, 95, 0));
         let mut spans = highlight(cmd, base);
-        spans.push(Span::styled(format!("  {}", desc), base));
+        spans.push(Span::styled(
+            format!("  {}", desc),
+            Style::default().fg(dim_color()),
+        ));
         lines.push(Line::from(spans));
     } else if !suggestions.is_empty() {
         let selected = app
@@ -41,9 +44,9 @@ pub(super) fn command_suggestion_lines(
                 Style::default().fg(dim_color())
             };
             let command_style = if is_selected {
-                Style::default().fg(rgb(215, 135, 0))
+                Style::default().fg(rgb(215, 95, 0)).bold()
             } else {
-                Style::default().fg(rgb(95, 135, 135))
+                Style::default().fg(rgb(218, 218, 218))
             };
             let mut spans = highlight(cmd, command_style);
             spans.push(Span::styled(format!("  {}", desc), description_style));
@@ -65,49 +68,12 @@ pub(super) fn command_suggestion_lines(
     lines
 }
 
-/// Build spans for a suggestion command, recoloring the characters that the
-/// fuzzy matcher aligned with the typed query. Falls back to a single
-/// unhighlighted span when there is nothing (useful) to highlight.
+/// Build spans for a suggestion command. Droid keeps the command name as one
+/// uniform token: no per-character fuzzy-match recoloring or animation.
 pub(super) fn highlight_command_spans(
     cmd: &str,
-    needle: Option<&str>,
+    _needle: Option<&str>,
     base: Style,
 ) -> Vec<Span<'static>> {
-    let positions: Vec<usize> = match needle {
-        Some(n) if !n.is_empty() && n != "/" => crate::tui::fuzzy::fuzzy_match_positions(n, cmd),
-        _ => Vec::new(),
-    };
-    if positions.is_empty() {
-        return vec![Span::styled(cmd.to_string(), base)];
-    }
-
-    // Recolor (rather than underline) the matched characters so they stay in
-    // the command palette's own hue: matched chars are a brighter version of
-    // the line's base color, while unmatched chars are dimmed so the match
-    // visually pops.
-    let highlight_style = base
-        .fg(brighten_command_color(base.fg))
-        .add_modifier(Modifier::BOLD);
-    let rest_style = base.fg(dim_command_color(base.fg));
-    let chars: Vec<char> = cmd.chars().collect();
-    let mut spans: Vec<Span<'static>> = Vec::new();
-    let mut run_start = 0usize;
-    let mut run_is_match = !chars.is_empty() && positions.contains(&0);
-    for i in 1..=chars.len() {
-        let cur_is_match = i < chars.len() && positions.contains(&i);
-        if cur_is_match != run_is_match || i == chars.len() {
-            let chunk: String = chars[run_start..i].iter().collect();
-            spans.push(Span::styled(
-                chunk,
-                if run_is_match {
-                    highlight_style
-                } else {
-                    rest_style
-                },
-            ));
-            run_start = i;
-            run_is_match = cur_is_match;
-        }
-    }
-    spans
+    vec![Span::styled(cmd.to_string(), base)]
 }

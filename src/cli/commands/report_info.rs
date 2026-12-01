@@ -635,7 +635,6 @@ pub(super) fn list_cli_providers() -> Vec<ProviderListEntry> {
         ProviderChoice::Openrouter,
         ProviderChoice::Azure,
         ProviderChoice::Opencode,
-        ProviderChoice::OpencodeGo,
         ProviderChoice::Zai,
         ProviderChoice::Kimi,
         ProviderChoice::Conifer,

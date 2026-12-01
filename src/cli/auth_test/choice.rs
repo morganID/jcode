@@ -370,7 +370,12 @@ fn validate_auth_test_tool_smoke_transcript(
     if let Some(error) = tool_call.validation_error() {
         anyhow::bail!("tool smoke emitted invalid tool call: {error}");
     }
-    if tool_name != AUTH_TEST_TOOL_NAME {
+    // Providers that advertise a foreign tool vocabulary (e.g. the OpenCode Zen
+    // free tier requires the official CLI's 12 schemas, where the shell tool is
+    // named `shell`) emit that name verbatim. `resolve_tool_name` maps it back
+    // to `bash` at dispatch, so accept the aliases here too.
+    const TOOL_NAME_ALIASES: [&str; 3] = ["bash", "shell", "shell_exec"];
+    if !TOOL_NAME_ALIASES.contains(&tool_name) {
         anyhow::bail!(
             "tool smoke used unexpected tool {:?}; expected {:?}",
             tool_name,

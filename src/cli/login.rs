@@ -412,6 +412,16 @@ pub async fn run_login_provider(
                     .await
                     .map(|_| LoginFlowOutcome::Completed)
             }
+            LoginProviderTarget::OpenAiCompatible(profile)
+                if profile.id == crate::provider_catalog::CLINE_PROFILE.id =>
+            {
+                device_login::login_cline_flow(account_label, options.no_browser).await
+            }
+            LoginProviderTarget::OpenAiCompatible(profile)
+                if profile.id == crate::provider_catalog::CODEBUDDY_PROFILE.id =>
+            {
+                device_login::login_codebuddy_flow(account_label, options.no_browser).await
+            }
             LoginProviderTarget::OpenAiCompatible(profile) => {
                 login_openai_compatible_flow(&profile, &options)
                     .map(|_| LoginFlowOutcome::Completed)

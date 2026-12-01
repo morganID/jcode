@@ -451,14 +451,14 @@ fn custom_config_profile_model_never_gets_a_copilot_route_from_either_source() {
 #[test]
 fn remote_compatible_route_uses_live_cache_and_does_not_mark_fallback() {
     let guard = EnvGuard::new();
-    guard.save_opencode_cache("https://opencode.ai/zen/v1", &["qwen3.6-plus"]);
+    guard.save_opencode_cache("https://opencode.ai/inference/openai/v1", &["qwen3.6-plus"]);
 
     let route = remote_openai_compatible_route_for_model("qwen3.6-plus")
         .expect("live-cache-only OpenCode model should be routed");
 
     assert_eq!(route.provider, "OpenCode Zen");
     assert_eq!(route.api_method, "openai-compatible:opencode");
-    assert_eq!(route.detail, "https://opencode.ai/zen/v1");
+    assert_eq!(route.detail, "https://opencode.ai/inference/openai/v1");
     assert!(!route.detail.contains("fallback"));
 }
 
@@ -466,7 +466,7 @@ fn remote_compatible_route_uses_live_cache_and_does_not_mark_fallback() {
 fn slash_model_fallback_prefers_matching_compatible_profile() {
     let guard = EnvGuard::new();
     let model = "vendouple/gpt-5.6-sol";
-    guard.save_opencode_cache("https://opencode.ai/zen/v1", &[model]);
+    guard.save_opencode_cache("https://opencode.ai/inference/openai/v1", &[model]);
 
     let routes = remote_model_routes_fallback(Some("OpenCode Zen"), &[model.to_string()]);
 
@@ -480,7 +480,7 @@ fn slash_model_fallback_prefers_matching_compatible_profile() {
 fn current_compatible_profile_accepts_only_cataloged_slash_models() {
     let guard = EnvGuard::new();
     let model = "vendouple/gpt-5.6-sol";
-    guard.save_opencode_cache("https://opencode.ai/zen/v1", &[model]);
+    guard.save_opencode_cache("https://opencode.ai/inference/openai/v1", &[model]);
 
     let route = remote_current_openai_compatible_route_for_model(Some("OpenCode Zen"), model)
         .expect("cataloged slash model should use the current compatible profile");
