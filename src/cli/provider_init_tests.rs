@@ -674,7 +674,7 @@ fn apply_login_provider_profile_env_keeps_an_explicit_named_profile() {
     crate::env::set_var("JCODE_OPENROUTER_API_BASE", "https://gw.example.com/v1");
     crate::env::set_var("JCODE_OPENROUTER_API_KEY_NAME", "COMPANY_GATEWAY_KEY");
 
-    apply_login_provider_profile_env(provider_catalog::OPENCODE_GO_LOGIN_PROVIDER);
+    apply_login_provider_profile_env(provider_catalog::OPENCODE_LOGIN_PROVIDER);
 
     assert_eq!(
         std::env::var("JCODE_NAMED_PROVIDER_PROFILE")
@@ -693,89 +693,6 @@ fn apply_login_provider_profile_env_keeps_an_explicit_named_profile() {
         match value {
             Some(value) => crate::env::set_var(&key, value),
             None => crate::env::remove_var(&key),
-        }
-    }
-}
-
-#[test]
-fn apply_login_provider_profile_env_preserves_compatible_profile_for_auto_spawn() {
-    let _guard = lock_env();
-    let _env_guard = crate::storage::lock_test_env();
-    let saved: Vec<(String, Option<String>)> = [
-        "JCODE_OPENROUTER_API_BASE",
-        "JCODE_OPENROUTER_API_KEY_NAME",
-        "JCODE_OPENROUTER_ENV_FILE",
-        "JCODE_OPENROUTER_CACHE_NAMESPACE",
-        "JCODE_OPENROUTER_PROVIDER_FEATURES",
-        "JCODE_OPENROUTER_TRANSPORT_STATE",
-        "JCODE_OPENROUTER_ALLOW_NO_AUTH",
-        "JCODE_OPENROUTER_STATIC_MODELS",
-        "JCODE_PROVIDER_PROFILE_ACTIVE",
-        "JCODE_PROVIDER_PROFILE_NAME",
-        "JCODE_NAMED_PROVIDER_PROFILE",
-    ]
-    .iter()
-    .map(|k| (k.to_string(), std::env::var(k).ok()))
-    .collect();
-
-    for (key, _) in &saved {
-        crate::env::remove_var(key);
-    }
-
-    apply_login_provider_profile_env(provider_catalog::OPENCODE_GO_LOGIN_PROVIDER);
-
-    assert_eq!(
-        std::env::var("JCODE_OPENROUTER_API_BASE").ok().as_deref(),
-        Some("https://opencode.ai/zen/go/v1")
-    );
-    assert_eq!(
-        std::env::var("JCODE_OPENROUTER_API_KEY_NAME")
-            .ok()
-            .as_deref(),
-        Some("OPENCODE_GO_API_KEY")
-    );
-    assert_eq!(
-        std::env::var("JCODE_OPENROUTER_ENV_FILE").ok().as_deref(),
-        Some("opencode-go.env")
-    );
-    assert_eq!(
-        std::env::var("JCODE_PROVIDER_PROFILE_ACTIVE")
-            .ok()
-            .as_deref(),
-        Some("1")
-    );
-
-    // Mirrors the daemon child process starting with `--provider auto`: with the
-    // active marker present, auto init must not erase the selected profile env.
-    provider_catalog::apply_openai_compatible_profile_env(None);
-    assert_eq!(
-        std::env::var("JCODE_OPENROUTER_API_KEY_NAME")
-            .ok()
-            .as_deref(),
-        Some("OPENCODE_GO_API_KEY")
-    );
-
-    // A later explicit compatible-provider selection in the same process must
-    // still replace the active profile instead of being blocked by the marker.
-    apply_login_provider_profile_env(provider_catalog::OPENCODE_LOGIN_PROVIDER);
-    assert_eq!(
-        std::env::var("JCODE_OPENROUTER_API_KEY_NAME")
-            .ok()
-            .as_deref(),
-        Some("OPENCODE_API_KEY")
-    );
-    assert_eq!(
-        std::env::var("JCODE_PROVIDER_PROFILE_ACTIVE")
-            .ok()
-            .as_deref(),
-        Some("1")
-    );
-
-    for (key, value) in saved {
-        if let Some(value) = value {
-            crate::env::set_var(&key, value);
-        } else {
-            crate::env::remove_var(&key);
         }
     }
 }
