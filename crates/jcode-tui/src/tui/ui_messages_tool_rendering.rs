@@ -2,6 +2,67 @@
 
 use super::*;
 
+fn background_task_id(content: &str) -> Option<&str> {
+    let rest = content.split_once("task_id: ")?.1;
+    let end = rest
+        .find(|c: char| c == ')' || c.is_whitespace())
+        .unwrap_or(rest.len());
+    let id = &rest[..end];
+    (!id.is_empty()).then_some(id)
+}
+
+/// Droid colors the executed command: flags, numbers and shell operators in
+/// amber, quoted strings in green, everything else in the terminal's own
+/// foreground. A full shell parser is overkill for one line, so this is a
+/// token classifier.
+fn command_highlight_spans(command: &str) -> Vec<Span<'static>> {
+    const AMBER: (u8, u8, u8) = (222, 165, 72);
+    const GREEN: (u8, u8, u8) = (140, 190, 120);
+
+    let mut spans: Vec<Span<'static>> = Vec::new();
+    for token in command.split_inclusive(' ') {
+        let (body, padding) = match token.strip_suffix(' ') {
+            Some(body) => (body, " "),
+            None => (token, ""),
+        };
+        if body.is_empty() {
+            spans.push(Span::raw(" "));
+            continue;
+        }
+        let style = if (body.starts_with('-') && body.len() > 1)
+            || body.chars().all(|c| c.is_ascii_digit())
+            || body
+                .chars()
+                .all(|c| matches!(c, '&' | '|' | ';' | '>' | '<' | '2' | '1'))
+                && body.chars().any(|c| matches!(c, '&' | '|' | ';' | '>' | '<'))
+        {
+            Style::default().fg(rgb(AMBER.0, AMBER.1, AMBER.2))
+        } else if (body.starts_with('"') && body.ends_with('"') && body.len() > 1)
+            || (body.starts_with('\'') && body.ends_with('\'') && body.len() > 1)
+        {
+            Style::default().fg(rgb(GREEN.0, GREEN.1, GREEN.2))
+        } else {
+            Style::default()
+        };
+        spans.push(Span::styled(body.to_string(), style));
+        if !padding.is_empty() {
+            spans.push(Span::raw(padding.to_string()));
+        }
+    }
+    spans
+}
+
+/// Tool output lines can arrive tagged with the stream they came from; droid
+/// never shows that tag, so strip it before rendering.
+fn strip_output_stream_tag(line: &str) -> &str {
+    for tag in ["[bash] ", "[stderr] ", "[stdout] "] {
+        if let Some(rest) = line.strip_prefix(tag) {
+            return rest;
+        }
+    }
+    line
+}
+
 pub(crate) fn render_tool_message(
     msg: &DisplayMessage,
     width: u16,
@@ -62,6 +123,28 @@ pub(crate) fn render_tool_message(
     let Some(ref tc) = msg.tool_data else {
         return lines;
     };
+
+    // Automatic handoff is not a normal command result. Give it its own short
+    // row instead of dumping the multi-paragraph agent guidance into the
+    // transcript.
+    if msg.content.trim_start().starts_with("Tool '")
+        && msg.content.contains("was moved to background")
+    {
+        let task_id = background_task_id(&msg.content).unwrap_or("unknown");
+        let amber = rgb(222, 165, 72);
+        let mut spans = vec![
+            Span::raw("  "),
+            Span::styled("↳ ", Style::default().fg(amber)),
+            Span::styled(
+                format!("Background task {task_id} "),
+                Style::default().fg(amber),
+            ),
+        ];
+        if let Some(command) = tc.input.get("command").and_then(|v| v.as_str()) {
+            spans.extend(command_highlight_spans(command));
+        }
+        return vec![Line::from(spans)];
+    }
 
     if tools_ui::is_memory_store_tool(tc) && !tools_ui::tool_output_looks_failed(&msg.content) {
         let content = tc
@@ -160,12 +243,14 @@ pub(crate) fn render_tool_message(
         .map(|counts| counts.failed > 0 && counts.succeeded > 0)
         .unwrap_or(false);
 
+    // Droid parity: a successful tool row carries no glyph at all; only
+    // failures and partial batches are marked.
     let (icon, icon_color) = if is_partial_batch {
         ("⚠", rgb(215, 135, 0))
     } else if is_error {
         ("✗", rgb(215, 95, 95))
     } else {
-        ("✓", rgb(175, 175, 95))
+        ("", rgb(175, 175, 95))
     };
 
     let is_edit_tool = tools_ui::is_edit_tool_name(&tc.name);
@@ -186,9 +271,13 @@ pub(crate) fn render_tool_message(
     };
     let row_width = block_width.saturating_sub(1);
     let display_name = tools_ui::resolve_display_tool_name(&tc.name).to_string();
-    let base_prefix = format!("  {} {} ", icon, display_name);
-    let token_suffix_width =
-        UnicodeWidthStr::width(format!(" · {}", token_badge.label.as_str()).as_str());
+    let base_prefix = if icon.is_empty() {
+        "  ".to_string()
+    } else {
+        format!("  {} ", icon)
+    };
+    let is_bash = tools_ui::is_execute_tool_name(&tc.name);
+    let token_suffix_width = 0;
     let edit_suffix_width = if show_header_diff_counts {
         UnicodeWidthStr::width(format!(" (+{} -{})", additions, deletions).as_str())
     } else {
@@ -199,16 +288,8 @@ pub(crate) fn render_tool_message(
         .saturating_sub(token_suffix_width)
         .saturating_sub(edit_suffix_width);
 
-    let intent = tc
-        .intent
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty());
-    let intent_reserved_width = intent
-        .map(|intent| UnicodeWidthStr::width(intent).saturating_add(3))
-        .unwrap_or(0)
-        .min(reserved_summary_width.saturating_sub(8));
-    let technical_summary_width = reserved_summary_width.saturating_sub(intent_reserved_width);
+    // Intent is no longer rendered on the row, so it reserves no width.
+    let technical_summary_width = reserved_summary_width;
 
     let summary = if let Some(counts) = batch_counts {
         if counts.failed > 0 {
@@ -251,26 +332,55 @@ pub(crate) fn render_tool_message(
         summary
     };
 
-    let mut tool_line = vec![
-        Span::styled(format!("  {} ", icon), Style::default().fg(icon_color)),
-        Span::styled(display_name, Style::default().fg(tool_color())),
-    ];
-    if let Some(intent) = intent {
-        tool_line.push(Span::styled(" · ", Style::default().fg(dim_color())));
+    let mut tool_line: Vec<Span<'static>> = Vec::new();
+    if icon.is_empty() {
+        tool_line.push(Span::raw("  "));
+    } else {
         tool_line.push(Span::styled(
-            intent.to_string(),
-            Style::default().fg(tool_color()),
+            format!("  {} ", icon),
+            Style::default().fg(icon_color),
         ));
-        let show_detail = tools_ui::show_tool_call_details() || is_partial_batch;
-        if show_detail && !summary.is_empty() && summary != intent {
-            tool_line.push(Span::styled(" · ", Style::default().fg(dim_color())));
-            tool_line.push(Span::styled(summary, Style::default().fg(dim_color())));
+    }
+    tool_line.push(Span::styled(
+        display_name.clone(),
+        Style::default()
+            .fg(tool_color())
+            .add_modifier(Modifier::BOLD),
+    ));
+
+    // Droid parity: the row shows the call's own argument (the command for
+    // bash, the path/pattern for file tools). The model's intent, the
+    // duration and the token count never appear on the row.
+    let command_lines: Vec<String> = if is_bash {
+        tc.input
+            .get("command")
+            .and_then(|v| v.as_str())
+            .map(|cmd| {
+                cmd.trim()
+                    .lines()
+                    .map(|line| line.trim_end().to_string())
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
+    let inline_arg: Option<String> = if is_bash {
+        command_lines
+            .first()
+            .map(|line| line.trim().to_string())
+            .filter(|line| !line.is_empty())
+            .or_else(|| Some(summary.clone()).filter(|s| !s.is_empty()))
+    } else {
+        Some(summary.clone()).filter(|s| !s.is_empty())
+    };
+    if let Some(arg) = inline_arg {
+        tool_line.push(Span::raw(" "));
+        if is_bash {
+            tool_line.extend(command_highlight_spans(&arg));
+        } else {
+            tool_line.push(Span::styled(arg, Style::default().fg(dim_color())));
         }
-    } else if !summary.is_empty() {
-        tool_line.push(Span::styled(
-            format!(" {}", summary),
-            Style::default().fg(dim_color()),
-        ));
     }
     if show_header_diff_counts {
         tool_line.push(Span::styled(" (", Style::default().fg(dim_color())));
@@ -285,22 +395,34 @@ pub(crate) fn render_tool_message(
         ));
         tool_line.push(Span::styled(")", Style::default().fg(dim_color())));
     }
-    let mut usage_spans = vec![Span::styled(" · ", Style::default().fg(dim_color()))];
-    usage_spans.extend(tools_ui::tool_usage_spans(
-        token_badge.label,
-        token_badge.color,
-        msg.duration_secs,
-        &msg.content,
-    ));
-    let token_suffix = Line::from(usage_spans);
 
-    let rendered_tool_line = super::super::truncate_line_preserving_suffix_to_width(
-        &Line::from(tool_line),
-        &token_suffix,
-        row_width,
-    );
-    let rendered_tool_line_text = super::super::line_plain_text(&rendered_tool_line);
+    let rendered_tool_line =
+        super::super::truncate_line_with_ellipsis_to_width(&Line::from(tool_line), row_width);
     lines.push(rendered_tool_line);
+
+    // Multi-line commands keep droid's hanging indent: continuation lines
+    // start under the command column, not under the tool label.
+    if is_bash && command_lines.len() > 1 {
+        let indent = " ".repeat(2 + UnicodeWidthStr::width(display_name.as_str()) + 1);
+        const MAX_COMMAND_LINES: usize = 3;
+        for line in command_lines.iter().skip(1).take(MAX_COMMAND_LINES) {
+            if line.trim().is_empty() {
+                continue;
+            }
+            let mut spans = vec![Span::raw(indent.clone())];
+            spans.extend(command_highlight_spans(line));
+            let row = Line::from(spans);
+            lines.push(super::super::truncate_line_with_ellipsis_to_width(
+                &row, row_width,
+            ));
+        }
+        if command_lines.len() > 1 + MAX_COMMAND_LINES {
+            lines.push(Line::from(vec![
+                Span::raw(indent),
+                Span::styled("...", Style::default().fg(dim_color())),
+            ]));
+        }
+    }
     // This is the requested speech, not confirmation that the player ran.
     if tools_ui::canonical_tool_name(&tc.name) == "speak"
         && let Some(text) = tc.input.get("text").and_then(|v| v.as_str())
@@ -343,56 +465,77 @@ pub(crate) fn render_tool_message(
         }
     }
 
-    // Fallback command preview on a second line only when the row has no
-    // intent. With an intent present, the command summary is inline-only: it
-    // shows on the tool row when it fits and is dropped otherwise, never
-    // spilling onto a second line.
-    if tools_ui::canonical_tool_name(&tc.name) == "bash"
-        && intent.is_none()
-        && !rendered_tool_line_text.contains('$')
-        && let Some(command) = tc.input.get("command").and_then(|v| v.as_str())
-    {
-        let detail_width = row_width.saturating_sub(4).max(1);
-        let command_detail = tools_ui::get_tool_summary_with_budget(tc, 80, Some(detail_width));
-        if !command_detail.trim().is_empty() {
-            let detail_line = Line::from(vec![
-                Span::raw("    "),
-                Span::styled(command_detail, Style::default().fg(dim_color())),
-            ]);
-            lines.push(super::super::truncate_line_with_ellipsis_to_width(
-                &detail_line,
-                row_width,
-            ));
-        } else if !command.trim().is_empty() {
-            let fallback = format!("$ {}", command.trim());
-            let detail_line = Line::from(vec![
-                Span::raw("    "),
-                Span::styled(fallback, Style::default().fg(dim_color())),
-            ]);
-            lines.push(super::super::truncate_line_with_ellipsis_to_width(
-                &detail_line,
-                row_width,
-            ));
+    // Droid-style result block: first lines, a counted hint that Ctrl+O
+    // expands the rest, then the completion marker. Showing the head (not the
+    // tail) is what makes a build or test failure readable at a glance.
+    if is_bash && !is_error && !is_partial_batch {
+        const COLLAPSED_OUTPUT_LINES: usize = 4;
+        let expanded = crate::tui::tool_output_state::expanded();
+        let output_lines: Vec<&str> = msg
+            .content
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .collect();
+        if tools_ui::show_bash_output()
+            && msg.content.trim() != "Command completed successfully (no output)"
+        {
+            let total = output_lines.len();
+            let shown = if expanded {
+                total
+            } else {
+                total.min(COLLAPSED_OUTPUT_LINES)
+            };
+            // Droid draws the arrow once, on the first line of the block, and
+            // aligns every following line under the arrow's text.
+            const ARROW_INDENT: &str = "   ";
+            let text_indent = format!("{}  ", ARROW_INDENT);
+            for (index, output) in output_lines.iter().take(shown).enumerate() {
+                let text = strip_output_stream_tag(output);
+                let output_line = if index == 0 {
+                    Line::from(vec![
+                        Span::raw(ARROW_INDENT),
+                        Span::styled("↳ ", Style::default().fg(dim_color())),
+                        Span::styled(text.to_string(), Style::default().fg(dim_color())),
+                    ])
+                } else {
+                    Line::from(vec![
+                        Span::raw(text_indent.clone()),
+                        Span::styled(text.to_string(), Style::default().fg(dim_color())),
+                    ])
+                };
+                lines.push(super::super::truncate_line_with_ellipsis_to_width(
+                    &output_line,
+                    row_width,
+                ));
+            }
+            if total > shown {
+                let hint = format!("... {} more, Ctrl+O to view", total - shown);
+                lines.push(Line::from(vec![
+                    Span::raw(ARROW_INDENT),
+                    Span::styled(
+                        hint,
+                        Style::default()
+                            .fg(dim_color())
+                            .add_modifier(Modifier::ITALIC),
+                    ),
+                ]));
+            } else if expanded && total > COLLAPSED_OUTPUT_LINES {
+                lines.push(Line::from(vec![
+                    Span::raw(ARROW_INDENT),
+                    Span::styled(
+                        "... Ctrl+O to collapse",
+                        Style::default()
+                            .fg(dim_color())
+                            .add_modifier(Modifier::ITALIC),
+                    ),
+                ]));
+            }
         }
-    }
-
-    if tools_ui::canonical_tool_name(&tc.name) == "bash"
-        && tools_ui::show_bash_output()
-        && msg.content.trim() != "Command completed successfully (no output)"
-    {
-        const MAX_COLLAPSED_OUTPUT_LINES: usize = 3;
-        let output_lines = msg.content.lines().filter(|line| !line.trim().is_empty());
-        let total = output_lines.clone().count();
-        for output in output_lines.skip(total.saturating_sub(MAX_COLLAPSED_OUTPUT_LINES)) {
-            let output_line = Line::from(vec![
-                Span::raw("      "),
-                Span::styled(output.to_string(), Style::default().fg(dim_color())),
-            ]);
-            lines.push(super::super::truncate_line_with_ellipsis_to_width(
-                &output_line,
-                row_width,
-            ));
-        }
+        lines.push(Line::from(vec![
+            Span::raw("   "),
+            Span::styled("↳ ", Style::default().fg(dim_color())),
+            Span::styled("done", Style::default().fg(dim_color())),
+        ]));
     }
 
     if tc.name == "batch"

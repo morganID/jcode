@@ -470,8 +470,8 @@ auto_background_timeout_ms = 3000
 # Controls which built-in tools are sent to the model.
 # Profiles: "full" (default), "minimal"/"lite", or "none".
 # "acp" is a legacy name for "full".
-# minimal keeps core coding tools only: bash, read, write, edit, multiedit,
-# apply_patch, patch, agentgrep, glob, grep, and ls.
+# minimal keeps core coding tools plus web access: bash, read, write, edit,
+# apply_patch, agentgrep, ls, websearch, and webfetch.
 profile = "full"
 # Explicit allow-list. When non-empty, only these tools are exposed.
 # enabled = ["bash", "read", "write", "apply_patch", "agentgrep", "ls"]

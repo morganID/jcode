@@ -385,6 +385,22 @@ fn auth_doctor_validation_detail(
     }
 }
 
+fn truncate_display_width(text: &str, width: usize) -> String {
+    use unicode_width::UnicodeWidthChar;
+
+    let mut out = String::new();
+    let mut used = 0;
+    for ch in text.chars() {
+        let w = UnicodeWidthChar::width(ch).unwrap_or(0);
+        if used + w > width {
+            break;
+        }
+        used += w;
+        out.push(ch);
+    }
+    out
+}
+
 pub(super) fn run_provider_list_command(emit_json: bool) -> Result<()> {
     let providers = list_cli_providers();
 
@@ -392,11 +408,39 @@ pub(super) fn run_provider_list_command(emit_json: bool) -> Result<()> {
         let report = ProviderListReport { providers };
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
+        use unicode_width::UnicodeWidthStr;
+
+        let id_width = providers
+            .iter()
+            .map(|p| UnicodeWidthStr::width(p.id.as_str()))
+            .max()
+            .unwrap_or(0)
+            .min(24);
+        let name_width = providers
+            .iter()
+            .map(|p| UnicodeWidthStr::width(p.display_name.as_str()))
+            .max()
+            .unwrap_or(0)
+            .min(40);
+
         for provider in providers {
-            if let Some(detail) = provider.detail.as_deref() {
-                println!("{}\t{}\t{}", provider.id, provider.display_name, detail);
-            } else {
-                println!("{}\t{}", provider.id, provider.display_name);
+            let id = truncate_display_width(&provider.id, id_width);
+            let name = truncate_display_width(&provider.display_name, name_width);
+            match provider.detail.as_deref() {
+                Some(detail) => println!(
+                    "{:<id_width$}  {:<name_width$}  {}",
+                    id,
+                    name,
+                    detail,
+                    id_width = id_width,
+                    name_width = name_width
+                ),
+                None => println!(
+                    "{:<id_width$}  {}",
+                    id,
+                    name,
+                    id_width = id_width
+                ),
             }
         }
     }
@@ -462,6 +506,35 @@ pub(super) fn run_version_command(emit_json: bool) -> Result<()> {
     Ok(())
 }
 
+/// Group reports so `/usage` reads as a catalog instead of a flat stream.
+/// 0 = subscriptions/OAuth, 1 = configured API keys, 2 = local ledger only.
+fn usage_provider_group(provider: &UsageProviderReport) -> u8 {
+    let is_subscription = !provider.limits.is_empty()
+        || provider.extra_info.iter().any(|(key, _)| {
+            let key = key.to_ascii_lowercase();
+            key.contains("credit") || key == "plan" || key == "monthly window"
+        });
+    if is_subscription {
+        return 0;
+    }
+    let active_key_surface = provider.extra_info.iter().any(|(key, _)| {
+        key == "Key status"
+            || (key == "Local spend (this machine)"
+                && provider.provider_name.contains("API key"))
+    });
+    if active_key_surface {
+        1
+    } else {
+        2
+    }
+}
+
+const USAGE_GROUP_TITLES: [&str; 3] = [
+    "Subscriptions & OAuth",
+    "Configured API keys",
+    "Local activity only (historical ledger, not currently configured)",
+];
+
 pub(super) async fn run_usage_command(emit_json: bool) -> Result<()> {
     let providers = crate::usage::fetch_all_provider_usage().await;
 
@@ -492,10 +565,26 @@ pub(super) async fn run_usage_command(emit_json: bool) -> Result<()> {
         .max()
         .unwrap_or(0);
 
-    for (idx, provider) in report.providers.iter().enumerate() {
-        if idx > 0 {
-            println!();
+    // Stable sort keeps the most-recently-used order inside each group.
+    let mut ordered: Vec<&UsageProviderReport> = report.providers.iter().collect();
+    ordered.sort_by_key(|provider| usage_provider_group(provider));
+
+    let mut last_group: Option<u8> = None;
+    for provider in ordered {
+        let group = usage_provider_group(provider);
+        if last_group != Some(group) {
+            if last_group.is_some() {
+                println!();
+            }
+            let count = report
+                .providers
+                .iter()
+                .filter(|candidate| usage_provider_group(candidate) == group)
+                .count();
+            println!("=== {} ({}) ===", USAGE_GROUP_TITLES[group as usize], count);
+            last_group = Some(group);
         }
+        println!();
 
         println!("{}", provider.provider_name);
         println!("{}", "-".repeat(provider.provider_name.chars().count()));

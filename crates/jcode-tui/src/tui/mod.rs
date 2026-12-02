@@ -54,6 +54,7 @@ mod info_widget_overview;
 mod info_widget_settle;
 pub mod info_widget_stability;
 pub mod keybind;
+pub mod tool_output_state;
 mod layout_utils;
 pub mod login_picker;
 pub mod markdown;

@@ -1,4 +1,4 @@
-pub(crate) const BACKGROUND_WAIT_GUIDANCE: &str = "While this task runs, try to make progress on other useful work that does not depend on its result. If nothing independent remains, wait for completion rather than repeatedly polling. Do not duplicate the running task or change inputs it is still using.";
+pub(crate) const BACKGROUND_WAIT_GUIDANCE: &str = "The command's result will be delivered automatically when it finishes. Use 'ps' or 'kill' commands to manage.";
 
 mod agentgrep;
 pub mod ambient;

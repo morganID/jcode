@@ -709,6 +709,8 @@ fn tool_config_minimal_profile_allows_core_coding_tools() {
     assert!(allowed.contains("write"));
     assert!(allowed.contains("apply_patch"));
     assert!(allowed.contains("agentgrep"));
+    assert!(allowed.contains("websearch"));
+    assert!(allowed.contains("webfetch"));
     assert!(!allowed.contains("browser"));
     assert!(allowed.contains("edit"));
     assert!(!allowed.contains("replace"));

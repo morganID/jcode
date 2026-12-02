@@ -1,6 +1,15 @@
 use super::*;
 
 pub(super) fn foreground_budget() -> Duration {
+    // A one-shot `jcode run` has no live TUI/session agent attached to the
+    // server, so a handed-off tool's completion cannot be delivered back into
+    // its turn (the server can only fan out to attached clients or wake a
+    // registered session agent). Handing off there strands the result and the
+    // model starts polling/killing processes to chase it. Wait in the
+    // foreground instead.
+    if std::env::var_os("JCODE_NO_AUTO_BACKGROUND").is_some() {
+        return Duration::ZERO;
+    }
     Duration::from_millis(crate::config::config().tools.auto_background_timeout_ms)
 }
 

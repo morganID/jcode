@@ -60,8 +60,55 @@ pub async fn run_model_command(
             println!("Available models: {}", models.len());
             println!();
         }
-        for model in models {
-            println!("{}", model);
+        // Classify by the route's display provider (the same label exposed in
+        // `--json`). A model served by several providers appears under each;
+        // models with no route fall into an "Unclassified" group.
+        use std::collections::{BTreeMap, BTreeSet};
+
+        let mut by_provider: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        let mut routed: BTreeSet<String> = BTreeSet::new();
+        for route in filtered_routes.iter().filter(|route| route.available) {
+            let label = cli_route_provider_display(&route.provider, &route.api_method);
+            if !crate::provider::is_listable_model_name(route.model.trim()) {
+                continue;
+            }
+            routed.insert(route.model.trim().to_string());
+            let names = by_provider.entry(label).or_default();
+            if !names.iter().any(|name| name == &route.model) {
+                names.push(route.model.trim().to_string());
+            }
+        }
+        let unclassified: Vec<String> = models
+            .iter()
+            .filter(|model| !routed.contains(model.as_str()))
+            .cloned()
+            .collect();
+        if !unclassified.is_empty() {
+            by_provider.insert("Unclassified".to_string(), unclassified);
+        }
+
+        for (provider, mut names) in by_provider {
+            names.sort();
+            println!("=== {} ({}) ===", provider, names.len());
+            // Two aligned columns, sorted alphabetically.
+            let name_width = names
+                .iter()
+                .map(|name| name.chars().count())
+                .max()
+                .unwrap_or(0)
+                .min(52)
+                .saturating_add(2);
+            for pair in names.chunks(2) {
+                if let Some(first) = pair.first() {
+                    print!("{:<width$}", first, width = name_width);
+                }
+                if let Some(second) = pair.get(1) {
+                    println!("{}", second);
+                } else {
+                    println!();
+                }
+            }
+            println!();
         }
     }
 

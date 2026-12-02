@@ -21,11 +21,23 @@ pub(super) fn handle_tool_done(
     } else {
         display_output
     };
+    // A tool that was handed off to the background can deliver ToolDone after
+    // its streaming call was already retired. Recover the original call from
+    // the transcript so the row still shows the command instead of a bare
+    // "Execute" with null input.
     let existing_tool_call = app
         .streaming_tool_calls
         .iter()
         .find(|tc| tc.id == id)
-        .cloned();
+        .cloned()
+        .or_else(|| {
+            app.display_messages()
+                .iter()
+                .rev()
+                .filter_map(|message| message.tool_data.as_ref())
+                .find(|tc| tc.id == id)
+                .cloned()
+        });
     let tool_call = existing_tool_call.unwrap_or_else(|| ToolCall {
         id: id.clone(),
         name: name.clone(),

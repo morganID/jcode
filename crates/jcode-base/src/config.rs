@@ -975,6 +975,8 @@ impl ToolConfig {
                     "apply_patch",
                     "agentgrep",
                     "ls",
+                    "websearch",
+                    "webfetch",
                 ]
                 .into_iter()
                 .map(|name| name.to_string())

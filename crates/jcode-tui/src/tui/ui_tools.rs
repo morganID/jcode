@@ -66,7 +66,8 @@ pub(super) fn codemode_preview(tool: &ToolCall, width: usize) -> Vec<Line<'stati
 
 pub(super) use jcode_tui_tool_display::parse_tool_failure;
 pub(crate) use jcode_tui_tool_display::{
-    canonical_tool_name, edit_render_name, is_edit_tool_name, resolve_display_tool_name,
+    canonical_tool_name, edit_render_name, is_edit_tool_name, is_execute_tool_name,
+    resolve_display_tool_name,
     tool_output_looks_failed,
 };
 

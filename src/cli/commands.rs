@@ -2574,6 +2574,9 @@ pub async fn run_single_message_command(
     emit_json: bool,
     emit_ndjson: bool,
 ) -> Result<()> {
+    // See `tool_handoff::foreground_budget`: one-shot runs must wait for their
+    // tools because nothing is attached to deliver a background completion.
+    crate::env::set_var("JCODE_NO_AUTO_BACKGROUND", "1");
     let provider =
         super::provider_init::init_provider_for_run(choice, model, emit_json || emit_ndjson)
             .await?;

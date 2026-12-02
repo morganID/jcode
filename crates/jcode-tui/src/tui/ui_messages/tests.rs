@@ -900,7 +900,7 @@ fn render_background_task_failure_is_compact() {
         lines[0]
             .spans
             .iter()
-            .any(|span| span.content == "bash" && span.style.fg == Some(tool_color()))
+            .any(|span| span.content == "Execute" && span.style.fg == Some(tool_color()))
     );
     assert!(
         lines[0]
@@ -996,7 +996,7 @@ fn render_background_task_success_is_compact_and_preserves_raw_output() {
         lines[0]
             .spans
             .iter()
-            .any(|span| { span.content == "bash" && span.style.fg == Some(tool_color()) })
+            .any(|span| { span.content == "Execute" && span.style.fg == Some(tool_color()) })
     );
     assert!(msg.content.contains("line 5"));
     assert!(
@@ -3542,6 +3542,69 @@ fn tool_failure_reason_handles_exit_codes_fallback_and_unicode_widths() {
 }
 
 #[test]
+fn render_tool_message_renders_shell_alias_as_execute() {
+    crate::tui::ui::tools_ui::tests_show_bash_output_override::set(true);
+    let msg = DisplayMessage {
+        role: "tool".to_string(),
+        content: "PING 142.250.4.139 (142.250.4.139): 56 data bytes\n4 packets transmitted, 4 received".to_string(),
+        tool_calls: Vec::new(),
+        duration_secs: Some(1.2),
+        title: None,
+        tool_data: Some(crate::message::ToolCall {
+            id: "call_shell_alias".to_string(),
+            name: "shell".to_string(),
+            input: serde_json::json!({"command": "ping -c 4 google.com"}),
+            intent: Some("ping google".to_string()),
+            thought_signature: None,
+        }),
+    };
+
+    let rendered = render_tool_message(&msg, 120, crate::config::DiffDisplayMode::Off)
+        .iter()
+        .map(extract_line_text)
+        .collect::<Vec<_>>();
+
+    assert!(
+        rendered
+            .iter()
+            .any(|line| line.contains("Execute") && line.contains("ping -c 4 google.com")),
+        "{rendered:#?}"
+    );
+    // The model's intent never leaks onto the row.
+    assert!(!rendered.iter().any(|line| line.contains("ping google")));
+    assert!(rendered.iter().any(|line| line.contains("PING 142")), "{rendered:#?}");
+    assert!(rendered.iter().any(|line| line.contains("done")), "{rendered:#?}");
+    crate::tui::ui::tools_ui::tests_show_bash_output_override::set(false);
+}
+
+#[test]
+fn render_tool_message_marks_background_handoff() {
+    let msg = DisplayMessage {
+        role: "tool".to_string(),
+        content: "Tool 'shell' was moved to background automatically after 3 seconds (task_id: abc123).\n\nThe command's result will be delivered automatically when it finishes. Use 'ps' or 'kill' commands to manage.".to_string(),
+        tool_calls: Vec::new(),
+        duration_secs: Some(3.0),
+        title: None,
+        tool_data: Some(crate::message::ToolCall {
+            id: "call_bg".to_string(),
+            name: "shell".to_string(),
+            input: serde_json::json!({"command": "ping -c 4 google.com"}),
+            intent: None,
+            thought_signature: None,
+        }),
+    };
+    let rendered = render_tool_message(&msg, 120, crate::config::DiffDisplayMode::Off)
+        .iter()
+        .map(extract_line_text)
+        .collect::<Vec<_>>();
+
+    assert_eq!(rendered.len(), 1, "{rendered:#?}");
+    assert!(rendered[0].contains("Background task abc123"), "{rendered:#?}");
+    assert!(rendered[0].contains("ping -c 4 google.com"), "{rendered:#?}");
+    assert!(!rendered[0].contains("delivered automatically"));
+}
+
+#[test]
 fn render_tool_message_hides_bash_output() {
     let msg = DisplayMessage {
         role: "tool".to_string(),
@@ -3590,10 +3653,20 @@ fn render_tool_message_shows_bash_output_when_enabled() {
         .map(extract_line_text)
         .collect::<Vec<_>>();
 
-    assert_eq!(rendered.len(), 4);
-    assert!(!rendered.iter().any(|line| line.trim() == "one"));
-    assert!(rendered.iter().any(|line| line.trim() == "two"));
-    assert!(rendered.iter().any(|line| line.trim() == "four"));
+    // Droid layout: "Execute <command>", the head of the output prefixed with
+    // the arrow, and a closing "done" marker. A 4-line result fits the
+    // collapsed budget, so no "more" hint is emitted.
+    assert_eq!(rendered.len(), 6, "{rendered:#?}");
+    assert!(
+        rendered
+            .iter()
+            .any(|line| line.contains("Execute") && line.contains("printf output")),
+        "{rendered:#?}"
+    );
+    assert!(rendered.iter().any(|line| line.contains("one")), "{rendered:#?}");
+    assert!(rendered.iter().any(|line| line.contains("four")), "{rendered:#?}");
+    assert!(rendered.iter().any(|line| line.contains("done")), "{rendered:#?}");
+    assert!(!rendered.iter().any(|line| line.contains("more, Ctrl+O")));
     crate::tui::ui::tools_ui::tests_show_bash_output_override::set(false);
 }
 

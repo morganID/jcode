@@ -63,6 +63,22 @@ impl App {
             return Ok(());
         }
 
+        // Ctrl+O expands/collapses tool results (Droid's key). The model picker
+        // preview above claims it first, so only the chat view lands here.
+        if self.inline_interactive_state.is_none()
+            && modifiers.contains(KeyModifiers::CONTROL)
+            && code == KeyCode::Char('o')
+        {
+            let expanded = crate::tui::tool_output_state::toggle();
+            jcode_tui_messages::clear_message_cache();
+            self.set_status_notice(if expanded {
+                "Tool output: expanded · Ctrl+O to collapse".to_string()
+            } else {
+                "Tool output: collapsed · Ctrl+O to expand".to_string()
+            });
+            return Ok(());
+        }
+
         if self.handle_key_during_provider_failover(code) {
             return Ok(());
         }

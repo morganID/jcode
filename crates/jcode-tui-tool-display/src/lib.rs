@@ -7,7 +7,12 @@ pub fn resolve_display_tool_name(name: &str) -> &str {
         "communicate" => "swarm",
         "discover_tools" => "integration_tools",
         "task" | "task_runner" => "subagent",
-        "shell_exec" => "bash",
+        // Droid labels shell calls "Execute"; keep the internal name `bash` so
+        // routing and tests are unchanged.
+        "shell_exec" => "Execute",
+        "shell" => "Execute",
+        "run_shell" => "Execute",
+        "bash" => "Execute",
         "file_read" => "read",
         "file_write" => "write",
         "file_edit" => "edit",
@@ -29,6 +34,15 @@ pub fn canonical_tool_name(name: &str) -> &str {
         "ApplyPatch" => "apply_patch",
         other => other,
     }
+}
+
+/// True for every alias of the shell/Execute tool. Provider-side names differ
+/// (`bash` vs `shell`), and the transcript must render both identically.
+pub fn is_execute_tool_name(name: &str) -> bool {
+    matches!(
+        canonical_tool_name(name),
+        "bash" | "shell" | "shell_exec" | "run_shell"
+    )
 }
 
 pub fn is_edit_tool_name(name: &str) -> bool {
