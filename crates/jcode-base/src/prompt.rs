@@ -685,6 +685,13 @@ pub fn build_session_context(working_dir: Option<&Path>) -> String {
     let cwd = working_dir.map(Path::to_path_buf);
     if let Some(cwd) = cwd.as_deref() {
         lines.push(format!("Working directory: {}", cwd.display()));
+        lines.push(
+            "Use this only to resolve relative paths. It does not mean this request is about \
+             that directory: use the supplied tools (including MCP tools) for the request, and \
+             inspect local files only when the request is about this codebase or a tool result \
+             requires it."
+                .to_string(),
+        );
         if let Some(git_info) = get_git_info(Some(cwd)) {
             lines.push(git_info);
         }
