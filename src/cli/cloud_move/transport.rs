@@ -209,7 +209,7 @@ impl Target {
                 // The SSH ProxyCommand connects and reports wake progress.
                 // Calling connect here too would authorize the same key twice
                 // whenever the multiplexed master has expired.
-                step("prepare", "connecting to your Jcode Cloud machine");
+                step("prepare", "connecting to your Lupus Cloud machine");
                 let home = dirs::home_dir()
                     .context("locate local home directory for cloud preparation")?
                     .to_string_lossy()
@@ -234,7 +234,7 @@ impl Target {
                             self.prepare_development_binary(host, &home)
                                 .with_context(|| format!("prepare development cloud CLI (published preparation failed: {error:#})"))?;
                         } else {
-                            return Err(error).context("prepare the Jcode Cloud machine");
+                            return Err(error).context("prepare the Lupus Cloud machine");
                         }
                     }
                     Ok(())

@@ -65,7 +65,7 @@ That gives us both consistency and room for bridge-specific power features.
 - **provider**: a backend implementation that satisfies this protocol.
 - **bridge**: an external browser integration such as Firefox Agent Bridge.
 - **adapter**: glue code that translates a bridge's native API into this protocol.
-- **browser session**: the provider's isolated session or attachment scope for a jcode session.
+- **browser session**: the provider's isolated session or attachment scope for a lupus session.
 - **page**: a tab, target, or browsing surface under a session.
 - **element ref**: an opaque provider-issued handle for an actionable element.
 
@@ -291,7 +291,7 @@ It only needs a stable handle it can reuse.
 
 ### `session.ensure`
 
-Creates or reuses a browser session for a jcode session.
+Creates or reuses a browser session for a lupus session.
 
 Request:
 

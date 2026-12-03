@@ -126,7 +126,7 @@ impl App {
         }
         if !notices.is_empty() {
             notices.push(format!(
-                "If login still fails, run jcode auth doctor {} for a guided diagnosis.",
+                "If login still fails, run lupus auth doctor {} for a guided diagnosis.",
                 provider_id
             ));
         }
@@ -533,7 +533,7 @@ impl App {
                     provider.auth_kind.label(),
                 );
                 self.push_display_message(DisplayMessage::error(
-                    "Google/Gmail login is only available from the CLI right now. Run jcode login --provider google."
+                    "Google/Gmail login is only available from the CLI right now. Run lupus login --provider google."
                         .to_string(),
                 ));
             }
@@ -556,13 +556,13 @@ impl App {
     pub(super) fn start_jcode_login(&mut self) {
         self.upsert_login_progress_card(
             auth_progress::JCODE_LOGIN_TITLE,
-            "Jcode login: requesting browser approval...".to_string(),
+            "Lupus login: requesting browser approval...".to_string(),
         );
-        self.set_status_notice("Jcode account: requesting browser approval");
+        self.set_status_notice("Lupus account: requesting browser approval");
         let session_id = self.session.id.clone();
         let Ok(handle) = tokio::runtime::Handle::try_current() else {
             self.push_display_message(DisplayMessage::error(
-                "Jcode account login requires the async runtime.".to_string(),
+                "Lupus account login requires the async runtime.".to_string(),
             ));
             return;
         };
@@ -594,10 +594,10 @@ impl App {
                 Err(error) => {
                     publish(
                         format!(
-                            "Jcode Account Login\n\nCould not start browser approval: {}\n\nRetry /account jcode login. No credential was saved.",
+                            "Lupus Account Login\n\nCould not start browser approval: {}\n\nRetry /account jcode login. No credential was saved.",
                             error
                         ),
-                        "Jcode account login failed",
+                        "Lupus account login failed",
                     );
                     return;
                 }
@@ -605,7 +605,7 @@ impl App {
 
             let opened = App::open_auth_browser(&device.verification_uri_complete);
             let card = auth_progress::encode_device_login_card(
-                "Jcode",
+                "Lupus",
                 &device.verification_uri_complete,
                 None,
                 false,
@@ -649,7 +649,7 @@ impl App {
                                 .to_string(),
                         ),
                         Ok(TokenPollOutcome::Denied) => break Err(
-                            "Jcode account login was canceled or denied in the browser."
+                            "Lupus account login was canceled or denied in the browser."
                                 .to_string(),
                         ),
                         Err(error) if error.is_temporary() => backoff.on_offline_error(),
@@ -661,8 +661,8 @@ impl App {
                 Ok(approved) => approved,
                 Err(error) => {
                     publish(
-                        format!("Jcode Account Login\n\n{error}\n\nRetry /account jcode login."),
-                        "Jcode account login stopped",
+                        format!("Lupus Account Login\n\n{error}\n\nRetry /account jcode login."),
+                        "Lupus account login stopped",
                     );
                     return;
                 }
@@ -675,18 +675,18 @@ impl App {
                 Some(&approved.tier),
             ) {
                 publish(
-                    format!("Jcode Account Login\n\nBrowser approval succeeded, but secure credential persistence failed: {error}"),
-                    "Jcode account credential save failed",
+                    format!("Lupus Account Login\n\nBrowser approval succeeded, but secure credential persistence failed: {error}"),
+                    "Lupus account credential save failed",
                 );
                 return;
             }
             crate::auth::AuthStatus::invalidate_cache();
             publish(
                 format!(
-                    "Jcode Account Approved\n\nSigned in as {}. The API key is stored with owner-only permissions. Finish setting your monthly spending limit in the browser; Jcode is checking /v1/me...",
+                    "Lupus Account Approved\n\nSigned in as {}. The API key is stored with owner-only permissions. Finish setting your monthly spending limit in the browser; Lupus is checking /v1/me...",
                     approved.email
                 ),
-                "Jcode account: waiting for spending limit",
+                "Lupus account: waiting for spending limit",
             );
 
             match crate::subscription_api::poll_for_paid_activation(
@@ -700,11 +700,11 @@ impl App {
             {
                 ActivationOutcome::Active(me) => {
                     let message = format!(
-                        "Jcode Account Ready\n\nHosted models are enabled for {} with a ${:.2} monthly spending limit. Models are being refreshed automatically.\n\nUsage: /usage\nManage limit: /account jcode manage\nLogout: /account jcode logout",
+                        "Lupus Account Ready\n\nHosted models are enabled for {} with a ${:.2} monthly spending limit. Models are being refreshed automatically.\n\nUsage: /usage\nManage limit: /account jcode manage\nLogout: /account jcode logout",
                         me.email,
                         me.usage.budget_usd
                     );
-                    publish(message.clone(), "Jcode hosted models ready");
+                    publish(message.clone(), "Lupus hosted models ready");
 
                     // The device flow used to stop after saving the credential and
                     // publishing a status message. Unlike every other login flow it
@@ -722,21 +722,21 @@ impl App {
                     );
                 }
                 ActivationOutcome::Canceled(_) => publish(
-                    "Jcode Account Login\n\nBilling setup was canceled. The valid account key remains saved, but hosted usage is not enabled.\n\nStatus: /usage\nManage limit: /account jcode manage\nLogout: /account jcode logout".to_string(),
-                    "Jcode hosted billing not active",
+                    "Lupus Account Login\n\nBilling setup was canceled. The valid account key remains saved, but hosted usage is not enabled.\n\nStatus: /usage\nManage limit: /account jcode manage\nLogout: /account jcode logout".to_string(),
+                    "Lupus hosted billing not active",
                 ),
                 ActivationOutcome::TimedOut { last_error_was_offline } => publish(
                     format!(
-                        "Jcode Account Login\n\nA spending limit was not confirmed before timeout{}. The valid account key remains saved.\n\nStatus: /usage\nManage limit: /account jcode manage\nLogout: /account jcode logout",
+                        "Lupus Account Login\n\nA spending limit was not confirmed before timeout{}. The valid account key remains saved.\n\nStatus: /usage\nManage limit: /account jcode manage\nLogout: /account jcode logout",
                         if last_error_was_offline { " because the API remained unreachable" } else { "" }
                     ),
-                    "Jcode hosted billing setup pending",
+                    "Lupus hosted billing setup pending",
                 ),
                 ActivationOutcome::Revoked | ActivationOutcome::Denied => {
                     let _ = crate::subscription_catalog::clear_account_credentials();
                     publish(
-                        "Jcode Account Login\n\nThe issued key was revoked or denied during activation checks. Local credentials were cleared. Retry /account jcode login.".to_string(),
-                        "Jcode account key rejected",
+                        "Lupus Account Login\n\nThe issued key was revoked or denied during activation checks. Local credentials were cleared. Retry /account jcode login.".to_string(),
+                        "Lupus account key rejected",
                     );
                 }
             }
@@ -747,7 +747,7 @@ impl App {
         let url = crate::subscription_catalog::JCODE_ACCOUNT_URL;
         let opened = Self::open_auth_browser(url);
         self.push_display_message(DisplayMessage::system(format!(
-            "Jcode Account Management\n\n{}{}",
+            "Lupus Account Management\n\n{}{}",
             url,
             if opened {
                 "\n\nOpened in your browser."
@@ -755,21 +755,21 @@ impl App {
                 "\n\nThe browser could not be opened automatically. Open the public URL above manually."
             }
         )));
-        self.set_status_notice("Jcode account management");
+        self.set_status_notice("Lupus account management");
     }
 
     pub(super) fn start_jcode_account_logout(&mut self) {
-        self.set_status_notice("Jcode account: logging out");
+        self.set_status_notice("Lupus account: logging out");
         let session_id = self.session.id.clone();
         let Ok(handle) = tokio::runtime::Handle::try_current() else {
             let result = crate::subscription_catalog::clear_account_credentials();
             match result {
                 Ok(()) => self.push_display_message(DisplayMessage::system(
-                    "Jcode account credentials and cache were cleared locally. Remote revocation could not be attempted without the async runtime."
+                    "Lupus account credentials and cache were cleared locally. Remote revocation could not be attempted without the async runtime."
                         .to_string(),
                 )),
                 Err(error) => self.push_display_message(DisplayMessage::error(format!(
-                    "Failed to clear local Jcode account credentials: {error}"
+                    "Failed to clear local Lupus account credentials: {error}"
                 ))),
             }
             return;
@@ -790,21 +790,21 @@ impl App {
             crate::auth::AuthStatus::invalidate_cache();
             let message = match local {
                 Err(error) => format!(
-                    "Jcode Account Logout\n\nFailed to securely clear local credentials: {error}"
+                    "Lupus Account Logout\n\nFailed to securely clear local credentials: {error}"
                 ),
                 Ok(()) => match (api_key.is_some(), remote) {
-                    (false, _) => "Jcode Account Logout\n\nNo local credential was present. Local account cache is clear.".to_string(),
-                    (true, Ok(())) => "Jcode Account Logout\n\nThe current key was revoked. Local credentials and account cache were securely cleared.".to_string(),
-                    (true, Err(crate::subscription_api::AccountApiError::Unauthorized)) => "Jcode Account Logout\n\nThe key was already revoked. Local credentials and account cache were securely cleared.".to_string(),
-                    (true, Err(crate::subscription_api::AccountApiError::Offline(_))) => "Jcode Account Logout\n\nLocal credentials and account cache were securely cleared. The API was offline, so remote revocation could not be confirmed.".to_string(),
-                    (true, Err(error)) => format!("Jcode Account Logout\n\nLocal credentials and account cache were securely cleared. Remote revocation could not be confirmed: {error}"),
+                    (false, _) => "Lupus Account Logout\n\nNo local credential was present. Local account cache is clear.".to_string(),
+                    (true, Ok(())) => "Lupus Account Logout\n\nThe current key was revoked. Local credentials and account cache were securely cleared.".to_string(),
+                    (true, Err(crate::subscription_api::AccountApiError::Unauthorized)) => "Lupus Account Logout\n\nThe key was already revoked. Local credentials and account cache were securely cleared.".to_string(),
+                    (true, Err(crate::subscription_api::AccountApiError::Offline(_))) => "Lupus Account Logout\n\nLocal credentials and account cache were securely cleared. The API was offline, so remote revocation could not be confirmed.".to_string(),
+                    (true, Err(error)) => format!("Lupus Account Logout\n\nLocal credentials and account cache were securely cleared. Remote revocation could not be confirmed: {error}"),
                 },
             };
             crate::bus::Bus::global().publish(crate::bus::BusEvent::UiActivity(
                 crate::bus::UiActivity::background(
                     Some(session_id),
                     message,
-                    Some("Jcode account logout complete"),
+                    Some("Lupus account logout complete"),
                 ),
             ));
         });
@@ -1979,7 +1979,7 @@ impl App {
                     Bus::global().publish(BusEvent::LoginCompleted(LoginCompleted {
                         provider: "grok-build".to_string(),
                         success: true,
-                        message: "Grok Build login complete. Jcode is refreshing the provider and model list."
+                        message: "Grok Build login complete. Lupus is refreshing the provider and model list."
                             .to_string(),
                     }));
                 }
@@ -2703,15 +2703,15 @@ impl App {
                             )
                         } else if let Some(resolved) = resolved_openai_compatible.as_ref() {
                             if resolved.requires_api_key {
-                                "Fetching models now. Jcode will switch to an accessible model returned by the live catalog and show the catalog diff when discovery finishes. If the model list looks stale, run /refresh-model-list.".to_string()
+                                "Fetching models now. Lupus will switch to an accessible model returned by the live catalog and show the catalog diff when discovery finishes. If the model list looks stale, run /refresh-model-list.".to_string()
                             } else {
                                 format!(
-                                    "Local endpoint configured at {}. Fetching models now; Jcode will switch to an accessible model returned by the live catalog and show the catalog diff when discovery finishes. If the model list looks stale, run /refresh-model-list.",
+                                    "Local endpoint configured at {}. Fetching models now; Lupus will switch to an accessible model returned by the live catalog and show the catalog diff when discovery finishes. If the model list looks stale, run /refresh-model-list.",
                                     endpoint.as_deref().unwrap_or(resolved.api_base.as_str()),
                                 )
                             }
                         } else if key_name == crate::provider::bedrock::API_KEY_ENV {
-                            "You can now use /model to switch to Bedrock models. TUI onboarding saved region us-east-2; for a different region, run jcode login --provider bedrock from a terminal.".to_string()
+                            "You can now use /model to switch to Bedrock models. TUI onboarding saved region us-east-2; for a different region, run lupus login --provider bedrock from a terminal.".to_string()
                         } else if key_name == "OPENROUTER_API_KEY" {
                             "Refreshing models automatically. Use /model to switch to OpenRouter models.".to_string()
                         } else {
@@ -3345,7 +3345,7 @@ impl App {
             crate::bus::UiActivity::catalog(
                 Some(self.session.id.clone()),
                 format!(
-                    "{} Model Discovery Started\n\nSaved credentials are active. Jcode is fetching the live model catalog, will only switch to a model returned by that catalog, and will show what changed when discovery finishes.",
+                    "{} Model Discovery Started\n\nSaved credentials are active. Lupus is fetching the live model catalog, will only switch to a model returned by that catalog, and will show what changed when discovery finishes.",
                     provider_label
                 ),
                 Some(format!("{}: fetching models...", provider_label)),
@@ -3502,7 +3502,7 @@ impl App {
                                 crate::bus::UiActivity::catalog(
                                     Some(session_id),
                                     format!(
-                                        "{} Model Discovery Still Updating\n\nSaved credentials are active, but this local refresh pass did not find a selectable {} route yet. Jcode is still processing the auth-change catalog refresh and will switch once provider routes are available. If the model list still looks stale after the auth catalog update, run /refresh-model-list.",
+                                        "{} Model Discovery Still Updating\n\nSaved credentials are active, but this local refresh pass did not find a selectable {} route yet. Lupus is still processing the auth-change catalog refresh and will switch once provider routes are available. If the model list still looks stale after the auth catalog update, run /refresh-model-list.",
                                         provider_label, provider_label
                                     ),
                                     Some(format!(
@@ -3525,7 +3525,7 @@ impl App {
                             crate::bus::UiActivity::catalog(
                                 Some(session_id),
                                 format!(
-                                    "{} Model Discovery Still Updating\n\nSaved credentials are active, but this local refresh pass failed before the server auth-change catalog refresh finished. Jcode is still processing the auth-change catalog refresh and will switch once provider routes are available. If the model list still looks stale after the auth catalog update, run /refresh-model-list.\n\nLocal refresh error: {}",
+                                    "{} Model Discovery Still Updating\n\nSaved credentials are active, but this local refresh pass failed before the server auth-change catalog refresh finished. Lupus is still processing the auth-change catalog refresh and will switch once provider routes are available. If the model list still looks stale after the auth catalog update, run /refresh-model-list.\n\nLocal refresh error: {}",
                                     provider_label, error
                                 ),
                                 Some(format!(
@@ -3594,7 +3594,7 @@ impl App {
                 auth_progress::JCODE_LOGIN_TITLE,
                 login.message.clone(),
             );
-            self.set_status_notice("Jcode account: waiting for browser approval");
+            self.set_status_notice("Lupus account: waiting for browser approval");
             return;
         }
         // A callback may complete while the user is still typing a URL/code.

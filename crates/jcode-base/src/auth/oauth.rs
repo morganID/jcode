@@ -94,7 +94,7 @@ fn ensure_claude_inference_scope(scopes: &[String], action: &str) -> Result<()> 
     }
 
     anyhow::bail!(
-        "Claude OAuth {} returned a token without the required user:inference scope (scopes: {}). Re-run `jcode login --provider claude` so jcode opens the Claude.ai OAuth flow, or import/use a fresh Claude Code login.",
+        "Claude OAuth {} returned a token without the required user:inference scope (scopes: {}). Re-run `lupus login --provider claude` so jcode opens the Claude.ai OAuth flow, or import/use a fresh Claude Code login.",
         action,
         scopes.join(" ")
     )
@@ -412,7 +412,7 @@ async fn exchange_claude_code_at_url(
         let text = resp.text().await?;
         if status == reqwest::StatusCode::FORBIDDEN && looks_like_cloudflare_challenge(&text) {
             anyhow::bail!(
-                "Token exchange was blocked by Cloudflare before Anthropic returned OAuth tokens. jcode now matches Claude Code's JSON token exchange, but this network/IP is still being challenged. Switch VPN exit IP or network, then retry with `jcode login --provider claude --no-browser` and paste the callback URL."
+                "Token exchange was blocked by Cloudflare before Anthropic returned OAuth tokens. jcode now matches Claude Code's JSON token exchange, but this network/IP is still being challenged. Switch VPN exit IP or network, then retry with `lupus login --provider claude --no-browser` and paste the callback URL."
             );
         }
         anyhow::bail!("Token exchange failed (HTTP {}): {}", status, text);
@@ -703,7 +703,7 @@ pub fn load_claude_tokens() -> Result<OAuthTokens> {
         });
     }
 
-    anyhow::bail!("No Claude Max OAuth credentials found. Run 'jcode login --provider claude'.");
+    anyhow::bail!("No Claude Max OAuth credentials found. Run 'lupus login --provider claude'.");
 }
 
 /// Load Claude tokens for a specific stored account label.
@@ -928,7 +928,7 @@ pub const OPENAI_REFRESH_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Refresh OpenAI/Codex OAuth tokens
 pub async fn refresh_openai_tokens(refresh_token: &str) -> Result<OAuthTokens> {
-    // External token (not stored in jcode auth) has no label: nothing on disk
+    // External token (not stored in lupus auth) has no label: nothing on disk
     // to coordinate against, refresh directly.
     refresh_openai_tokens_at(
         openai::TOKEN_URL,
@@ -1042,7 +1042,7 @@ async fn refresh_openai_tokens_at(
                 crate::auth::refresh_state::ensure_refresh_allowed(
                     "openai",
                     &token,
-                    "Run `jcode login --provider openai` to mint a fresh token.",
+                    "Run `lupus login --provider openai` to mint a fresh token.",
                 )?;
                 refresh_openai_tokens_inner(&token_url, timeout, &token, Some(&label)).await
             },
@@ -1150,7 +1150,7 @@ async fn refresh_openai_tokens_inner(
             )?;
         } else {
             crate::logging::info(
-                "Refreshed OpenAI/Codex tokens from an external source without storing them in jcode auth",
+                "Refreshed OpenAI/Codex tokens from an external source without storing them in lupus auth",
             );
         }
         Ok(oauth_tokens)

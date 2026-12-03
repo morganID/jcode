@@ -61,7 +61,7 @@ pub(crate) fn parse_cmdline(raw: &[u8], exe: Option<PathBuf>) -> Option<BridgeLa
     })
 }
 
-/// The CLI self-dev bridge: `jcode api-bridge` from the latest local build.
+/// The CLI self-dev bridge: `lupus api-bridge` from the latest local build.
 pub(crate) fn cli_bridge_launch() -> Result<BridgeLaunch> {
     let program = build::current_binary_path()
         .ok()

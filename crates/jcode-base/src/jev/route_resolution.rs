@@ -82,7 +82,7 @@ pub(super) fn resolve_providers(
 }
 
 pub(super) fn trusted_gateway_base(base: &str) -> Result<String> {
-    let url = Url::parse(base.trim()).map_err(|_| anyhow!("Invalid Jcode gateway base URL"))?;
+    let url = Url::parse(base.trim()).map_err(|_| anyhow!("Invalid Lupus gateway base URL"))?;
     let loopback = url.host_str().is_some_and(|host| {
         host.eq_ignore_ascii_case("localhost")
             || host
@@ -98,7 +98,7 @@ pub(super) fn trusted_gateway_base(base: &str) -> Result<String> {
             && url.password().is_none()
             && url.query().is_none()
             && url.fragment().is_none(),
-        "Jcode Jev gateway requires HTTPS (HTTP only for loopback), without URL credentials, query, or fragment"
+        "Lupus Jev gateway requires HTTPS (HTTP only for loopback), without URL credentials, query, or fragment"
     );
     Ok(url.as_str().trim_end_matches('/').to_owned())
 }

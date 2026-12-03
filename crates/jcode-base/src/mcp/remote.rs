@@ -9,7 +9,7 @@
 //! `pending` map. Nothing above this module needs to know the transport.
 //!
 //! Authorization: a static `Authorization` header from the server config wins.
-//! Otherwise a stored OAuth token from `jcode mcp login` is attached, and a 401
+//! Otherwise a stored OAuth token from `lupus mcp login` is attached, and a 401
 //! triggers one refresh-and-retry. When no usable credential exists the request
 //! fails fast with an actionable "run login" message. Connecting never opens a
 //! browser on its own, so background startup can never block on a human.
@@ -134,7 +134,7 @@ impl RemoteState {
             )
         } else {
             format!(
-                "MCP server '{name}' requires authorization. Run `jcode mcp login {name}` in a terminal, then connect again",
+                "MCP server '{name}' requires authorization. Run `lupus mcp login {name}` in a terminal, then connect again",
                 name = self.name
             )
         }

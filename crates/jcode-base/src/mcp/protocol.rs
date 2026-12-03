@@ -212,7 +212,7 @@ pub struct McpServerConfig {
     pub url: Option<String>,
     /// Extra HTTP headers sent with every request to a remote server (for
     /// example a static `Authorization: Bearer ...`). When no `Authorization`
-    /// header is configured, jcode uses OAuth tokens from `jcode mcp login`.
+    /// header is configured, jcode uses OAuth tokens from `lupus mcp login`.
     #[serde(default, skip_serializing_if = "std::collections::HashMap::is_empty")]
     pub headers: std::collections::HashMap<String, String>,
     /// Whether this server is enabled (default: true). Disabled servers stay

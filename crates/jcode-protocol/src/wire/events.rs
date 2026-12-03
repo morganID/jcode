@@ -931,7 +931,7 @@ pub enum ServerEvent {
     #[serde(rename = "transcript")]
     Transcript { text: String, mode: TranscriptMode },
 
-    /// Push-to-talk captured outside this client (e.g. `jcode companion`).
+    /// Push-to-talk captured outside this client (e.g. `lupus companion`).
     #[serde(rename = "voice_activity")]
     VoiceActivity { activity: VoiceActivity },
 

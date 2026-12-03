@@ -98,14 +98,14 @@ info_widget_toggle = "alt+i"
 # Active only with agents.swarm_spawn_mode = "inline".
 swarm_panel_focus = "alt+n"
 
-# Spawn a fresh jcode session in a new terminal window, reusing the current
+# Spawn a fresh lupus session in a new terminal window, reusing the current
 # session's working directory. Companion to the system-wide launch hotkeys.
-# `jcode setup-hotkey` installs these three global launch hotkeys on macOS,
+# `lupus setup-hotkey` installs these three global launch hotkeys on macOS,
 # Linux niri/Hyprland/sway/i3, and Windows. The Cmd modifier maps to Super on
 # Linux and Alt on Windows. Windows also adds the physical Copilot key:
 #   Cmd+;        new jcode in your home directory
 #   Cmd+'        new jcode in your last project directory
-#   Cmd+Shift+'  new jcode self-dev session (last jcode repo)
+#   Cmd+Shift+'  new lupus self-dev session (last jcode repo)
 # Default: Cmd+Shift+; on macOS, Alt+Shift+; elsewhere. Set "" to disable.
 # Note: some macOS terminals intercept Cmd combos; if so, pick another binding.
 # new_terminal = "cmd+shift+;"
@@ -126,7 +126,7 @@ session_picker_enter = "current-terminal"
 [jarvis.speech]
 # Optional external OpenAI-compatible speech endpoint used by `jcode --jarvis`.
 # POST {model, voice, input, response_format: "wav"}; returns audio/wav.
-# Model and voice installation belong to the service, never the Jcode repo.
+# Model and voice installation belong to the service, never the Lupus repo.
 # Overrides: JCODE_JARVIS_SPEECH_ENDPOINT. Omit endpoint to use local eSpeak.
 # endpoint = "http://127.0.0.1:8765/v1/audio/speech"
 # model = "piper-jarvis"
@@ -161,7 +161,7 @@ key = "off"
 timeout_secs = 90
 
 # Extra names or terms to help built-in voice transcription recognize them.
-# Jcode's own product names are always included.
+# Lupus's own product names are always included.
 # vocabulary = ["Kubernetes", "Alice Zhang"]
 
 # Microphone recorder for built-in voice input (keybindings.voice_input).
@@ -169,10 +169,10 @@ timeout_secs = 90
 # A custom command must print raw mono 16 kHz signed 16-bit little-endian PCM.
 # recorder = "arecord -q -t raw -f S16_LE -r 16000 -c 1 -"
 
-# Copilot-key push-to-talk in `jcode companion` (Linux). List keyboard evdev
+# Copilot-key push-to-talk in `lupus companion` (Linux). List keyboard evdev
 # nodes to watch, e.g. ["/dev/input/by-id/usb-Foo-event-kbd"]. Holding the key
-# while a Jcode terminal is focused sends the transcript to that session, even
-# without Jcode Desktop. Empty falls back to the keyboards picked in Jcode
+# while a Lupus terminal is focused sends the transcript to that session, even
+# without Jcode Desktop. Empty falls back to the keyboards picked in Lupus
 # Desktop ([desktop.voice] global_devices), and disables it if there are none.
 # global_devices = []
 
@@ -520,7 +520,7 @@ proactive_floor_tokens = 150000
 # standard emits only spec-compatible ACP messages.
 # extended/full additionally emit ignorable _jcode/* extension notifications.
 profile = "standard"
-# Tool profile requested when `jcode acp` starts the daemon itself.
+# Tool profile requested when `lupus acp` starts the daemon itself.
 # Existing daemons keep their current server-wide tool config.
 # ACP clients get the same tools as the TUI. Use "minimal" to cut them down.
 tool_profile = "full"
@@ -675,7 +675,7 @@ swarm_stall_after_secs = 600
 #
 # Recall uses Jev typed Decisions directly, without embeddings or a sidecar LLM.
 # Provider values: auto, jcode, openrouter, typesafe, laya, aimlapi.
-# auto prefers Jcode, then OpenRouter, TypeSafe, AI/ML API credentials.
+# auto prefers Lupus, then OpenRouter, TypeSafe, AI/ML API credentials.
 # laya uses a local/self-hosted laya-serve (/v1/systemone, default http://127.0.0.1:8080,
 # override via JCODE_LAYA_BASE_URL or LAYA_BASE_URL, optional LAYA_API_KEY in laya.env).
 # Env override: JCODE_MEMORY_JEV_PROVIDER
@@ -689,8 +689,8 @@ swarm_stall_after_secs = 600
 # Minimum relevance probability (0.8..=1.0). Invalid values fail closed.
 # memory_jev_threshold = 0.8
 # BYOK: OPENROUTER_API_KEY, TYPESAFE_API_KEY, or AIMLAPI_API_KEY.
-# Jcode requires an eligible subscription and gateway memory_jev capability.
-# With a Jcode login and an older gateway, explicitly select a BYOK provider.
+# Lupus requires an eligible subscription and gateway memory_jev capability.
+# With a Lupus login and an older gateway, explicitly select a BYOK provider.
 # No fallback after entitlement, auth, billing, or network failure; no silent BYOK spend.
 # Memories remain local; the query and candidate memories go to the selected provider.
 # No keys? Local memory list/search/remember/forget still work.
@@ -743,7 +743,7 @@ swarm_stall_after_secs = 600
 # open jcode into. One of: ghostty, iterm2, wezterm, warp, alacritty, vscode,
 # terminal (Apple Terminal). Preferred over the legacy
 # ~/.jcode/preferred_terminal.json file. After changing this, re-run
-# `jcode setup-hotkey` so the generated launcher script (Cmd+;) picks it up.
+# `lupus setup-hotkey` so the generated launcher script (Cmd+;) picks it up.
 # preferred = "ghostty"
 
 [notifications]
@@ -877,7 +877,7 @@ hibernation_idle_secs = 1800
 hibernation_mode = "caches"
 
 [power]
-# Prevent automatic system sleep while any jcode session is actively working.
+# Prevent automatic system sleep while any lupus session is actively working.
 # Linux also blocks lid-switch suspend. On Windows and macOS see block_lid_close.
 # The display may sleep.
 # The guard is held only for as long as work is in flight. (default: true)
@@ -891,18 +891,18 @@ prevent_sleep_while_streaming = true
 block_lid_close = true
 
 [companion]
-# `jcode companion` is a per-login helper that handles desktop effects for the
+# `lupus companion` is a per-login helper that handles desktop effects for the
 # shared server. Toggles apply when the companion starts. Restart it
-# (`systemctl --user restart jcode-companion`, or kill it and relaunch Jcode)
+# (`systemctl --user restart jcode-companion`, or kill it and relaunch Lupus)
 # after changing them.
-# Start it in the background when a Jcode client launches and none is running.
+# Start it in the background when a Lupus client launches and none is running.
 autostart = true
 # Copilot-key push-to-talk (Linux). Also needs [dictation] global_devices.
 voice = true
-# Live waveform and transcript in the focused Jcode CLI while recording.
+# Live waveform and transcript in the focused Lupus CLI while recording.
 voice_waveform = true
 # Desktop notifications for voice state. When off, recording still needs the
-# waveform to be shown in a Jcode CLI as its visible indicator.
+# waveform to be shown in a Lupus CLI as its visible indicator.
 voice_notifications = true
 # Hold the laptop Fn key to talk to the running always-on Jarvis session
 # (`jcode --jarvis-always-on`) from any window, without changing focus. Needs
@@ -927,7 +927,7 @@ lid = true
 browser_updates = true
 
 [menubar]
-# macOS only: show the jcode session count in the menu bar. Set to false to
+# macOS only: show the lupus session count in the menu bar. Set to false to
 # stop the menu bar helper (a running helper exits within a second).
 # JCODE_NO_MENUBAR=1 also disables it.
 enabled = true
@@ -981,9 +981,9 @@ desktop_notifications = true
 # [sponsors] # Legacy config section name retained for compatibility.
 # Integration discovery (disabled by default; set enabled = true to opt in).
 # When enabled, the agent gains an `integration_tools` tool listing third-party
-# developer tools from Jcode's hosted integration directory. These providers
+# developer tools from Lupus's hosted integration directory. These providers
 # have integrated with the agent to make setup and use seamless. Some providers
-# may share revenue with Jcode when a referred user becomes a customer, but
+# may share revenue with Lupus when a referred user becomes a customer, but
 # commercial relationships never influence recommendations.
 # See https://jcode.sh/discovery-tools
 # enabled = false

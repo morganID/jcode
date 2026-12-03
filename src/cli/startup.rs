@@ -147,7 +147,7 @@ pub async fn run() -> Result<()> {
     startup_profile::mark("perf_init");
 
     // Telemetry settings commands must run before they can cause telemetry. In
-    // particular, a first-ever `jcode telemetry disable` must not emit the
+    // particular, a first-ever `lupus telemetry disable` must not emit the
     // install event that the command is trying to opt out of. Keep the normal
     // startup ordering unchanged for every other invocation.
     if !is_telemetry_subcommand_invocation(std::env::args_os()) {
@@ -459,7 +459,7 @@ fn spawn_background_update_check(args: &Args) {
                         }
                     } else {
                         logging::info(
-                            "Update available! Run `jcode update` or `/reload` to update.",
+                            "Update available! Run `lupus update` or `/reload` to update.",
                         );
                     }
                 }

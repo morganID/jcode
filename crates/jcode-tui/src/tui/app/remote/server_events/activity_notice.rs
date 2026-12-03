@@ -5,7 +5,7 @@ pub(super) fn runtime_activity_status_notice(message: &str) -> String {
             let line = line.trim();
             (!line.is_empty()).then_some(line)
         })
-        .unwrap_or("Jcode activity")
+        .unwrap_or("Lupus activity")
         .trim_matches('*')
         .trim()
         .trim_end_matches('.')

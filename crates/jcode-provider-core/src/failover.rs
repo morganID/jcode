@@ -250,8 +250,8 @@ mod tests {
     #[test]
     fn classifier_marks_cached_refresh_rejection_unavailable() {
         for message in [
-            "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `jcode login --provider claude` to mint a fresh token.",
-            "claude refresh token was previously rejected by the provider and cannot be refreshed. Run `jcode login`.",
+            "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `lupus login --provider claude` to mint a fresh token.",
+            "claude refresh token was previously rejected by the provider and cannot be refreshed. Run `lupus login`.",
             "Failed to load credentials: REFRESH TOKEN WAS PREVIOUSLY REJECTED by the provider",
         ] {
             assert_eq!(

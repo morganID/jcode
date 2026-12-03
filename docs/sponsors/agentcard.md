@@ -1,4 +1,4 @@
-# AgentCard: implement Jcode CLI attribution
+# AgentCard: implement Lupus CLI attribution
 
 ## Required contract
 
@@ -28,10 +28,10 @@ Recommended storage:
 Copy this prompt into a coding agent running in the AgentCard repository:
 
 ```text
-Implement Jcode referral attribution in the AgentCard admin CLI signup flow.
+Implement Lupus referral attribution in the AgentCard admin CLI signup flow.
 
 Requirements:
-1. Accept `--via <source>` on the account-creating signup command. The Jcode
+1. Accept `--via <source>` on the account-creating signup command. The Lupus
    value is `jcode-discovery`.
 2. Validate it as an opaque, length-bounded string and do not use it for auth.
 3. Carry it through the entire signup flow, including magic-link or browser
@@ -48,22 +48,22 @@ Requirements:
    changed files, test evidence, and the exact production command afterward.
 ```
 
-## Jcode catalog setup
+## Lupus catalog setup
 
-Jcode must serve the final production signup command directly in AgentCard's
+Lupus must serve the final production signup command directly in AgentCard's
 select-phase `setup`. It should then point to
 `https://docs.agentcard.sh/companies/integration-guide.md` for the remaining
 product integration steps. The browse URL remains
 `https://agentcard.sh/?via=jcode-discovery` for human/browser acquisition.
 
-Do not make Jcode fetch and execute mutable third-party documentation at
-runtime. Keep the short attribution-bearing command in Jcode's hosted catalog,
+Do not make Lupus fetch and execute mutable third-party documentation at
+runtime. Keep the short attribution-bearing command in Lupus's hosted catalog,
 and link to AgentCard's docs for the longer setup. This makes the acquisition
 contract auditable while allowing AgentCard to own its product documentation.
 
-## Validate against live Jcode
+## Validate against live Lupus
 
-After deploying the AgentCard CLI and updating Jcode's hosted catalog:
+After deploying the AgentCard CLI and updating Lupus's hosted catalog:
 
 ```bash
 cd /path/to/jcode
@@ -72,13 +72,13 @@ python scripts/benchmark_attribution.py --live --live-web --sponsor agentcard
 ```
 
 The second command exercises the live browse and select API used by release
-Jcode binaries. It must report AgentCard's CLI attribution as `attributed` and
+Lupus binaries. It must report AgentCard's CLI attribution as `attributed` and
 score 100. In particular, the returned setup must contain the literal
 `--via jcode-discovery` marker.
 
 Then perform one clean acceptance signup with the latest release binary:
 
-1. Start Jcode in a clean test environment.
+1. Start Lupus in a clean test environment.
 2. Ask it to set up AgentCard for a test purchase, but do not fund or spend.
 3. Confirm the selected setup includes `--via jcode-discovery`.
 4. Approve creation of a dedicated test account.
@@ -87,7 +87,7 @@ Then perform one clean acceptance signup with the latest release binary:
 6. Repeat login without `--via` and verify the source remains unchanged.
 7. Delete or retain the test account according to AgentCard's test-data policy.
 
-The HTTP benchmark proves Jcode serves the contract. The clean signup proves
+The HTTP benchmark proves Lupus serves the contract. The clean signup proves
 AgentCard receives and persists it. Both are required.
 
 Before implementing this in AgentCard, the same contract can be exercised

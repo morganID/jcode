@@ -250,7 +250,7 @@ fn direct_login_provider_ids_are_normalized_with_display_labels() {
         ("openai", "openai", "OpenAI"),
         ("openai-key", "openai-api", "OpenAI API"),
         ("openrouter", "openrouter", "OpenRouter"),
-        ("subscription", "jcode", "Jcode Subscription"),
+        ("subscription", "jcode", "Lupus Subscription"),
         ("grok-build", "grok-build", "Grok Build"),
         ("bedrock", "bedrock", "AWS Bedrock"),
         ("cursor", "cursor", "Cursor"),
@@ -565,7 +565,7 @@ fn model_switch_request_is_provider_explicit_for_all_auth_providers() {
 fn jcode_auth_lifecycle_matches_only_managed_subscription_routes() {
     let activation = AuthActivationResult {
         provider_id: Some("jcode".to_string()),
-        provider_label: Some("Jcode Subscription".to_string()),
+        provider_label: Some("Lupus Subscription".to_string()),
         activated_model: Some("gpt-5.5".to_string()),
         expected_runtime: Some("jcode-subscription".to_string()),
         expected_catalog_namespace: Some("jcode-subscription".to_string()),
@@ -574,7 +574,7 @@ fn jcode_auth_lifecycle_matches_only_managed_subscription_routes() {
         route("gpt-5.5", "OpenRouter", "openrouter", true),
         route(
             "gpt-5.5",
-            "Jcode Subscription",
+            "Lupus Subscription",
             crate::subscription_catalog::JCODE_ROUTE_API_METHOD,
             true,
         ),
@@ -583,7 +583,7 @@ fn jcode_auth_lifecycle_matches_only_managed_subscription_routes() {
     let report = validate_catalog_invariants(&activation, Some("gpt-5.5"), &routes);
     assert!(
         report.ok(),
-        "canonical Jcode route should match: {report:?}"
+        "canonical Lupus route should match: {report:?}"
     );
     assert_eq!(report.selectable_provider_routes, 1);
     assert_eq!(
@@ -594,7 +594,7 @@ fn jcode_auth_lifecycle_matches_only_managed_subscription_routes() {
         )]
     );
     assert_eq!(
-        activation.model_switch_request("Jcode Subscription", "gpt-5.5"),
+        activation.model_switch_request("Lupus Subscription", "gpt-5.5"),
         "gpt-5.5"
     );
 }

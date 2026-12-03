@@ -7,7 +7,7 @@
 //! `jcode_base::auth::grok_build`). No `grok` subprocess is ever launched.
 //!
 //! Streaming, request building, and SSE parsing reuse the OpenAI-compatible
-//! runtime. Jcode owns tool execution. This wrapper adds the Grok Build route
+//! runtime. Lupus owns tool execution. This wrapper adds the Grok Build route
 //! identity, model selection, and a single refresh-and-retry on HTTP 401.
 //!
 //! Actual response model attribution is forwarded unchanged from the shared

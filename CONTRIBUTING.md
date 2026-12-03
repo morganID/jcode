@@ -42,7 +42,7 @@ nix develop --command justrust check
 
 Review and commit the resulting `flake.lock` change. Add new native build
 requirements to `flake.nix` when the project needs them. `flake check` evaluates
-the shells but does not compile Jcode or prove that every declared platform
+the shells but does not compile Lupus or prove that every declared platform
 works, so test on the platforms you are changing as well.
 
 ## Issues vs pull requests

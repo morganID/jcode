@@ -96,7 +96,7 @@ pub enum PickerResult {
     SelectedInCurrentTerminal(Vec<ResumeTarget>),
     SelectedInNewTerminal(Vec<ResumeTarget>),
     /// The user explicitly confirmed handing a live Claude Code process over
-    /// to Jcode. This is never emitted by ordinary Enter/resume behavior.
+    /// to Lupus. This is never emitted by ordinary Enter/resume behavior.
     TakeOverClaude(ResumeTarget),
     RestoreCrashedGroup(Vec<String>),
     /// The onboarding "Start a new session" row was chosen.
@@ -2369,7 +2369,7 @@ impl SessionPicker {
             )),
             Line::from(""),
             Line::from(Span::styled(
-                "Jcode will prepare the transcript first, then ask Claude to exit.",
+                "Lupus will prepare the transcript first, then ask Claude to exit.",
                 Style::default().fg(rgb(190, 190, 200)),
             )),
             Line::from(Span::styled(

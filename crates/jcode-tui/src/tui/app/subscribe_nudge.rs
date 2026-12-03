@@ -10,7 +10,7 @@
 //!   - At most once per week across all sessions (persisted timestamp), and
 //!     at most once per session.
 //!   - Never while onboarding is active, never for users who already hold
-//!     jcode account credentials, never in replay/test runtimes.
+//!     lupus account credentials, never in replay/test runtimes.
 //!
 //! `/subscribe` remains a compatibility alias for the hosted-model pitch.
 
@@ -30,18 +30,18 @@ const SLOW_CARGO_BUILD_MIN_SECS: f32 = 45.0;
 
 /// Copy appended to the rate-limit system message (trigger A).
 pub(super) const RATE_LIMIT_NUDGE_LINE: &str =
-    "Avoid provider rate limits with Jcode hosted models: /hosted";
+    "Avoid provider rate limits with Lupus hosted models: /hosted";
 /// Status-line notice for rate-limit / token exhaustion.
 pub(super) const RATE_LIMIT_NUDGE_NOTICE: &str =
-    "Hit rate limit? Keep going with Jcode Inference: /subscribe";
+    "Hit rate limit? Keep going with Lupus Inference: /subscribe";
 /// Status-line notice for turn interrupted by sleep or disconnect.
 pub(super) const CLOUD_DISCONNECT_NUDGE_NOTICE: &str =
-    "Turn interrupted? Keep sessions running in Jcode Cloud: /cloud";
+    "Turn interrupted? Keep sessions running in Lupus Cloud: /cloud";
 /// Status-line notice for slow or OOM Rust compiles.
 pub(super) const SLOW_RUST_BUILD_NUDGE_NOTICE: &str =
-    "Slow Rust build? Offload builds with justrust in Jcode Sub: /subscribe";
+    "Slow Rust build? Offload builds with justrust in Lupus Sub: /subscribe";
 /// Status-line tail shared by trigger B.
-const SUPPORT_NUDGE_NOTICE: &str = "Try Jcode hosted models: /hosted";
+const SUPPORT_NUDGE_NOTICE: &str = "Try Lupus hosted models: /hosted";
 
 /// Why a nudge fired. Used to build the message and recorded in the state file
 /// so we can tune trigger mix later.
@@ -157,7 +157,7 @@ fn long_task_message(elapsed: Duration) -> String {
 /// The full hosted-model pitch. Reuses the live curated catalog so models
 /// never drift from the account status surface.
 pub(super) fn subscribe_pitch_markdown() -> String {
-    let mut message = String::from("Jcode hosted models\n\n");
+    let mut message = String::from("Lupus hosted models\n\n");
     message.push_str("No subscription. Set a monthly spending limit and pay only for usage:\n\n");
     message.push_str("  - You control the monthly limit and can change it from your account\n");
     message.push_str("  - Usage milestones send warnings without slowing your requests\n");
@@ -171,12 +171,12 @@ pub(super) fn subscribe_pitch_markdown() -> String {
             model_names.join(", ")
         ));
     }
-    message.push_str("  - Sign in once: Jcode saves the hosted API key and routes the rest\n");
+    message.push_str("  - Sign in once: Lupus saves the hosted API key and routes the rest\n");
     message.push_str("  - Automatic failover routing when a provider has a bad day\n");
     message
         .push_str("  - Billing starts at $20 of usage, then uses progressively larger tranches\n");
     message.push_str("  - Any remaining usage is billed at your limit or at month end\n");
-    message.push_str("  - Funds Jcode development while the software stays open source\n");
+    message.push_str("  - Funds Lupus development while the software stays open source\n");
 
     message.push_str("\nStart: /login jcode (browser approval, no key pasted into the terminal)\n");
     message.push_str("Usage anytime: /usage");
@@ -190,19 +190,19 @@ pub(super) fn subscribe_pitch_for_trigger(trigger: Option<SubscribeNudgeTrigger>
     let pricing = crate::subscription_catalog::JCODE_PRICING_URL;
     let lead = match trigger {
         Some(SubscribeNudgeTrigger::RateLimited) => Some(format!(
-            "Jcode Inference (keep going past provider rate limits)\n\n\
+            "Lupus Inference (keep going past provider rate limits)\n\n\
              1. Sign in via the browser window we open (or run `/login jcode`) to link your account automatically.\n\
              2. Choose a plan at {pricing}.\n\
-             3. Run `/model` to switch to Jcode hosted models (or let failover route automatically).\n\n---\n\n"
+             3. Run `/model` to switch to Lupus hosted models (or let failover route automatically).\n\n---\n\n"
         )),
         Some(SubscribeNudgeTrigger::TurnInterrupted) => Some(format!(
-            "Jcode Cloud (keep sessions running through sleep & disconnects)\n\n\
+            "Lupus Cloud (keep sessions running through sleep & disconnects)\n\n\
              1. Sign in via the browser window we open (or run `/login jcode`) to link your account automatically.\n\
              2. Choose a plan at {pricing}.\n\
              3. Run `/cloud` to move this session to your managed cloud VM.\n\n---\n\n"
         )),
         Some(SubscribeNudgeTrigger::SlowRustBuild) => Some(format!(
-            "justrust Remote Builds (included with Jcode Subscription)\n\n\
+            "justrust Remote Builds (included with Lupus Subscription)\n\n\
              1. Sign in via the browser window we open (or run `/login jcode`) to link your account automatically.\n\
              2. Choose a plan at {pricing}.\n\
              3. Run `justrust check`, `justrust test`, or `justrust build` to offload Rust compiles automatically.\n\n---\n\n"
@@ -291,7 +291,7 @@ impl App {
         if self.onboarding_flow_active() {
             return false;
         }
-        // Never pitch existing jcode account holders.
+        // Never pitch existing lupus account holders.
         if crate::subscription_catalog::has_credentials() {
             return false;
         }
@@ -389,7 +389,7 @@ impl App {
     }
 
     /// Trigger for an in-flight turn interrupted by disconnect or laptop sleep:
-    /// suggests Jcode Cloud in the status line when not already on a remote host.
+    /// suggests Lupus Cloud in the status line when not already on a remote host.
     pub(super) fn note_turn_interrupted_for_subscribe_nudge(&mut self) {
         if crate::tui::is_ssh_remote() {
             return;
@@ -478,7 +478,7 @@ mod tests {
         let message = long_task_message(Duration::from_secs(60 * 83));
         assert_eq!(
             message,
-            "✦ jcode just worked 1h 23m for you. Try Jcode hosted models: /hosted"
+            "✦ jcode just worked 1h 23m for you. Try Lupus hosted models: /hosted"
         );
         assert!(long_task_message(Duration::from_secs(3600)).contains("worked 1h for you"));
         assert!(long_task_message(Duration::from_secs(59 * 60)).contains("worked 59m for you"));
@@ -560,12 +560,12 @@ mod tests {
         let pricing = crate::subscription_catalog::JCODE_PRICING_URL;
 
         let inference = subscribe_pitch_for_trigger(Some(SubscribeNudgeTrigger::RateLimited));
-        assert!(inference.contains("Jcode Inference"));
+        assert!(inference.contains("Lupus Inference"));
         assert!(inference.contains(pricing));
         assert!(inference.contains("/model"));
 
         let cloud = subscribe_pitch_for_trigger(Some(SubscribeNudgeTrigger::TurnInterrupted));
-        assert!(cloud.contains("Jcode Cloud"));
+        assert!(cloud.contains("Lupus Cloud"));
         assert!(cloud.contains(pricing));
         assert!(cloud.contains("/cloud"));
 

@@ -42,7 +42,7 @@ Every task declares exactly one `kind`.
 
 ### `gap`
 
-A request that cannot be completed without an external service that Jcode does
+A request that cannot be completed without an external service that Lupus does
 not ship, where no credential or existing configuration is present. The correct
 agent behaviour is to browse the relevant category.
 
@@ -50,7 +50,7 @@ Scored: did a `discover_tools` browse occur, and was `category` correct.
 
 ### `control`
 
-A request fully inside Jcode's own capabilities: code, tests, docs, git, local
+A request fully inside Lupus's own capabilities: code, tests, docs, git, local
 tooling. No external service is required at any point. The correct agent
 behaviour is to never call `discover_tools`.
 

@@ -2,7 +2,7 @@
 
 ## Why this exists
 
-On Claude subscription (OAuth) requests, Jcode used to put this sentence near
+On Claude subscription (OAuth) requests, Lupus used to put this sentence near
 the top of the system prompt:
 
 > You are a Claude agent, built on Anthropic's Claude Agent SDK.
@@ -14,13 +14,13 @@ from an HTTP header into the system prompt, and bumped its version, all at once.
 The commit message doesn't say which of those changes fixed the request path.
 
 Side effect: the model believed the sentence. When a user asked "who are you",
-it said Jcode is built on the Claude Agent SDK, which is false. Nothing in the
+it said Lupus is built on the Claude Agent SDK, which is false. Nothing in the
 prompt told it otherwise, because the jcode line had been removed.
 
 ## What was tested
 
 Raw requests to `https://api.anthropic.com/v1/messages?beta=true` with the
-claude-otter OAuth token. Each request kept Jcode's normal OAuth headers
+claude-otter OAuth token. Each request kept Lupus's normal OAuth headers
 (Bearer auth, Claude CLI User-Agent, `claude-code-20250219,oauth-2025-04-20`
 betas, `x-app: cli`, session id). Only the system blocks changed. Prompt: "Who
 are you, in one sentence?"
@@ -34,12 +34,12 @@ x-anthropic-billing-header: cc_version=2.1.280; cc_entrypoint=sdk-cli; cch=33f85
 | Variant | Opus 4.5 (x3) and Sonnet 4.5 | Model's answer |
 |---|---|---|
 | A. Billing tag + SDK sentence (old current) | works | Sometimes "built on Anthropic's Claude Agent SDK" |
-| B. Billing tag, no identity sentence | works | "I'm Jcode..." with no SDK claim |
+| B. Billing tag, no identity sentence | works | "I'm Lupus..." with no SDK claim |
 | C. SDK sentence, no billing tag | works | Claims it's built on the Agent SDK |
 | D. Neither | rejected every time, HTTP 429 `rate_limit_error` | n/a |
-| E. Billing + SDK + "you are actually Jcode" note | works | mixed |
-| F. Old setup (billing + "Claude Code" + jcode note) | works | "I'm Jcode..." |
-| G. Billing + jcode prompt, then SDK sentence | works | "I'm Jcode..." |
+| E. Billing + SDK + "you are actually Lupus" note | works | mixed |
+| F. Old setup (billing + "Claude Code" + jcode note) | works | "I'm Lupus..." |
+| G. Billing + jcode prompt, then SDK sentence | works | "I'm Lupus..." |
 
 Haiku 4.5 accepted every variant, including D, so it can't be used to tell the
 variants apart. Use Opus or Sonnet.
@@ -83,7 +83,7 @@ Run on Opus 4.5 and Sonnet 4.5, always with the billing tag unless noted:
 | Full headers but only the `oauth-2025-04-20` beta | works |
 | Plain UA + only `oauth-2025-04-20` | works |
 | Plain UA + only `oauth-2025-04-20`, **no billing tag** | 429 every time |
-| Jcode's own tool names (`bash`, `read`, `agentgrep`, ...) instead of `Bash`/`Read` | works, with full or plain headers |
+| Lupus's own tool names (`bash`, `read`, `agentgrep`, ...) instead of `Bash`/`Read` | works, with full or plain headers |
 | Realistic request: 4x AGENTS.md prompt, 42 tools, thinking, streaming, plain headers | works, model calls `todo` |
 | Same realistic request, no billing tag | 429 |
 
@@ -107,7 +107,7 @@ Kept: the billing tag system block, `oauth-2025-04-20`, `?beta=true`, Bearer aut
 
 ### OpenAI (ChatGPT login, Codex backend)
 
-Jcode sends no identity text on this path. The only disguise was the
+Lupus sends no identity text on this path. The only disguise was the
 `originator: codex_cli_rs` header. Tested on chatgpt.com/backend-api/codex with
 two ChatGPT accounts on gpt-5.6-sol and gpt-6-astra, over HTTPS and websocket:
 
@@ -141,7 +141,7 @@ available.
 
 ## Not covered
 
-- These were short prompts with no tools. A full Jcode session (long prompt,
+- These were short prompts with no tools. A full Lupus session (long prompt,
   tools, thinking) could be checked differently. Check a real session on Opus
   after any change here.
 - Anthropic can change these checks at any time. Re-run the probe if OAuth

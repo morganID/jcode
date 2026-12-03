@@ -616,7 +616,7 @@ async fn ensure_firefox_ready(
     // verify the live bridge before launching an action because the browser or
     // the extension may have stopped or become incompatible since then.
     let name = target.kind.display_name();
-    // Bridge updates are installer work that `jcode companion` does in the
+    // Bridge updates are installer work that `lupus companion` does in the
     // background. Only without a companion (headless/standalone) check here,
     // still throttled to every few hours.
     let update_note = if companion_updates_bridge().await {
@@ -649,7 +649,7 @@ async fn ensure_firefox_ready(
     }
 
     let mut message = String::from(
-        "Browser automation is not ready yet. Use the browser tool with action='status' to confirm current state. Only run action='setup' or `jcode browser setup` for first-time install or repair when the bridge is not already ready.\n",
+        "Browser automation is not ready yet. Use the browser tool with action='status' to confirm current state. Only run action='setup' or `lupus browser setup` for first-time install or repair when the bridge is not already ready.\n",
     );
     if !status.binary_installed {
         message.push_str("Browser bridge binary is not installed yet.\n");

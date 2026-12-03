@@ -86,7 +86,7 @@ impl AuthClient {
     }
 
     /// Only methods implemented by the scriptable CLI or harness key API.
-    /// Jcode subscription is API-key-only here, not its interactive device flow.
+    /// Lupus subscription is API-key-only here, not its interactive device flow.
     pub fn providers(&self) -> Vec<LoginProvider> {
         jcode_provider_metadata::cli_login_providers()
             .into_iter()
@@ -100,7 +100,7 @@ impl AuthClient {
     }
 
     /// Allocate a unique, cancellable login. Call `start` off the UI thread.
-    /// For API-key entries use `JcodeClient::set_api_key`, not this method.
+    /// For API-key entries use `LupusClient::set_api_key`, not this method.
     pub fn begin(&self, provider: &str, account: Option<&str>) -> Result<AuthFlow> {
         let provider = self
             .resolve_provider(provider)
@@ -229,7 +229,7 @@ fn parse_login_response(bytes: &[u8], operation: Operation) -> Result<serde_json
     {
         return Ok(value);
     }
-    Err(failed("Invalid login response. Update Jcode and retry."))
+    Err(failed("Invalid login response. Update Lupus and retry."))
 }
 
 // Only fixed diagnostic messages cross the SDK boundary. Raw child output,
@@ -245,13 +245,13 @@ fn login_process_failure(stderr: &[u8]) -> Error {
     } else if text.contains("Token exchange failed") {
         "The provider rejected the authorization code during token exchange. Start a new sign-in."
     } else if text.contains("unexpected argument") || text.contains("unrecognized option") {
-        "The installed Jcode executable does not support this login protocol. Update Jcode and retry."
+        "The installed Lupus executable does not support this login protocol. Update Lupus and retry."
     } else if text.contains("Permission denied") {
-        "Jcode could not access its private login storage. Check local file permissions and retry."
+        "Lupus could not access its private login storage. Check local file permissions and retry."
     } else if text.contains("error sending request") || text.contains("dns error") {
         "Could not reach the authentication server. Check your connection and retry."
     } else {
-        "The Jcode login process failed before completing authentication. Start a new sign-in or check your Jcode installation."
+        "The Lupus login process failed before completing authentication. Start a new sign-in or check your Lupus installation."
     };
     failed(message)
 }
@@ -282,7 +282,7 @@ impl AuthFlow {
         let (value, success) = self.0.execute(Operation::Begin, None)?;
         if !success || value["status"] != "pending" {
             return Err(failed(
-                "Could not begin login. Check the installed Jcode version and retry.",
+                "Could not begin login. Check the installed Lupus version and retry.",
             ));
         }
         let auth_url = value["auth_url"]
@@ -527,7 +527,7 @@ impl FlowInner {
         let mut child = self.command(operation).spawn().map_err(|_| {
             Error::new(
                 ErrorKind::JcodeNotFound,
-                "Could not start the local Jcode login executable",
+                "Could not start the local Lupus login executable",
             )
         })?;
         let mut stdin = child.stdin.take().expect("piped stdin");

@@ -1,6 +1,6 @@
 //! Process-wide "keep the machine awake while jcode is working" inhibitor.
 //!
-//! The shared `jcode serve` daemon hosts every session, so a single inhibitor
+//! The shared `lupus serve` daemon hosts every session, so a single inhibitor
 //! living in that process is enough to keep the laptop awake while *any* session
 //! is streaming/processing (the same signal Waybar surfaces as "N streaming").
 //!
@@ -471,7 +471,7 @@ fn build_linux_systemd_inhibit_command(ttl: Duration) -> Command {
     command
         .arg("--what=sleep:handle-lid-switch")
         .arg("--who=jcode")
-        .arg("--why=Jcode is streaming or processing active work")
+        .arg("--why=Lupus is streaming or processing active work")
         .arg("--mode=block")
         // Power inhibition is best-effort and must never trigger an interactive
         // Polkit authentication prompt from the background daemon.

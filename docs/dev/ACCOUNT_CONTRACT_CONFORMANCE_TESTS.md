@@ -41,7 +41,7 @@ vectors, the harnesses that execute them on each side, and who owns what.
 | Client poll state machine, persistence, `/v1/me` parsing, tier gating | jcode (this repo) | Rust unit/integration tests against scripted HTTP server |
 | Shared wire test vectors (JSON fixtures) | jcode, mirrored into solosystems-backend by version tag | `tests/fixtures/account-contract/` (proposed) |
 | Email delivery, approval/denial web page, checkout session creation, Stripe webhooks, key revocation, `/v1/me` truth | solosystems-backend (private) | Backend integration tests replaying the same fixtures against real handlers |
-| End-to-end smoke (live staging) | solosystems-backend CI, opt-in job in jcode CI gated on staging creds | `jcode login jcode` scriptable flow against staging `JCODE_API_BASE` |
+| End-to-end smoke (live staging) | solosystems-backend CI, opt-in job in jcode CI gated on staging creds | `lupus login jcode` scriptable flow against staging `JCODE_API_BASE` |
 
 Rule: a fixture change is a contract change. Fixtures are versioned
 (`schema_version` field per vector file); both repos pin the fixture set and a

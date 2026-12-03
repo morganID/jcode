@@ -289,10 +289,10 @@ fn onboarding_golden_walks_every_phase() {
         assert!(text.contains("Codex auth.json"), "source 1: {text}");
         assert!(text.contains("Claude"), "provider 2: {text}");
         assert!(text.contains('✓'), "detected checkmark: {text}");
-        // The primary action is import. The Jcode subscription is not offered.
+        // The primary action is import. The Lupus subscription is not offered.
         assert!(text.contains("Continue"), "continue pill label: {text}");
         assert!(
-            !text.contains("Jcode subscription"),
+            !text.contains("Lupus subscription"),
             "no subscription pill: {text}"
         );
         assert!(text.contains("Import less"), "import-less pill: {text}");
@@ -359,7 +359,7 @@ fn onboarding_golden_walks_every_phase() {
         assert!(text.contains("Cursor"), "single login row: {text}");
         assert!(text.contains("Continue"), "continue pill: {text}");
         assert!(
-            !text.contains("Jcode subscription"),
+            !text.contains("Lupus subscription"),
             "no subscription pill: {text}"
         );
     }
@@ -392,7 +392,7 @@ fn onboarding_golden_walks_every_phase() {
         let app = app_in_phase(OnboardingPhase::Suggestions);
         let text = render_onboarding_text(&app, width, height);
         dump("Suggestions", &text);
-        assert!(text.contains("Welcome to jcode onboarding"), "{text}");
+        assert!(text.contains("Welcome to Lupus onboarding"), "{text}");
     }
 }
 
@@ -418,7 +418,7 @@ fn onboarding_golden_walks_failure_and_async_states() {
     // Helper: assert the shared polish invariants for a guided screen.
     let assert_guided_polish = |title: &str, text: &str| {
         assert!(
-            text.contains("Welcome to jcode onboarding"),
+            text.contains("Welcome to Lupus onboarding"),
             "{title}: must render the welcome title\n{text}"
         );
         assert!(

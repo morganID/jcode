@@ -17,8 +17,8 @@ use std::time::Duration;
 /// so the SDK owns exactly one foreground SSH connection.
 ///
 /// ```no_run
-/// use jcode_sdk::{JcodeClient, SshConnectOptions};
-/// let client = JcodeClient::connect_ssh(SshConnectOptions::new("desktop"))?;
+/// use jcode_sdk::{LupusClient, SshConnectOptions};
+/// let client = LupusClient::connect_ssh(SshConnectOptions::new("desktop"))?;
 /// let sessions = client.list_sessions()?;
 /// // Dropping the last clone closes SSH, not the remote shared daemon.
 /// drop(client);

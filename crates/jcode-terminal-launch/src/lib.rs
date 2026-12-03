@@ -11,7 +11,7 @@ pub struct TerminalCommand {
     /// What this spawn is for (e.g. "resume", "selfdev", "swarm-agent").
     /// Exported as `JCODE_SPAWN_KIND` to spawn hooks and spawned terminals.
     pub kind: Option<String>,
-    /// The jcode session this terminal will run, when known.
+    /// The lupus session this terminal will run, when known.
     /// Exported as `JCODE_SPAWN_SESSION_ID`.
     pub session_id: Option<String>,
     /// Extra metadata env entries (e.g. `JCODE_SPAWN_SWARM_ID`) exported to
@@ -100,7 +100,7 @@ pub const RUNTIME_ENV_VARS: &[&str] = &[
 /// Terminal/window-manager environment variables that identify *which*
 /// terminal, multiplexer, or display a client is attached to.
 ///
-/// The jcode server process is long-lived and captures these at *its* startup,
+/// The lupus server process is long-lived and captures these at *its* startup,
 /// so once a client connects from a different terminal/tmux/zellij session the
 /// server's copies are stale. Spawn and focus hooks executed by the server then
 /// target the wrong terminal (see issue #405). To fix this, clients snapshot
@@ -531,7 +531,7 @@ pub use hook_commands::parse_hook_command;
 ///
 /// - `JCODE_SPAWN_KIND`: why this spawn happened ("resume", "selfdev",
 ///   "swarm-agent", ...), when known.
-/// - `JCODE_SPAWN_SESSION_ID`: the jcode session the window will run.
+/// - `JCODE_SPAWN_SESSION_ID`: the lupus session the window will run.
 /// - `JCODE_SPAWN_TITLE`: the suggested window/tab title.
 /// - `JCODE_SPAWN_CWD`: the working directory for the session.
 /// - `JCODE_SPAWN_PROGRAM`: path of the jcode binary to execute.
@@ -1134,7 +1134,7 @@ mod tests {
     #[cfg(unix)]
     fn screen_spawn_opens_window_in_requesting_session() {
         let command = TerminalCommand::new(
-            "/opt/Jcode App/jcode",
+            "/opt/Lupus App/jcode",
             vec!["--resume".to_string(), "ses screen".to_string()],
         )
         .client_terminal_env(vec![("STY".to_string(), "1234.pts-1.host".to_string())]);
@@ -1149,7 +1149,7 @@ mod tests {
         );
         assert_eq!(
             args[6],
-            "cd '/work/a b' && exec '/opt/Jcode App/jcode' '--resume' 'ses screen'"
+            "cd '/work/a b' && exec '/opt/Lupus App/jcode' '--resume' 'ses screen'"
         );
     }
 
@@ -1245,7 +1245,7 @@ mod tests {
         std::fs::set_permissions(&herdr, permissions).unwrap();
 
         let command = TerminalCommand::new(
-            "/opt/Jcode App/jcode",
+            "/opt/Lupus App/jcode",
             vec!["--resume".to_string(), "session with spaces".to_string()],
         )
         .client_terminal_env(vec![
@@ -1269,7 +1269,7 @@ mod tests {
         );
         assert_eq!(
             lines[1],
-            "pane run w9:p12 '/opt/Jcode App/jcode' '--resume' 'session with spaces' && exit"
+            "pane run w9:p12 '/opt/Lupus App/jcode' '--resume' 'session with spaces' && exit"
         );
         let _ = std::fs::remove_dir_all(dir);
     }

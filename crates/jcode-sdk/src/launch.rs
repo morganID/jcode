@@ -99,9 +99,9 @@ pub struct LaunchOptions {
     /// Maximum time spent removing a temporary home which is still being
     /// written by background work.
     pub cleanup_timeout: Duration,
-    /// Client identity used by [`crate::JcodeClient::launch`].
+    /// Client identity used by [`crate::LupusClient::launch`].
     pub client_name: String,
-    /// Request timeout used by [`crate::JcodeClient::launch`].
+    /// Request timeout used by [`crate::LupusClient::launch`].
     pub request_timeout: Option<Duration>,
     /// Socket override used only by [`ensure_runtime`]. Kept here for backwards
     /// compatibility with the original shared-runtime launcher.
@@ -171,7 +171,7 @@ impl Drop for LaunchedInstance {
 }
 
 /// Start an isolated daemon and API bridge and return once its socket accepts.
-/// The instance runs the launching binary and never auto-updates, so it stays on that jcode version.
+/// The instance runs the launching binary and never auto-updates, so it stays on that lupus version.
 pub fn launch_instance(options: &LaunchOptions) -> Result<LaunchedInstance> {
     let ephemeral = options.jcode_home.is_none();
     let jcode_home = match &options.jcode_home {
@@ -441,7 +441,7 @@ pub fn ensure_runtime(options: &LaunchOptions, progress: &Progress<'_>) -> Resul
 }
 
 /// Whether the `jcode` CLI on this platform has the `api-bridge` subcommand.
-/// It is compiled for Unix only, so elsewhere `jcode api-bridge` exits on an
+/// It is compiled for Unix only, so elsewhere `lupus api-bridge` exits on an
 /// unknown subcommand and no API socket ever appears.
 const CLI_SERVES_API_BRIDGE: bool = cfg!(unix);
 
@@ -784,7 +784,7 @@ mod executable_tests {
     #[test]
     fn sibling_executable_uses_platform_suffix_in_bundle_with_spaces() {
         let root = tempfile::tempdir().unwrap();
-        let bundle = root.path().join("Jcode package with spaces 雪");
+        let bundle = root.path().join("Lupus package with spaces 雪");
         fs::create_dir(&bundle).unwrap();
         let current = bundle.join(format!("jcode-desktop{}", std::env::consts::EXE_SUFFIX));
         for name in ["jcode", "jcode-harness-api-bridge"] {

@@ -166,7 +166,7 @@ sequenceDiagram
     RQ->>RQ: Store pending request
     RQ->>NF: Dispatch notification
 
-    NF->>US: Email: "jcode ambient wants to create a PR"
+    NF->>US: Email: "lupus ambient wants to create a PR"
     NF->>US: Desktop notification (if available)
 
     Note over AG: Agent decides: wait or move on?
@@ -380,7 +380,7 @@ Budget: 62% remaining today
 - **Always:** Written to `~/.jcode/ambient/transcripts/YYYY-MM-DD-HHMMSS.json`
 - **If email enabled:** Summary sent after each cycle (respecting batch interval)
 - **If TUI open:** Summary shown in ambient info widget
-- **CLI:** `jcode ambient log` to view recent transcripts
+- **CLI:** `lupus ambient log` to view recent transcripts
 
 ---
 

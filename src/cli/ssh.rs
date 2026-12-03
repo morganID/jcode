@@ -113,7 +113,7 @@ async fn run_unix(args: Args) -> Result<()> {
             .await
             .context("wait for ephemeral cloud machine")??;
     }
-    super::output::stderr_info(format!("Connecting local Jcode UI to {host} over SSH..."));
+    super::output::stderr_info(format!("Connecting local Lupus UI to {host} over SSH..."));
     let mut connection = super::ssh_transport::NativeSsh::connect_with_workspace(
         host,
         binary,

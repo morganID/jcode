@@ -447,7 +447,7 @@ fn daemon_lock_does_not_follow_the_final_socket_symlink() {
 
 /// A custom `--socket` must get its own daemon lock. With a single
 /// runtime-dir-wide lock, a second server could never start, which is why
-/// `jcode run --socket X` had no way to ever get a listener on `X` (#1748).
+/// `lupus run --socket X` had no way to ever get a listener on `X` (#1748).
 #[cfg(unix)]
 #[test]
 fn daemon_lock_is_socket_scoped_for_custom_sockets() {
@@ -503,10 +503,10 @@ fn daemon_lock_is_socket_scoped_for_custom_sockets() {
 #[test]
 fn existing_server_start_errors_are_detected() {
     assert!(server_start_matches_existing_server(
-        "Error: Another jcode server process is already running for runtime dir /run/user/1000"
+        "Error: Another lupus server process is already running for runtime dir /run/user/1000"
     ));
     assert!(server_start_matches_existing_server(
-        "Error: Another jcode server process is already running on socket /tmp/run.sock"
+        "Error: Another lupus server process is already running on socket /tmp/run.sock"
     ));
     assert!(server_start_matches_existing_server(
         "Error: Refusing to replace active server socket at /run/user/1000/jcode.sock"

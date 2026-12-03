@@ -11,7 +11,7 @@
 //! session with [`TurnRetry::observe`]. When it returns
 //! [`RetryDecision::Scheduled`], wait until the returned instant, then call
 //! [`TurnRetry::take_due`] and send [`CONTINUATION_REMINDER`] with
-//! [`JcodeClient::send_system_reminder`](crate::JcodeClient::send_system_reminder).
+//! [`LupusClient::send_system_reminder`](crate::LupusClient::send_system_reminder).
 //!
 //! The failed prompt is already in the session transcript (the server stores
 //! the user message before calling the model), so a retry continues the

@@ -227,7 +227,7 @@ pub(crate) fn render_discovery_card(
             push_compact_discovery_kv(
                 &mut content,
                 "review",
-                "Jcode maintainers only; not approval or availability",
+                "Lupus maintainers only; not approval or availability",
                 block_width,
                 label_style,
                 muted_style,

@@ -190,7 +190,7 @@ impl App {
                     .to_string();
                 self.finish_ssh_login_ui();
                 self.push_display_message(DisplayMessage::system(format!(
-                    "{} setup on {host}\n\nThis login method is not yet supported by the native SSH login bridge. Run jcode login on that host and choose {}. No login was started on this computer and no local credentials were accessed.",
+                    "{} setup on {host}\n\nThis login method is not yet supported by the native SSH login bridge. Run lupus login on that host and choose {}. No login was started on this computer and no local credentials were accessed.",
                     descriptor.display_name, descriptor.display_name
                 )));
             }
@@ -208,7 +208,7 @@ impl App {
             login.operation = Some(Operation::Import);
             let host = login.target.host().to_string();
             self.push_display_message(DisplayMessage::system(format!(
-                "Import your local {provider} login to {host}?\n\nThis copies usable credentials for your selected active local account, including refresh credentials, giving {host} access to that provider account. Only Jcode-managed OAuth credentials are copied.\n\nBoth machines may refresh the same tokens, causing token refresh conflicts or invalidating the other login. This is a one-time copy with no sync. Existing remote credentials will not be overwritten. No local credentials have been read or exported.\n\nChoose Yes and press Enter to copy automatically. You do not need to paste any credentials. No, Esc, Ctrl+C, or /cancel cancels without reading or copying credentials."
+                "Import your local {provider} login to {host}?\n\nThis copies usable credentials for your selected active local account, including refresh credentials, giving {host} access to that provider account. Only Lupus-managed OAuth credentials are copied.\n\nBoth machines may refresh the same tokens, causing token refresh conflicts or invalidating the other login. This is a one-time copy with no sync. Existing remote credentials will not be overwritten. No local credentials have been read or exported.\n\nChoose Yes and press Enter to copy automatically. You do not need to paste any credentials. No, Esc, Ctrl+C, or /cancel cancels without reading or copying credentials."
             )));
             self.open_ssh_import_decision(false);
         } else {

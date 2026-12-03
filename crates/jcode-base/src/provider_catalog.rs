@@ -678,7 +678,7 @@ pub fn openai_compatible_profile_context_limit(profile_id: &str, model: &str) ->
         "muse-subscription" if model == "muse-wonder-1.0" => Some(1_048_576),
         "conifer" => conifer_context_limit(&model)
             .or_else(|| jcode_provider_core::models::open_weight_family_context_limit(&model)),
-        // The selected upstream model may vary. Use Jcode's conservative
+        // The selected upstream model may vary. Use Lupus's conservative
         // compatible-provider context budget for the Belvedir auto router.
         "belvedir" if model == "auto" => Some(128_000),
         // DeepSeek V4 direct API models advertise a 1M token context window. The

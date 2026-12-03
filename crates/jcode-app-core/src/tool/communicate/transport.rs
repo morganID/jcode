@@ -3,7 +3,7 @@ use anyhow::Result;
 use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
-const SERVER_NOT_RUNNING: &str = "jcode server is not running; start it with jcode server start";
+const SERVER_NOT_RUNNING: &str = "lupus server is not running; start it with lupus server start";
 
 fn server_is_unavailable(err: &anyhow::Error) -> bool {
     err.chain().any(|cause| {
@@ -33,7 +33,7 @@ async fn connect_swarm_socket(path: &std::path::Path) -> Result<crate::transport
         Err(err) => return Err(err),
     };
 
-    // A headless one-shot `jcode run` hosts its agent in-process, so there is
+    // A headless one-shot `lupus run` hosts its agent in-process, so there is
     // no server on this socket for the swarm tool to use and `--socket X`
     // never binds `X` by itself (issue #1748). The run registers an owned
     // server spawner for exactly this moment: start an ephemeral server that

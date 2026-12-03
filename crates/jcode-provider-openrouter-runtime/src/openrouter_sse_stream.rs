@@ -576,7 +576,7 @@ fn is_retryable_error(error_str: &str) -> bool {
         // 529 "overloaded" some OpenAI-compatible providers send (#1596).
         // A 429 that reports an exhausted allowance is not a rate limit: the
         // same request fails identically until the plan changes. Retrying it
-        // left `jcode run` silent for minutes on a free-tier limit.
+        // left `lupus run` silent for minutes on a free-tier limit.
         Some(429) if is_exhausted_quota_error(error_str) => return false,
         Some(429 | 500..=599) => return true,
         _ => {}
@@ -664,7 +664,7 @@ mod tests {
     }
 
     /// Field report: OpenCode Zen free models answer 429 FreeUsageLimitError.
-    /// That was retried 8 times with backoff, so `jcode run` printed nothing.
+    /// That was retried 8 times with backoff, so `lupus run` printed nothing.
     #[test]
     fn exhausted_quota_429_fails_fast_but_rate_limit_429_retries() {
         let quota = "openai-compatible chat request failed\n  status: 429 Too Many Requests\n  response: {\"type\":\"error\",\"error\":{\"type\":\"FreeUsageLimitError\",\"message\":\"Free usage limit reached.\"}}"

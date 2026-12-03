@@ -124,7 +124,7 @@ mod card_parse_error_tests {
             .map(ToString::to_string)
             .collect::<Vec<_>>()
             .join("\n");
-        assert!(text.contains("Jcode usage"));
+        assert!(text.contains("Lupus usage"));
         assert!(text.contains("Today"));
         assert!(text.contains("Lifetime"));
         for expected in [
@@ -582,10 +582,10 @@ fn activity_summary_lines(today: &str, lifetime: &str, width: usize) -> Vec<Line
         .unwrap_or(0)
         .max(8);
     let inline = key_width + 4 + today_width + lifetime_width <= width;
-    let mut lines = vec![Line::from(Span::styled("Jcode usage", value.bold()))];
+    let mut lines = vec![Line::from(Span::styled("Lupus usage", value.bold()))];
     if inline {
         lines[0] = Line::from(vec![
-            Span::styled(format!("{:<key_width$}  ", "Jcode usage"), value.bold()),
+            Span::styled(format!("{:<key_width$}  ", "Lupus usage"), value.bold()),
             Span::styled(
                 format!("{:>today_width$}  {:>lifetime_width$}", "Today", "Lifetime"),
                 label,
@@ -655,7 +655,7 @@ fn activity_summary_lines(today: &str, lifetime: &str, width: usize) -> Vec<Line
             });
         }
     }
-    notes.push("Jcode only · API-equivalent value, not a bill · today from local midnight".into());
+    notes.push("Lupus only · API-equivalent value, not a bill · today from local midnight".into());
     for note in notes {
         lines.extend(
             wrap_words(&note, width)

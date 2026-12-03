@@ -3,7 +3,7 @@
 ## Goal
 
 Minimize the amount of code that must be rechecked or rebuilt when iterating on
-Jcode. The root `jcode` crate is still the integration shell, but stable leaf
+Lupus. The root `jcode` crate is still the integration shell, but stable leaf
 code should live in small crates with one-way dependencies.
 
 ## Principles

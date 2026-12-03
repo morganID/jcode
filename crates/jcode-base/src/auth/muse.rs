@@ -40,7 +40,7 @@
 //!   independently verified billing settlement, so the guarantee here is
 //!   only that no key is persisted without an explicit active-subscription
 //!   signal.
-//! - Credentials live in Jcode's own file (`muse_subscription.json` under
+//! - Credentials live in Lupus's own file (`muse_subscription.json` under
 //!   `JCODE_HOME`), never in Muse's files. [`std::fmt::Debug`] redacts
 //!   secrets.
 //!
@@ -76,7 +76,7 @@ pub const MINT_URL: &str = "https://api.meta.ai/muse-code/key";
 /// The only API base URL ever accepted from a mint response.
 pub const EXPECTED_API_BASE_URL: &str = "https://api.meta.ai/v1";
 
-/// Jcode-owned credential file name (under `JCODE_HOME`), never a Muse file.
+/// Lupus-owned credential file name (under `JCODE_HOME`), never a Muse file.
 const CREDENTIALS_FILE_NAME: &str = "muse_subscription.json";
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -210,7 +210,7 @@ pub struct SubsUsage {
     pub tier: Option<String>,
 }
 
-/// Stored Muse subscription credentials (Jcode-owned file).
+/// Stored Muse subscription credentials (Lupus-owned file).
 ///
 /// [`std::fmt::Debug`] is redacted: neither the API key nor the OAuth access
 /// token is ever printed.
@@ -673,7 +673,7 @@ fn usage_snapshot(
     }
 }
 
-/// Jcode-owned credential file path. The file lives under `JCODE_HOME` and is
+/// Lupus-owned credential file path. The file lives under `JCODE_HOME` and is
 /// never a Muse-owned file.
 pub fn credentials_path() -> Result<PathBuf> {
     Ok(crate::storage::jcode_dir()?.join(CREDENTIALS_FILE_NAME))
@@ -794,7 +794,7 @@ pub(crate) fn lock_credentials() -> Result<CredentialsLockGuard> {
     })
 }
 
-/// Persist credentials to Jcode's own file with owner-only permissions. The
+/// Persist credentials to Lupus's own file with owner-only permissions. The
 /// subscription gates are re-checked fail-closed so a key can never be stored
 /// for an inactive subscription, a payment requirement, or an unexpected API
 /// base URL.

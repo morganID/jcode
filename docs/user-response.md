@@ -55,14 +55,14 @@ matching the existing deferred subscribe metadata pattern.
 
 ## Runtime delivery
 
-The registration and execution live in the Jcode daemon, not the Desktop
+The registration and execution live in the Lupus daemon, not the Desktop
 renderer or the harness API bridge. Rebuilding or reloading Desktop alone does
-not activate this tool. The daemon must run a Jcode binary containing this
+not activate this tool. The daemon must run a Lupus binary containing this
 change, and Desktop must subscribe/reconnect to that daemon. The bridge fronts
 the daemon selected by `JCODE_SOCKET`/the CLI daemon socket setting.
 
 For safe verification, build with `justrust build --profile selfdev --bin jcode`
 and run the resulting binary against its own socket rather than restarting
 an in-use shared daemon. A production activation must use the established
-safe Jcode runtime build/reload workflow. Restarting only the bridge cannot
+safe Lupus runtime build/reload workflow. Restarting only the bridge cannot
 update the daemon's tool registry.

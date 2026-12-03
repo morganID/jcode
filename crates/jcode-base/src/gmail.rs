@@ -205,7 +205,7 @@ impl GmailClient {
             GmailBackend::Direct => {
                 "Gmail is not configured. Offer to set it up: follow jcode_docs \
                  docs/GOOGLE_GUIDED_SETUP.md (you can drive the Google Cloud Console in the \
-                 user's browser), or have the user run `jcode login google`."
+                 user's browser), or have the user run `lupus login google`."
             }
             GmailBackend::Composio(_) => {
                 "Gmail (Composio backend) is not configured. Set COMPOSIO_API_KEY and connect your \

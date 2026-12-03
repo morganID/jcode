@@ -1,6 +1,6 @@
 # Investigating unexpected AI stops
 
-Logs are stored under `~/.jcode/logs/` (or the configured Jcode home).
+Logs are stored under `~/.jcode/logs/` (or the configured Lupus home).
 
 ## Start at the turn boundary
 
@@ -19,7 +19,7 @@ classification, `reason`, `abnormal`, and `needs_investigation`:
 | `failure` | `true` | Turn returned an error |
 | `crash` | `true` | A caught turn panic |
 | `limit` | `true` | Output or execution limit stopped the turn |
-| `guardrail` | `true` | Provider policy stop; not necessarily a Jcode bug |
+| `guardrail` | `true` | Provider policy stop; not necessarily a Lupus bug |
 | `unknown` | `true` | Missing or unrecognized completion evidence |
 
 A successful `Done` without provider completion evidence is **unknown**, not

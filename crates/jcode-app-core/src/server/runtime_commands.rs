@@ -339,7 +339,7 @@ pub(super) async fn execute(
                 let me = crate::subscription_api::fetch_subscription_me().await?;
                 json!({"configured": true, "source": "live", "account": me})
             } else {
-                json!({"configured": false, "source": "local", "cached_tier": crate::subscription_catalog::cached_tier().map(|tier| tier.as_str()), "message": "Log in to Jcode to fetch live hosted usage and spending limit."})
+                json!({"configured": false, "source": "local", "cached_tier": crate::subscription_catalog::cached_tier().map(|tier| tier.as_str()), "message": "Log in to Lupus to fetch live hosted usage and spending limit."})
             }
         }
         RuntimeCommand::Overnight
@@ -422,7 +422,7 @@ fn skills_report(data: &Value) -> String {
             skill["path"].as_str().unwrap_or("")
         ));
     }
-    report.push_str("\n## Endorsed skills (recommended by Jcode)\n\n");
+    report.push_str("\n## Endorsed skills (recommended by Lupus)\n\n");
     for skill in data["endorsed"]
         .as_array()
         .map(Vec::as_slice)

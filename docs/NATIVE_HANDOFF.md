@@ -59,7 +59,7 @@ pretend it supports that contract, the workflow bootstraps with the existing
 pinned CI installer and locally builds client revision
 `e020bad4c407b573b74cc0aa9ab7d5a90d98018a`. This extra bootstrap time is deliberate;
 replace it with a reviewed checksum-pinned published client when available.
-Only the Jcode ARM build goes to hosted infrastructure. Its successful JSON
+Only the Lupus ARM build goes to hosted infrastructure. Its successful JSON
 receipt and local justrust metadata must report a remote build on **hosted**,
 not local fallback or a private remote. The native macOS receipt must not report
 a remote build. Full human-readable and JSON reports are retained to inspect
@@ -170,7 +170,7 @@ a separate, unverified path.
 On October 27, 2026, Actions run `40423877886` passed at exact source/workflow
 commit `d605b6747fe0504e638818729a7785750158877d`. The **native macOS ARM64
 producer**, not a hosted cross-build, completed from 00:03:25 to 00:28:02 UTC
-(Jcode build step: 00:05:56 to 00:27:43 UTC). It uploaded artifact `12699812599`
+(Lupus build step: 00:05:56 to 00:27:43 UTC). It uploaded artifact `12699812599`
 (`native-handoff-macos-arm64-1`). The separate native consumer passed same-run
 provenance checks and `--version`, `--help`, and `run --help` smoke checks from
 00:28:06 to 00:28:29 UTC. This validates the native macOS artifact handoff and
@@ -209,7 +209,7 @@ On October 28, 2026, run `40628778548`, attempt 1, passed at exact source
 `a143bccbc9c28d7ce6abbbd47a715dba3a9bff96`. The native macOS ARM64 producer
 built through `justrust --local`, with pinned justrust revision
 `a7e7d02cbd50358d1aea056d3c17e5496586d62a` and `nightly-2026-10-08`.
-The Jcode build step ran from 03:51:33 to 04:13:29 UTC. The separate native
+The Lupus build step ran from 03:51:33 to 04:13:29 UTC. The separate native
 consumer passed at 04:14:01 UTC, and the protected signing job completed at
 04:15:58 UTC. This is a native GitHub macOS build, not Linux-hosted macOS
 cross-compilation or a performance comparison.

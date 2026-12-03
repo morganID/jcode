@@ -71,7 +71,7 @@ pub fn spawn_command_in_new_terminal(command: &TerminalCommand, cwd: &Path) -> R
     })
 }
 
-/// Ask `jcode companion` to open the terminal. `false` when no companion is
+/// Ask `lupus companion` to open the terminal. `false` when no companion is
 /// running (or it is this process, see `JCODE_COMPANION`), so callers fall back.
 fn try_spawn_via_companion(command: &TerminalCommand, cwd: &Path) -> bool {
     // Tests must never reach a real companion on the developer's desktop.
@@ -101,7 +101,7 @@ fn try_spawn_via_companion_with(
         Err(crate::companion_client::CompanionError::Unavailable) => false,
         Err(error) => {
             crate::logging::warn(&format!(
-                "jcode companion could not spawn a terminal ({error}); spawning locally"
+                "lupus companion could not spawn a terminal ({error}); spawning locally"
             ));
             false
         }

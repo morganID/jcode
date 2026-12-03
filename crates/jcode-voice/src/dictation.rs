@@ -87,7 +87,7 @@ pub fn focused_jcode_session() -> Result<Option<String>> {
     Ok(resolve_session_for_window(&window))
 }
 
-/// Focused Jcode CLI (TUI) window metadata resolved from Niri.
+/// Focused Lupus CLI (TUI) window metadata resolved from Niri.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FocusedCliWindow {
     pub session_id: String,
@@ -95,7 +95,7 @@ pub struct FocusedCliWindow {
     pub focus_timestamp: Option<(u64, u32)>,
 }
 
-/// Session of the Jcode CLI (TUI) client in the focused window, if the focused
+/// Session of the Lupus CLI (TUI) client in the focused window, if the focused
 /// window is a terminal running one. Jcode Desktop windows never match: their
 /// own chats handle voice in-app.
 ///
@@ -106,7 +106,7 @@ pub fn focused_cli_session() -> Result<Option<String>> {
     Ok(focused_cli_window()?.map(|window| window.session_id))
 }
 
-/// Focused Jcode CLI window and its Niri focus token, used by `jcode companion`
+/// Focused Lupus CLI window and its Niri focus token, used by `lupus companion`
 /// to detect fast focus round-trips between polls.
 pub fn focused_cli_window() -> Result<Option<FocusedCliWindow>> {
     let Some(window) = focused_window_niri()? else {
@@ -212,7 +212,7 @@ fn process_exe_name(pid: u32) -> Option<String> {
     Some(name.trim_end_matches(" (deleted)").to_string())
 }
 
-/// Deliver `text` to a live TUI session exactly like `jcode transcript`, over
+/// Deliver `text` to a live TUI session exactly like `lupus transcript`, over
 /// the shared server's debug socket. Blocking, bounded by `timeout`.
 #[cfg(unix)]
 pub fn send_transcript_blocking(
@@ -240,7 +240,7 @@ pub fn send_transcript_blocking(
     while std::time::Instant::now() < deadline {
         line.clear();
         if reader.read_line(&mut line)? == 0 {
-            anyhow::bail!("jcode server closed the connection");
+            anyhow::bail!("lupus server closed the connection");
         }
         match serde_json::from_str::<jcode_base::protocol::ServerEvent>(line.trim()) {
             Ok(jcode_base::protocol::ServerEvent::Done { id: 1 }) => return Ok(()),
@@ -250,7 +250,7 @@ pub fn send_transcript_blocking(
             _ => {}
         }
     }
-    anyhow::bail!("timed out waiting for the jcode server")
+    anyhow::bail!("timed out waiting for the lupus server")
 }
 
 /// Report live push-to-talk state to a session's TUI (waveform, live text).

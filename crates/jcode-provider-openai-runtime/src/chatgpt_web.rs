@@ -99,11 +99,11 @@ impl ChatGptWebState {
         let status = jcode_base::browser::ensure_browser_ready_noninteractive()
             .await
             .context(
-                "ChatGPT web transport needs the Firefox Browser Agent Bridge. Run `jcode browser status`, start Firefox, and log in at chatgpt.com",
+                "ChatGPT web transport needs the Firefox Browser Agent Bridge. Run `lupus browser status`, start Firefox, and log in at chatgpt.com",
             )?;
         if !status.ready {
             anyhow::bail!(
-                "Firefox Browser Agent Bridge is not ready. Run `jcode browser status`, start Firefox, and log in at chatgpt.com"
+                "Firefox Browser Agent Bridge is not ready. Run `lupus browser status`, start Firefox, and log in at chatgpt.com"
             );
         }
 
@@ -621,9 +621,9 @@ fn build_web_prompt(
     system: &str,
 ) -> Result<String> {
     let mut prompt = String::new();
-    prompt.push_str("# Jcode system instructions\n\n");
+    prompt.push_str("# Lupus system instructions\n\n");
     prompt.push_str(system);
-    prompt.push_str("\n\n# Jcode tools available for this turn\n\n");
+    prompt.push_str("\n\n# Lupus tools available for this turn\n\n");
     prompt.push_str(&serde_json::to_string(tools)?);
     prompt.push_str("\n\n# Conversation data\n\n");
     prompt.push_str(
@@ -690,16 +690,16 @@ fn build_web_prompt(
     prompt.push_str(
         r#"
 
-# Mandatory Jcode web-transport protocol
+# Mandatory Lupus web-transport protocol
 
-Act as the assistant for the conversation above and obey the Jcode system instructions.
-You do not have native access to Jcode tools in this web transport. When a tool is needed,
+Act as the assistant for the conversation above and obey the Lupus system instructions.
+You do not have native access to Lupus tools in this web transport. When a tool is needed,
 request exactly one tool and stop by emitting this exact envelope with raw JSON and no code fence:
 
 <jcode_tool_call>{"name":"tool_name","input":{"argument":"value"}}</jcode_tool_call>
 
-The name must exactly match one of the advertised Jcode tools. Put every required field,
-including `intent` when its schema requires one, inside `input`. Jcode will execute the tool
+The name must exactly match one of the advertised Lupus tools. Put every required field,
+including `intent` when its schema requires one, inside `input`. Lupus will execute the tool
 and return its result in a later conversation turn. Never claim a tool ran unless its result is
 present above. If no tool is needed, answer normally and do not emit the envelope.
 "#,
@@ -757,7 +757,7 @@ async fn bridge_command(action: &str, params: Value) -> Result<Value> {
     let binary = jcode_base::browser::browser_binary_path();
     if !binary.exists() {
         anyhow::bail!(
-            "Browser bridge binary is not installed. Run `jcode browser setup` once, then log in at chatgpt.com in Firefox"
+            "Browser bridge binary is not installed. Run `lupus browser setup` once, then log in at chatgpt.com in Firefox"
         );
     }
 

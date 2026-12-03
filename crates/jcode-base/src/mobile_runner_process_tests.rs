@@ -1,4 +1,4 @@
-//! Only launches this test executable as an isolated synthetic child, never Jcode turns.
+//! Only launches this test executable as an isolated synthetic child, never Lupus turns.
 use super::*;
 use std::io::Write;
 use tokio::io::{AsyncBufReadExt, BufReader};

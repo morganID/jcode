@@ -85,7 +85,7 @@ async fn remote_management_login_fails_immediately_with_cli_hint() {
         .execute(json!({"action": "login", "server": "remote"}), context())
         .await
         .unwrap_err();
-    assert!(error.to_string().contains("jcode mcp login"));
+    assert!(error.to_string().contains("lupus mcp login"));
     assert!(error.to_string().contains("No browser was opened"));
 }
 
@@ -161,7 +161,7 @@ async fn remote_management_status_and_logout_use_local_store_only() {
         .execute(json!({"action": "status", "url": url}), context())
         .await
         .unwrap();
-    assert!(status.output.contains("jcode mcp login"));
+    assert!(status.output.contains("lupus mcp login"));
 }
 
 impl Drop for HttpServer {

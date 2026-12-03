@@ -140,7 +140,7 @@ impl CaptureStatus {
         fs::remove_file(&self.wake).is_ok()
     }
 
-    /// True while another process (e.g. `jcode companion` global push-to-talk)
+    /// True while another process (e.g. `lupus companion` global push-to-talk)
     /// holds a shared advisory lock on `dictation.lock` in the Jarvis runtime dir.
     pub(super) fn external_dictation_active(&self) -> bool {
         #[cfg(unix)]

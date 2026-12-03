@@ -41,7 +41,7 @@ Each output line begins with `SEARCH_SPEED ` and contains a JSON object. Duratio
 
 The regular fixture test checks that the typo scores positively, the absent query scores zero, and a three-session worker returns the expected complete hit set or no hits. The ignored benchmark additionally asserts exact metadata sizes, nonliteral rank evidence, correct score polarity for every session and sample, complete worker membership, first-result presence or absence, warm transcript absence, UI query state, no UI matches and no fuzzy worker started from key handling. Timings are only emitted after their associated assertions succeed.
 
-These are performance measurements, not runtime-daemon acceptance tests. They invoke the newly built test binary directly and do not depend on which long-lived Jcode daemon is active. They do not exercise terminal drawing, preview loading, remote SSH, real user histories, cold storage or transcript I/O in the worker matrix.
+These are performance measurements, not runtime-daemon acceptance tests. They invoke the newly built test binary directly and do not depend on which long-lived Lupus daemon is active. They do not exercise terminal drawing, preview loading, remote SSH, real user histories, cold storage or transcript I/O in the worker matrix.
 
 ## Recording a valid comparison
 

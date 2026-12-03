@@ -61,7 +61,7 @@ fn runtime_commands_preserve_an_old_bridge_rejection_without_retrying() {
             frame,
             ApiEvent::Error {
                 code: ErrorCode::UnknownRequest,
-                message: "Upgrade the runtime host with jcode server reload".into(),
+                message: "Upgrade the runtime host with lupus server reload".into(),
             },
             writer,
         );
@@ -73,7 +73,7 @@ fn runtime_commands_preserve_an_old_bridge_rejection_without_retrying() {
         error.kind,
         jcode_sdk::ErrorKind::Harness(ErrorCode::UnknownRequest)
     );
-    assert!(error.message.contains("jcode server reload"));
+    assert!(error.message.contains("lupus server reload"));
     assert_eq!(count.load(Ordering::SeqCst), 1);
 }
 

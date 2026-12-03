@@ -8,7 +8,7 @@ jcode --jarvis-always-on
 jcode --jarvis-always-on --jarvis-screen
 ```
 
-Neither ordinary Jcode nor `--jarvis` opens an always-on microphone. Settings do
+Neither ordinary Lupus nor `--jarvis` opens an always-on microphone. Settings do
 not enable listening by themselves. This variant is currently intended for a
 local, unlocked Linux graphical session. It is not a background startup service.
 
@@ -111,10 +111,10 @@ Agent turns are uncapped by default. Set `max_agent_turns_per_hour` to 1 through
 this cap. Finishing a partial utterance does not consume another turn. This does
 not establish a dollar limit or cap the tokens of an accepted coding task.
 Provider billing, rounding and provider-side retention policies remain external
-to Jcode.
+to Lupus.
 
 Audio and classifier work require configured Nari and Jev credentials/access.
-No model weights or voice clones are embedded in Jcode. The configured external
+No model weights or voice clones are embedded in Lupus. The configured external
 speech-output endpoint continues to supply spoken replies.
 
 ## Waybar capture indicator
@@ -167,7 +167,7 @@ not open a microphone or send audio anywhere.
 Replace `custom/jarvis-voice` in the module list with `waveform/jarvis` after
 installing the patched Waybar. Ordinary upstream Waybar can continue using the
 text-module example above. The native helper is backward-compatible with older
-5 Hz Jcode clients. New clients publish up to 20 measured samples per second,
+5 Hz Lupus clients. New clients publish up to 20 measured samples per second,
 retain at most 64 amplitudes, and publish only a 1 Hz heartbeat while paused.
 No transcripts are included. A capture/state transition is published immediately.
 The renderer stops animation when capture is off or its feed expires.

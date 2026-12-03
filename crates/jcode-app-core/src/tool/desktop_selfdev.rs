@@ -491,7 +491,7 @@ async fn run_command(root: &Path, spec: CommandSpec, timeout: u64) -> Result<Too
         .args(&spec.args)
         // The Desktop checkout's .cargo/config.toml supplies its own
         // metadata-neutral rustc wrapper. An inherited workspace wrapper (for
-        // example from Jcode's dev_cargo.sh) would be hashed into Desktop's
+        // example from Lupus's dev_cargo.sh) would be hashed into Desktop's
         // workspace crate metadata and split the hot-reload plugin ABI from
         // the running host, so never pass one through.
         .env_remove("RUSTC_WORKSPACE_WRAPPER")

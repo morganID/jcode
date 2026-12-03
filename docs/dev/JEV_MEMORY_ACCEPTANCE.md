@@ -115,7 +115,7 @@ also sends more memory content to the provider than an embedding shortlist.
 - The validated binary is **active on the shared daemon**. The initial
   `selfdev reload` attempt resolved an obsolete compile-time checkout, so the
   supported public fallback was used:
-  `jcode server promote 37eaf331c` followed by `jcode server reload` (no force).
+  `lupus server promote 37eaf331c` followed by `lupus server reload` (no force).
   After graceful handoff, both `selfdev status` and `server:info` reported
   `v0.85.40-dev (37eaf331c)`, and the shared-server symlink resolved to that
   immutable binary. This session continued across the handoff. The reloaded

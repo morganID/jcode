@@ -27,7 +27,7 @@ Key facts that trip people up:
   Grepping for `sk-ant-api` will miss an OAuth-only setup, and vice versa.
 - The **API key is usually in the app config dir, not an env var.** The canonical
   store is `~/.config/jcode/anthropic.env` (XDG `$XDG_CONFIG_HOME/jcode/anthropic.env`),
-  written by `jcode login --provider anthropic-api`. `printenv ANTHROPIC_API_KEY`
+  written by `lupus login --provider anthropic-api`. `printenv ANTHROPIC_API_KEY`
   returning nothing does **not** mean there is no key.
 - `~/.jcode/auth.json` holds **only OAuth accounts**, never the API key.
 - `claude` and `anthropic-api` are **different providers** with different
@@ -38,7 +38,7 @@ Key facts that trip people up:
 
 ```sh
 # The honest, normalized answer for every provider:
-jcode auth status --json
+lupus auth status --json
 ```
 
 Each provider entry reports `status`, `auth_kind` ("OAuth" vs "API key"),
@@ -84,17 +84,17 @@ To avoid presenting stale records as current fact, `format_record_label`
 stale record as "unknown, re-check", never as ground truth. Re-validate with:
 
 ```sh
-jcode auth-test --provider <id>
+lupus auth-test --provider <id>
 ```
 
 ## Quick decision tree for "is provider X authenticated?"
 
-1. Run `jcode auth status --json` and read the entry for the **specific** login
+1. Run `lupus auth status --json` and read the entry for the **specific** login
    provider id (`claude` vs `anthropic-api` are different!).
 2. If you must inspect files: OAuth → `~/.jcode/auth.json` (and external imports);
    API key → `ANTHROPIC_API_KEY` env or `~/.config/jcode/<provider>.env`.
 3. Ignore `auth-validation.json` verdicts older than 7 days (shown as `stale`);
-   re-run `jcode auth-test` instead.
+   re-run `lupus auth-test` instead.
 
 ## Importing credentials from other agent tools
 

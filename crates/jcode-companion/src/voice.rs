@@ -1,6 +1,6 @@
 //! Global push-to-talk without Jcode Desktop (Linux).
 //!
-//! Holding the Copilot key while a Jcode CLI terminal is focused records the
+//! Holding the Copilot key while a Lupus CLI terminal is focused records the
 //! microphone, transcribes through Nari, and sends the text to that session,
 //! exactly like Desktop's CLI capture. Opt-in: needs `[dictation]
 //! global_devices` (or the keyboards picked in Desktop, `[desktop.voice]
@@ -9,7 +9,7 @@
 //! When Jcode Desktop is running it shares the same routing registry
 //! (`$XDG_RUNTIME_DIR/jcode-global-voice-v1`), and the most recently focused
 //! eligible registrant wins a press. The companion registers as eligible only
-//! while a Jcode CLI window is focused, so Desktop keeps its own windows.
+//! while a Lupus CLI window is focused, so Desktop keeps its own windows.
 //!
 //! Never records without a visible indicator: a desktop notification is shown
 //! first, and recording is refused if it cannot be shown.
@@ -53,7 +53,7 @@ const JARVIS_POLL: Duration = Duration::from_millis(400);
 pub struct VoiceIndicators {
     /// Desktop notifications (`notify-send`).
     pub notifications: bool,
-    /// Live waveform in the focused Jcode CLI's status line.
+    /// Live waveform in the focused Lupus CLI's status line.
     pub waveform: bool,
     /// Bare Fn hold talks to the always-on Jarvis session.
     pub jarvis_fn_key: bool,
@@ -87,7 +87,7 @@ pub fn spawn(indicators: VoiceIndicators) {
     }
     if !indicators.notifications && !indicators.waveform {
         eprintln!(
-            "jcode companion: global voice off, it needs a visible indicator \
+            "lupus companion: global voice off, it needs a visible indicator \
              ([companion] voice_notifications or voice_waveform)"
         );
         return;
@@ -96,13 +96,13 @@ pub fn spawn(indicators: VoiceIndicators) {
         Ok(listener) => listener,
         Err(error) => {
             jcode_base::logging::warn(&format!("companion voice unavailable: {error}"));
-            eprintln!("jcode companion: global voice unavailable: {error}");
+            eprintln!("lupus companion: global voice unavailable: {error}");
             return;
         }
     };
     listener.set_fn_trigger_key(indicators.jarvis_fn_key, indicators.jarvis_key);
     eprintln!(
-        "jcode companion: global voice on {} device(s){}",
+        "lupus companion: global voice on {} device(s){}",
         devices.len(),
         if indicators.jarvis_fn_key {
             if indicators.jarvis_key == jcode_voice::global::hotkey::KEY_RIGHTSHIFT {
@@ -118,14 +118,14 @@ pub fn spawn(indicators: VoiceIndicators) {
         .name("jcode-companion-voice".into())
         .spawn(move || run(listener, indicators))
     {
-        eprintln!("jcode companion: cannot start global voice worker: {error}");
+        eprintln!("lupus companion: cannot start global voice worker: {error}");
     }
 }
 
 /// Which key started a capture. Each key's edges only end its own capture.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Source {
-    /// Copilot key, to the focused Jcode CLI.
+    /// Copilot key, to the focused Lupus CLI.
     Copilot,
     /// Fn key, to the always-on Jarvis session.
     JarvisFn,
@@ -169,7 +169,7 @@ fn run(mut listener: Listener, indicators: VoiceIndicators) {
                     let focus_changed = last_focus_token != Some(token);
                     last_focus_token = Some(token);
                     focused = Some(window.session_id);
-                    // Eligible and "focused" only while a Jcode CLI is in front, so a
+                    // Eligible and "focused" only while a Lupus CLI is in front, so a
                     // focused Desktop window wins its own presses.
                     listener.set_eligible(true);
                     match observed_at {
@@ -293,7 +293,7 @@ fn fn_tap(indicators: VoiceIndicators) {
             indicator.show("Jarvis: sending what it heard");
         }
         Err(error) => {
-            eprintln!("jcode companion: cannot wake Jarvis: {error:#}");
+            eprintln!("lupus companion: cannot wake Jarvis: {error:#}");
             indicator.show("Couldn't reach Jarvis");
         }
     }
@@ -311,7 +311,7 @@ fn ensure_jarvis_launching(launched: &mut Option<Instant>) -> bool {
         .clone();
     match crate::jarvis_launch::launch(&extra) {
         Ok(true) => {
-            eprintln!("jcode companion: opened an always-on Jarvis for Fn");
+            eprintln!("lupus companion: opened an always-on Jarvis for Fn");
             *launched = Some(Instant::now());
             true
         }
@@ -320,7 +320,7 @@ fn ensure_jarvis_launching(launched: &mut Option<Instant>) -> bool {
             false
         }
         Err(error) => {
-            eprintln!("jcode companion: cannot open Jarvis: {error:#}");
+            eprintln!("lupus companion: cannot open Jarvis: {error:#}");
             Indicator::new(true).show("Couldn't open Jarvis");
             false
         }
@@ -329,7 +329,7 @@ fn ensure_jarvis_launching(launched: &mut Option<Instant>) -> bool {
 
 fn start(source: Source, session: Option<String>, indicators: VoiceIndicators) -> Option<Capture> {
     if !block_on(jcode_voice::global::session::permitted()) {
-        eprintln!("jcode companion: voice denied by session check");
+        eprintln!("lupus companion: voice denied by session check");
         return None;
     }
     let Some(key) = jcode_voice::nari_api_key() else {
@@ -353,12 +353,12 @@ fn start(source: Source, session: Option<String>, indicators: VoiceIndicators) -
     let indicator = Indicator::new(indicators.notifications);
     let notified = indicators.notifications
         && indicator.show(match (source, session.is_some()) {
-            (Source::Copilot, _) => "Listening for Jcode…",
+            (Source::Copilot, _) => "Listening for Lupus…",
             (Source::JarvisFn, true) => "Listening for Jarvis…",
             (Source::JarvisFn, false) => "Opening Jarvis, listening…",
         });
     if !waveform_shown && !notified {
-        eprintln!("jcode companion: no visible voice indicator, not recording");
+        eprintln!("lupus companion: no visible voice indicator, not recording");
         return None;
     }
     let cancel = Arc::new(AtomicBool::new(false));
@@ -422,12 +422,12 @@ fn finish(mut capture: Capture) {
                             SEND_TIMEOUT,
                         ) {
                             Ok(()) => match capture.source {
-                                Source::Copilot => "Sent to Jcode".to_string(),
+                                Source::Copilot => "Sent to Lupus".to_string(),
                                 Source::JarvisFn => "Sent to Jarvis".to_string(),
                             },
                             Err(error) => {
-                                eprintln!("jcode companion: voice delivery failed: {error:#}");
-                                "Couldn't reach Jcode".to_string()
+                                eprintln!("lupus companion: voice delivery failed: {error:#}");
+                                "Couldn't reach Lupus".to_string()
                             }
                         }
                     }
@@ -440,7 +440,7 @@ fn finish(mut capture: Capture) {
             }
         })
     {
-        eprintln!("jcode companion: cannot start voice delivery worker: {error}");
+        eprintln!("lupus companion: cannot start voice delivery worker: {error}");
     }
 }
 
@@ -630,7 +630,7 @@ impl Indicator {
         }
         let mut id = self.id.lock().unwrap_or_else(|p| p.into_inner());
         let mut cmd = Command::new("notify-send");
-        cmd.args(["-a", "Jcode", "-p", "-u", "low", "Jcode voice", text]);
+        cmd.args(["-a", "Lupus", "-p", "-u", "low", "Lupus voice", text]);
         if let Some(previous) = id.as_deref() {
             cmd.args(["-r", previous]);
         }

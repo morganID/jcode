@@ -772,7 +772,7 @@ impl AuthStatus {
                     } else {
                         AuthCredentialSource::None
                     },
-                    "Jcode-managed Muse device login, separate from Muse CLI and pay-as-you-go keys".to_string(),
+                    "Lupus-managed Muse device login, separate from Muse CLI and pay-as-you-go keys".to_string(),
                     AuthExpiryConfidence::Unknown,
                     AuthRefreshSupport::Conditional,
                     AuthValidationMethod::PresenceCheck,
@@ -963,7 +963,7 @@ fn record_auth_probe_step(
 /// access tokens expire roughly hourly and the provider transparently
 /// refreshes them on the next request, so reporting `Expired` purely because
 /// the cached access token aged out makes a perfectly working provider look
-/// dead in `/login`, the header, onboarding, and `jcode auth status`.
+/// dead in `/login`, the header, onboarding, and `lupus auth status`.
 ///
 /// Only report `Expired` when the refresh token itself is missing or was
 /// already permanently rejected (revoked / `invalid_grant`), which is the case

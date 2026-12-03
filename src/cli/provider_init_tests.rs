@@ -301,9 +301,9 @@ fn test_init_provider_jcode_delegates_runtime_profile_to_wrapper() {
     let runtime = tokio::runtime::Runtime::new().expect("tokio runtime");
     let provider = runtime
         .block_on(init_provider(&ProviderChoice::Jcode, None))
-        .expect("init jcode provider");
+        .expect("init lupus provider");
 
-    // Display name is Jcode Subscription since b7b5977f8 (subscription_catalog::JCODE_PROVIDER_DISPLAY_NAME).
+    // Display name is Lupus Subscription since b7b5977f8 (subscription_catalog::JCODE_PROVIDER_DISPLAY_NAME).
     assert_eq!(
         provider.name(),
         crate::subscription_catalog::JCODE_PROVIDER_DISPLAY_NAME

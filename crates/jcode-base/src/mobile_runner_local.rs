@@ -1,5 +1,5 @@
 //! Delivers messages the phone sends to sessions that are running on this
-//! computer, without moving them to Jcode Cloud.
+//! computer, without moving them to Lupus Cloud.
 //!
 //! The daemon reports the sessions it currently holds to
 //! `/mobile/commands/claim-local` every few seconds. That report is what makes
@@ -9,7 +9,7 @@
 //! and the resulting transcript reaches the phone through mobile sync.
 //!
 //! Nothing here runs unless the user enabled mobile sync on this computer,
-//! and `jcode mobile messages off` turns delivery off again.
+//! and `lupus mobile messages off` turns delivery off again.
 
 use super::{ClaimResponse, MobileCommand, POLL_INTERVAL, events};
 use crate::mobile_sync;

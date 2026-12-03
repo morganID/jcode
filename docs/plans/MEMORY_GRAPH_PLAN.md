@@ -203,7 +203,7 @@ Next (high value, larger change):
 
 ## Update 2026-06-14 (rerank breakthrough, multi-agent)
 
-Benchmark-driven results (Sonnet judge, 28 judged queries, jcode self-dev corpus):
+Benchmark-driven results (Sonnet judge, 28 judged queries, lupus self-dev corpus):
 | Config       | recall@5 | recall@10 | precision@5 | MRR   |
 |--------------|----------|-----------|-------------|-------|
 | baseline (prod dense, 0.5 thr) | 0.000 | 0.000 | 0.000 | 0.000 |

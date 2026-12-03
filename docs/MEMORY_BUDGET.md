@@ -6,7 +6,7 @@ Updated: 2026-11-16
 This document defines the current memory regression budget for jcode.
 
 For live server triage and cause-specific remediation, see
-[Jcode Server Memory Incident Runbook](./MEMORY_INCIDENT_RUNBOOK.md).
+[Lupus Server Memory Incident Runbook](./MEMORY_INCIDENT_RUNBOOK.md).
 
 For idle-session cache reclamation, its configuration, measured RAM indicator,
 and retained-state boundaries, see [Session Hibernation](./SESSION_HIBERNATION.md).

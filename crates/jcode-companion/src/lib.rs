@@ -1,4 +1,4 @@
-//! `jcode companion`: the per-login helper for desktop-only effects.
+//! `lupus companion`: the per-login helper for desktop-only effects.
 //!
 //! The harness server and agent runtime stay free of screens, keyboards,
 //! microphones and lids. This process runs as the user, inside their graphical
@@ -9,7 +9,7 @@
 //! * `spawn_terminal`: new terminal windows in the user's session.
 //! * `power_activity`: the macOS/Windows lid-close override while agents work.
 //! * global voice: the Copilot-key push-to-talk listener (Linux), so voice
-//!   reaches a focused Jcode CLI even when Jcode Desktop is not open.
+//!   reaches a focused Lupus CLI even when Jcode Desktop is not open.
 //! * browser bridge: periodic auto-update, off the browser tool's hot path.
 //!
 //! Test with `justrust test -p jcode-companion`.

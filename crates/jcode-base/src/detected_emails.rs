@@ -1,6 +1,6 @@
 //! Email addresses other AI tools on this machine are signed in with.
 //!
-//! Onboarding offers these as one-click choices for the Jcode account email,
+//! Onboarding offers these as one-click choices for the Lupus account email,
 //! so most people never have to type one. Reading is strictly local and
 //! read-only: no credentials are imported, trusted, or sent anywhere, and
 //! only the email address leaves each file.
@@ -19,7 +19,7 @@ pub struct DetectedEmail {
 /// Emails from the coding-agent subscriptions on this machine, the same tools
 /// onboarding already offers to import logins from: Codex, Claude Code,
 /// Cursor (CLI and IDE), the Gemini CLI, and the Claude, ChatGPT, Gemini,
-/// Antigravity and Google logins Jcode itself stores. Deduplicated in that
+/// Antigravity and Google logins Lupus itself stores. Deduplicated in that
 /// order. Missing or unreadable files are skipped silently.
 pub fn detected_emails() -> Vec<DetectedEmail> {
     let home = |relative: &str| {
@@ -102,7 +102,7 @@ fn top_level_email(tokens: &Value) -> Option<String> {
     Some(tokens.get("email")?.as_str()?.to_string())
 }
 
-/// Every `email` in one of Jcode's multi-account stores, in saved order.
+/// Every `email` in one of Lupus's multi-account stores, in saved order.
 fn account_list_emails(store: &Value, list: &str) -> Vec<String> {
     store
         .get(list)

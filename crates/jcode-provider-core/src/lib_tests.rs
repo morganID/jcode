@@ -546,7 +546,7 @@ fn grok_build_route_selection_is_a_first_class_runtime() {
         provider: "Grok Build".to_string(),
         api_method: "grok-build-acp".to_string(),
         available: true,
-        detail: "Grok Build subscription via Jcode-managed ACP".to_string(),
+        detail: "Grok Build subscription via Lupus-managed ACP".to_string(),
         cheapness: None,
         usage: None,
     });

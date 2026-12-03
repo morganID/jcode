@@ -3,7 +3,7 @@
 //!
 //! Resolution order:
 //! 1. `JCODE_BROWSER` environment variable
-//! 2. The browser a previous `jcode browser setup` was completed for
+//! 2. The browser a previous `lupus browser setup` was completed for
 //! 3. The operating system's default web browser, when supported
 //! 4. The first supported browser that is installed
 //! 5. Firefox
@@ -47,7 +47,7 @@ impl DetectionSource {
         match self {
             DetectionSource::Requested => "requested explicitly",
             DetectionSource::EnvOverride => "set by JCODE_BROWSER",
-            DetectionSource::SavedPreference => "configured by a previous `jcode browser setup`",
+            DetectionSource::SavedPreference => "configured by a previous `lupus browser setup`",
             DetectionSource::SystemDefault => "your default browser",
             DetectionSource::Installed => "installed (your default browser is not supported)",
             DetectionSource::Fallback => "fallback (no supported browser detected)",

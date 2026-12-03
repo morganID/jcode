@@ -1,4 +1,4 @@
-//! Unified local-first and multi-tenant serverless primitives for Jcode.
+//! Unified local-first and multi-tenant serverless primitives for Lupus.
 //!
 //! Both local `jcode` and a hosted multi-tenant runtime share the exact same
 //! abstractions:

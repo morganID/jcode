@@ -1,4 +1,4 @@
-//! Client for `jcode companion`, the per-login helper that owns desktop-only
+//! Client for `lupus companion`, the per-login helper that owns desktop-only
 //! actions: opening URLs and files, spawning terminal windows, the lid-close
 //! override and global voice.
 //!
@@ -201,9 +201,9 @@ pub enum CompanionError {
 impl std::fmt::Display for CompanionError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Unavailable => f.write_str("jcode companion is not running"),
+            Self::Unavailable => f.write_str("lupus companion is not running"),
             Self::Failed(message) => f.write_str(message),
-            Self::Io(error) => write!(f, "jcode companion connection failed: {error}"),
+            Self::Io(error) => write!(f, "lupus companion connection failed: {error}"),
         }
     }
 }

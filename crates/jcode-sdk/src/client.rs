@@ -1,6 +1,6 @@
 //! Connected harness client: handshake, reply correlation, event streaming.
 //!
-//! Mirrors the TypeScript SDK's `JcodeClient` capability for capability. The
+//! Mirrors the TypeScript SDK's `LupusClient` capability for capability. The
 //! shapes differ where Rust and TS differ honestly (`Result` instead of
 //! throwing, channels instead of `EventEmitter`), but every method here has a
 //! counterpart there and vice versa; `parity.rs` enforces that.
@@ -186,7 +186,7 @@ impl Drop for EventStream {
     }
 }
 
-/// Discovery and buffering controls for [`JcodeClient::global_events`].
+/// Discovery and buffering controls for [`LupusClient::global_events`].
 #[derive(Debug, Clone, Copy)]
 pub struct GlobalEventsOptions {
     /// How often persisted sessions are rescanned. Zero performs one scan.

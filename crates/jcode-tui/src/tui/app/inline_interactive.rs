@@ -846,7 +846,7 @@ impl App {
             // from this computer's credentials, profiles, or model caches.
             return;
         }
-        // Jcode subscription routes are a complete, server-managed catalog.
+        // Lupus subscription routes are a complete, server-managed catalog.
         // Do not mix in locally configured Anthropic/OpenAI credentials merely
         // because a curated model also belongs to one of those upstreams.
         let provider_is_jcode_subscription = remote_provider_name.is_some_and(|name| {
@@ -869,7 +869,7 @@ impl App {
                     .eq_ignore_ascii_case(crate::subscription_catalog::JCODE_ROUTE_API_METHOD)
             });
         if poisoned_by_jcode_subscription {
-            // Version 1 could turn a mixed provider catalog into all-Jcode rows
+            // Version 1 could turn a mixed provider catalog into all-Lupus rows
             // after seeing just one managed subscription route. Rebuild ordinary
             // routes from the names catalog, then append only the current tier's
             // actual subscription entitlements.
@@ -942,7 +942,7 @@ impl App {
             }
         }
         // Detailed provider hydration describes ordinary configured routes. A
-        // signed-in Jcode subscriber still needs the managed route for each
+        // signed-in Lupus subscriber still needs the managed route for each
         // entitled curated model alongside those Anthropic/OpenAI/etc. rows.
         // The curated client catalog is versioned with the backend and is the
         // authority for managed subscription entitlements. Do not hide newly
@@ -2939,7 +2939,7 @@ impl App {
         };
         let ResumeTarget::JcodeSession { session_id } = resolved else {
             self.push_display_message(DisplayMessage::error(
-                "Claude takeover did not produce a Jcode session.",
+                "Claude takeover did not produce a Lupus session.",
             ));
             return false;
         };

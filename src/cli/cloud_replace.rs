@@ -12,7 +12,7 @@ pub(super) fn run(target: &Target, yes: bool, dry_run: bool, json: bool) -> Resu
     target.preflight(&host)?;
     target
         .run_remote(&host, &["cloud", "replace-receive", "--help"], None)
-        .context("cloud host needs a jcode version supporting cloud replace")?;
+        .context("cloud host needs a lupus version supporting cloud replace")?;
     let stage = tempfile::tempdir()?;
     let id = format!("replace-{}", uuid::Uuid::new_v4());
     let mut repo = prepare_repo_snapshot(&std::env::current_dir()?, &id, stage.path())?
@@ -89,7 +89,7 @@ fn reject_lease(root: &Path, lease: &storage::SessionLease) -> Result<()> {
         }
     {
         bail!(
-            "repository is owned by cloud session {}; inactivity does not release its unreturned work. On the source machine run `jcode cloud return --session {} --refs-only`, then retry replacement. This preserves cloud work as Git refs without changing your local checkout and permanently fences the old cloud owner. If return was interrupted, rerun the same command to finish recovery; do not delete the lease",
+            "repository is owned by cloud session {}; inactivity does not release its unreturned work. On the source machine run `lupus cloud return --session {} --refs-only`, then retry replacement. This preserves cloud work as Git refs without changing your local checkout and permanently fences the old cloud owner. If return was interrupted, rerun the same command to finish recovery; do not delete the lease",
             lease.session_id,
             lease.session_id
         );
@@ -208,7 +208,7 @@ fn validate_destination(root: &Path) -> Result<()> {
         .flatten()
     {
         if resolved_path(&protected)?.starts_with(&resolved) {
-            bail!("cannot replace a home or Jcode state directory, or one of its ancestors");
+            bail!("cannot replace a home or Lupus state directory, or one of its ancestors");
         }
     }
     Ok(())
@@ -399,7 +399,7 @@ mod tests {
         assert!(reject_lease(root, &lease).is_ok());
         lease.away_host = Some("return-pending".into());
         let error = reject_lease(root, &lease).unwrap_err().to_string();
-        assert!(error.contains("jcode cloud return --session another-session --refs-only"));
+        assert!(error.contains("lupus cloud return --session another-session --refs-only"));
         assert!(error.contains("do not delete the lease"));
         lease.away_host = Some("returned-complete".into());
         assert!(reject_lease(root, &lease).is_ok());

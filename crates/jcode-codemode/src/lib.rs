@@ -1,4 +1,4 @@
-//! Embedded QuickJS sandbox for Jcode's opt-in Codemode.
+//! Embedded QuickJS sandbox for Lupus's opt-in Codemode.
 //!
 //! Codemode lets the model write a short JavaScript program that orchestrates
 //! harness tool calls (built-in tools and MCP tools alike) instead of issuing

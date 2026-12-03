@@ -1,12 +1,12 @@
-//! Managed Jcode Cloud machine: the VM that comes with a Jcode subscription.
+//! Managed Lupus Cloud machine: the VM that comes with a Lupus subscription.
 //!
-//! The account's machine lives in Jcode's AWS account and is created, woken,
-//! and authorized by the Jcode API (`/v1/cloud/host/*`) using only the Jcode
+//! The account's machine lives in Lupus's AWS account and is created, woken,
+//! and authorized by the Lupus API (`/v1/cloud/host/*`) using only the Lupus
 //! account key. Its root disk is an encrypted EBS volume that survives sleep,
 //! so repos, sessions, and tools persist between connections.
 //!
 //! SSH reaches it through a private config (`~/.jcode/cloud/ssh_config`) whose
-//! `ProxyCommand` is `jcode cloud proxy`. Each SSH connection therefore asks the
+//! `ProxyCommand` is `lupus cloud proxy`. Each SSH connection therefore asks the
 //! API to wake the machine (if needed) and authorize this client's key for one
 //! login, writes the host keys the control plane pinned at first boot, then
 //! relays the TCP stream. Nothing touches the user's own `~/.ssh`.
@@ -28,7 +28,7 @@ pub(crate) fn is_managed(host: &str) -> bool {
     host == HOST
 }
 
-/// Whether this machine is signed in to a Jcode account, which entitles it to
+/// Whether this machine is signed in to a Lupus account, which entitles it to
 /// try the managed machine.
 pub(crate) fn account_available() -> bool {
     crate::subscription_catalog::configured_api_key().is_some_and(|k| !k.trim().is_empty())
@@ -76,10 +76,10 @@ pub(crate) fn ssh_args() -> Result<Vec<String>> {
             .arg(&key)
             .stdin(std::process::Stdio::null())
             .output()
-            .context("ssh-keygen is required for Jcode Cloud")?;
+            .context("ssh-keygen is required for Lupus Cloud")?;
         if !output.status.success() {
             bail!(
-                "could not create the Jcode Cloud client key: {}",
+                "could not create the Lupus Cloud client key: {}",
                 String::from_utf8_lossy(&output.stderr).trim()
             );
         }
@@ -265,7 +265,7 @@ fn request(method: &str, path: &str, body: Option<serde_json::Value>) -> Result<
 /// Building a client loads the system certificate store, which is a few
 /// hundred file opens. `connect` polls every [`POLL_INTERVAL`] for up to
 /// [`PROVISION_DEADLINE`], so a client per request made every waiting
-/// `jcode cloud proxy` re-read the whole store on each poll. Must be called
+/// `lupus cloud proxy` re-read the whole store on each poll. Must be called
 /// off the async runtime, like every use of the blocking client.
 fn api_client() -> Result<&'static reqwest::blocking::Client> {
     static CLIENT: std::sync::OnceLock<reqwest::blocking::Client> = std::sync::OnceLock::new();
@@ -300,15 +300,15 @@ pub(super) fn request_json<T: serde::de::DeserializeOwned + Send>(
         }
         let response = req
             .send()
-            .context("could not reach Jcode Cloud (check your network or DNS connection)")?;
+            .context("could not reach Lupus Cloud (check your network or DNS connection)")?;
         let status = response.status();
         let text = response.text()?;
         if status.is_success() {
-            return serde_json::from_str(&text).context("unexpected Jcode Cloud reply");
+            return serde_json::from_str(&text).context("unexpected Lupus Cloud reply");
         }
         let message = match serde_json::from_str::<ErrorReply>(&text) {
             Ok(reply) => describe_error(status.as_u16(), &reply.error.code, &reply.error.message),
-            Err(_) => format!("Jcode Cloud request failed (HTTP {status})"),
+            Err(_) => format!("Lupus Cloud request failed (HTTP {status})"),
         };
         bail!(message)
     })
@@ -378,13 +378,13 @@ fn connect_unless(progress: &mut dyn FnMut(&str), abandoned: &dyn Fn() -> bool) 
         let message = reply
             .message
             .clone()
-            .unwrap_or_else(|| format!("Jcode Cloud machine is {}…", reply.state));
+            .unwrap_or_else(|| format!("Lupus Cloud machine is {}…", reply.state));
         if message != last {
             progress(&message);
             last = message;
         }
         if Instant::now() >= deadline {
-            bail!("Jcode Cloud machine did not become ready in time. Retry to keep waiting.");
+            bail!("Lupus Cloud machine did not become ready in time. Retry to keep waiting.");
         }
         if abandoned() {
             bail!("the SSH client that asked for this connection is gone");
@@ -411,18 +411,18 @@ fn validated_host_keys(reply: &Reply) -> Result<Vec<String>> {
         .cloned()
         .collect();
     if keys.is_empty() {
-        bail!("Jcode Cloud did not provide verified host keys");
+        bail!("Lupus Cloud did not provide verified host keys");
     }
     Ok(keys)
 }
 
-/// `jcode cloud proxy`: SSH `ProxyCommand`. Authorizes this connection, pins
+/// `lupus cloud proxy`: SSH `ProxyCommand`. Authorizes this connection, pins
 /// host keys, then relays stdin/stdout to the machine's SSH port. Diagnostics
 /// go to stderr only, since stdout is the SSH wire.
 pub(crate) fn run_proxy() -> Result<()> {
     let abandoned = ssh_parent_watch();
     let reply = connect_unless(
-        &mut |message| eprintln!("[jcode cloud] {message}"),
+        &mut |message| eprintln!("[lupus cloud] {message}"),
         &abandoned,
     )?;
     relay_proxy(&reply, HOST, &known_hosts_path()?)
@@ -458,14 +458,14 @@ pub(super) fn relay_proxy(reply: &Reply, host: &str, known_hosts: &std::path::Pa
         .address
         .as_deref()
         .and_then(|a| a.parse().ok())
-        .context("Jcode Cloud returned an invalid host address")?;
+        .context("Lupus Cloud returned an invalid host address")?;
     let keys = validated_host_keys(reply)?;
     let known: String = keys.iter().map(|k| format!("{host} {k}\n")).collect();
     write_private(known_hosts, &known)?;
     let addr = std::net::SocketAddr::new(address, reply.port.unwrap_or(22));
     let stream =
         off_runtime(|| std::net::TcpStream::connect_timeout(&addr, Duration::from_secs(20)))
-            .with_context(|| format!("connect to the Jcode Cloud machine at {addr}"))?;
+            .with_context(|| format!("connect to the Lupus Cloud machine at {addr}"))?;
     stream.set_nodelay(true).ok();
     let mut upstream_read = stream.try_clone()?;
     let mut upstream_write = stream;
@@ -755,7 +755,7 @@ if [ -x "$managed_updater" ]; then
   # Never let a client preflight silently replace a dev/pinned runtime, even
   # when this client's release number is newer or a fallback upload was built.
   [ -z "$development_candidate" ] || {{
-    echo '[cloud prepare] this host has managed runtime policy; explicitly select a compatible package with jcode cloud runtime push --artifact PATH' >&2
+    echo '[cloud prepare] this host has managed runtime policy; explicitly select a compatible package with lupus cloud runtime push --artifact PATH' >&2
     exit 1
   }}
   if ! capable "$cli" || ! capable "$backend"; then
@@ -765,7 +765,7 @@ if [ -x "$managed_updater" ]; then
     }}
   fi
   capable "$cli" && capable "$backend" || {{
-    echo '[cloud prepare] selected cloud runtime lacks required handoff capabilities; use jcode cloud runtime push --artifact PATH or explicitly change its runtime policy' >&2
+    echo '[cloud prepare] selected cloud runtime lacks required handoff capabilities; use lupus cloud runtime push --artifact PATH or explicitly change its runtime policy' >&2
     exit 1
   }}
 elif ! capable "$cli" || ! capable "$backend" || {{ [ -n "$want" ] && {{ ! version_at_least "$cli" || ! version_at_least "$backend"; }}; }} || [ "${{JCODE_CLOUD_FORCE_UPGRADE:-}}" = 1 ]; then
@@ -881,9 +881,9 @@ stage_timing final_verification
     )
 }
 
-/// Summary line for `jcode cloud machine`.
+/// Summary line for `lupus cloud machine`.
 pub(crate) fn describe(reply: &Reply) -> String {
-    let mut text = format!("Jcode Cloud machine `{HOST}`: {}", reply.state);
+    let mut text = format!("Lupus Cloud machine `{HOST}`: {}", reply.state);
     if let Some(usage) = &reply.usage
         && usage.allowance_seconds > 0
     {
@@ -936,13 +936,13 @@ mod tests {
         use crate::subscription_catalog as catalog;
         let expired = describe_error(401, "unauthorized", "revoked");
         assert!(expired.starts_with(catalog::CLOUD_SIGN_IN_EXPIRED));
-        assert!(expired.contains("`jcode account login`"));
+        assert!(expired.contains("`lupus account login`"));
         let unpaid = describe_error(402, "cloud_not_entitled", "");
         assert!(unpaid.starts_with(catalog::CLOUD_NOT_ENTITLED));
         assert!(unpaid.contains(catalog::JCODE_PRICING_URL));
         let signed_out = catalog::cloud_account_required_message();
         assert!(signed_out.starts_with(catalog::CLOUD_ACCOUNT_REQUIRED));
-        assert!(signed_out.contains("`jcode account login`"));
+        assert!(signed_out.contains("`lupus account login`"));
         assert_eq!(describe_error(409, "busy", "try later"), "try later");
     }
 

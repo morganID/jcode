@@ -1,4 +1,4 @@
-//! `jcode-serverless-tui`: Terminal operator dashboard for the Jcode Serverless Runtime.
+//! `jcode-serverless-tui`: Terminal operator dashboard for the Lupus Serverless Runtime.
 //!
 //! Mirrors `jr-ops-tui` and `jcode-telemetry-dashboard` in layout, keybindings,
 //! rounded panels, tabbed titles, and `jcode-tui-style` palette.
@@ -27,7 +27,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use widgets::*;
 
-const HELP: &str = "Jcode Serverless Runtime Dashboard (jcode-serverless-tui)
+const HELP: &str = "Lupus Serverless Runtime Dashboard (jcode-serverless-tui)
 
   jcode-serverless-tui [--gateway URL]   live dashboard (default http://127.0.0.1:8788)
   jcode-serverless-tui --demo            run with realistic demo telemetry
@@ -451,7 +451,7 @@ fn render_header(frame: &mut Frame, area: Rect, state: &DashboardState) {
         .border_style(Style::default().fg(BORDER))
         .title(Line::from(vec![
             s(" ", BORDER),
-            bold("Jcode Serverless Runtime", HEADER),
+            bold("Lupus Serverless Runtime", HEADER),
             s(" ", BORDER),
         ]));
     let inner = block.inner(area);
@@ -1110,7 +1110,7 @@ mod tests {
         let view = View::default();
 
         let wide = dump(&view, &state, 120, 34);
-        assert!(wide.contains("Jcode Serverless Runtime"));
+        assert!(wide.contains("Lupus Serverless Runtime"));
         assert!(wide.contains("Workers"));
         assert!(wide.contains("Turns"));
         assert!(wide.contains("AWS Host"));

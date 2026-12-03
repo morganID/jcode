@@ -75,13 +75,13 @@ impl NativeSshKey {
         })
     }
 
-    /// `ssh-ed25519 AAAA... comment`, for authorized_keys or Jcode Cloud.
+    /// `ssh-ed25519 AAAA... comment`, for authorized_keys or Lupus Cloud.
     pub fn public_openssh(&self) -> &str {
         &self.public_openssh
     }
 }
 
-/// How [`JcodeClient::connect_native_ssh`] reaches a host.
+/// How [`LupusClient::connect_native_ssh`] reaches a host.
 #[derive(Debug, Clone)]
 pub struct NativeSshOptions {
     pub address: std::net::IpAddr,

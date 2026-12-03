@@ -1887,7 +1887,7 @@ impl App {
             .unwrap_or(false)
     }
 
-    /// Spawn a brand-new jcode session in a new terminal window.
+    /// Spawn a brand-new lupus session in a new terminal window.
     pub(crate) fn handle_new_terminal_hotkey(&mut self) {
         if super::commands_dispatch::ssh_local_action_blocked(self, "Opening a sibling terminal") {
             return;

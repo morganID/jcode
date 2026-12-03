@@ -599,7 +599,7 @@ impl Tool for McpManagementTool {
     }
 
     fn description(&self) -> &str {
-        "Search and call MCP (Model Context Protocol) tools, or manage servers. Search returns tool names and input schemas. Interactive OAuth login is CLI-only: `jcode mcp login <configured-server>`."
+        "Search and call MCP (Model Context Protocol) tools, or manage servers. Search returns tool names and input schemas. Interactive OAuth login is CLI-only: `lupus mcp login <configured-server>`."
     }
 
     fn parameters_schema(&self) -> Value {
@@ -702,7 +702,7 @@ impl Tool for McpManagementTool {
             "reload" => self.reload_config(&ctx.session_id).await,
             "status" | "logout" => self.oauth_action(params).await,
             "login" => anyhow::bail!(
-                "Interactive MCP OAuth login is CLI-only. Run `jcode mcp login <configured-server>` in a terminal (add --no-browser to print the authorization URL). No browser was opened."
+                "Interactive MCP OAuth login is CLI-only. Run `lupus mcp login <configured-server>` in a terminal (add --no-browser to print the authorization URL). No browser was opened."
             ),
             _ => Ok(ToolOutput::new(format!(
                 "Unknown action: {}. Use 'search', 'call', 'list', 'connect', 'disconnect', 'reload', 'status', or 'logout'.",
@@ -800,7 +800,7 @@ impl McpManagementTool {
         } else if crate::mcp::oauth::status(url)?.logged_in {
             "OAuth credentials stored (not a connection or token-validity check)"
         } else {
-            "No OAuth credentials stored. To sign in, run `jcode mcp login <configured-server>` in a terminal."
+            "No OAuth credentials stored. To sign in, run `lupus mcp login <configured-server>` in a terminal."
         };
         Ok(ToolOutput::new(status).with_title("MCP: OAuth status"))
     }
@@ -1001,7 +1001,7 @@ impl McpManagementTool {
                         .any(|key| key.eq_ignore_ascii_case("authorization"))
                 {
                     format!(
-                        "\nIf authentication is required, configure this server and run `jcode mcp login {server_name}` in a terminal, then reconnect. Login never runs automatically."
+                        "\nIf authentication is required, configure this server and run `lupus mcp login {server_name}` in a terminal, then reconnect. Login never runs automatically."
                     )
                 } else {
                     String::new()

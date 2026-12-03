@@ -302,7 +302,7 @@ mod tests {
         let player = SpeechPlayer::with_http(&endpoint, "piper-jarvis", "jarvis", None).unwrap();
         player
             .enqueue(
-                "Jarvis is online. This reply is generated locally through Jcode's speech API.",
+                "Jarvis is online. This reply is generated locally through Lupus's speech API.",
             )
             .unwrap();
         let start = Instant::now();

@@ -12,7 +12,7 @@ impl crate::tool::Tool for AccountAwareTool {
         if self.0.load(Ordering::SeqCst) {
             "Subscription verified. Spend shared cloud credits to compile."
         } else {
-            "Subscribe to Jcode and sign in to compile remotely."
+            "Subscribe to Lupus and sign in to compile remotely."
         }
     }
     fn parameters_schema(&self) -> serde_json::Value {

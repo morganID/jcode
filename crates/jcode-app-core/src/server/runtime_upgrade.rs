@@ -125,10 +125,10 @@ async fn probe_version(path: &Path) -> Result<String> {
             "candidate version probe failed"
         );
         let report: serde_json::Value =
-            serde_json::from_slice(&bytes).context("not a jcode version report")?;
+            serde_json::from_slice(&bytes).context("not a lupus version report")?;
         ensure!(
             report.get("git_hash").and_then(|v| v.as_str()).is_some(),
-            "not a jcode version report"
+            "not a lupus version report"
         );
         Ok::<_, anyhow::Error>(
             report

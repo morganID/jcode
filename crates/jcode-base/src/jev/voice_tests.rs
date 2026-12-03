@@ -120,7 +120,7 @@ async fn voice_typesafe_errors_never_retry_or_return_a_partial_report() {
 #[tokio::test]
 async fn voice_direct_transport_preserves_typed_state_and_never_sends_openrouter_headers() {
     use crate::voice_intent::{QuickAction, VoiceIntent, classify_with_client, describe_questions};
-    let transcript = "Start a new Jcode conversation";
+    let transcript = "Start a new Lupus conversation";
     let answers: Map<String, Value> = describe_questions(transcript, &[])
         .unwrap()
         .into_iter()

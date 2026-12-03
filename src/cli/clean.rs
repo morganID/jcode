@@ -1,4 +1,4 @@
-//! `jcode clean` — delete generated state to reclaim disk space.
+//! `lupus clean` — delete generated state to reclaim disk space.
 //!
 //! Sessions, their metadata index, caches and logs all live under the jcode
 //! home (`$JCODE_HOME` or `~/.jcode`). None of it is source of truth: sessions
@@ -151,7 +151,7 @@ pub(crate) fn run(
     }
 
     // With no explicit selection, clean everything: that is what a bare
-    // `jcode clean` is expected to do.
+    // `lupus clean` is expected to do.
     let explicit = sessions || cache || logs;
     let (sessions, cache, logs) = if all || !explicit {
         (true, true, true)

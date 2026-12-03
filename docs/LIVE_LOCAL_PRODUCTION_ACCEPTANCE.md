@@ -8,7 +8,7 @@ Current debug-created sessions are marked `is_debug=true`, and ordinary mobile s
 
 ## Activation gate
 
-`prepare` may run before backend activation. It creates an `IsolatedTest` memory-scope session using `~/.local/bin/jcode debug create_session:<private-directory>/workspace` and performs one minimal local inference to verify that test session. The `wire` and `warm` steps then prepare the normal session used for real uploader acceptance. Its provider/model is inherited from the daemon. The warm reply must exactly match its unique token. If inheritance selects an unavailable model, inspect `debug --session ID state` and adjust **only this dedicated session** with `set_provider:...` / `set_model:...`. Do not alter the daemon defaults or any existing user session.
+`prepare` may run before backend activation. It creates an `IsolatedTest` memory-scope session using `~/.local/bin/lupus debug create_session:<private-directory>/workspace` and performs one minimal local inference to verify that test session. The `wire` and `warm` steps then prepare the normal session used for real uploader acceptance. Its provider/model is inherited from the daemon. The warm reply must exactly match its unique token. If inheritance selects an unavailable model, inspect `debug --session ID state` and adjust **only this dedicated session** with `set_provider:...` / `set_model:...`. Do not alter the daemon defaults or any existing user session.
 
 If a warm attempt failed, after adjusting only that dedicated provider/model run `node scripts/accept_live_local_message.mjs warm "$D"` to recover the `created` checkpoint. This does not enqueue a production command.
 
@@ -22,7 +22,7 @@ node scripts/accept_live_local_message.mjs wire "$D"
 node scripts/accept_live_local_message.mjs warm "$D"
 ```
 
-Create `$D/auth.json` privately with mode `0600`, containing `{"api_base":"https://api.jcode.sh/v1","api_key":"OWN_ACCOUNT_CREDENTIAL"}`. Never paste or print the credential. For the existing account's owner-only Jcode env file, this Node snippet copies only the needed fields without printing them or executing shell config:
+Create `$D/auth.json` privately with mode `0600`, containing `{"api_base":"https://api.jcode.sh/v1","api_key":"OWN_ACCOUNT_CREDENTIAL"}`. Never paste or print the credential. For the existing account's owner-only Lupus env file, this Node snippet copies only the needed fields without printing them or executing shell config:
 
 ```sh
 node --input-type=module - "$D" <<'NODE'

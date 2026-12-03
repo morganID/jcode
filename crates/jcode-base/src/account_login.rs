@@ -42,19 +42,19 @@ impl AccountLoginError {
 impl fmt::Display for AccountLoginError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Offline => f.write_str("Unable to reach the Jcode account service. Try again."),
+            Self::Offline => f.write_str("Unable to reach the Lupus account service. Try again."),
             Self::Unauthorized => {
-                f.write_str("The Jcode account credential has expired or was revoked.")
+                f.write_str("The Lupus account credential has expired or was revoked.")
             }
-            Self::Denied => f.write_str("Jcode account sign-in was denied."),
+            Self::Denied => f.write_str("Lupus account sign-in was denied."),
             Self::UnsupportedBackend => {
-                f.write_str("This Jcode account service does not support browser device sign-in.")
+                f.write_str("This Lupus account service does not support browser device sign-in.")
             }
-            Self::Http { status } => write!(f, "Jcode account service returned HTTP {status}."),
+            Self::Http { status } => write!(f, "Lupus account service returned HTTP {status}."),
             Self::InvalidResponse => {
-                f.write_str("The Jcode account service returned an invalid response.")
+                f.write_str("The Lupus account service returned an invalid response.")
             }
-            Self::Storage => f.write_str("Could not securely save the Jcode account credential."),
+            Self::Storage => f.write_str("Could not securely save the Lupus account credential."),
         }
     }
 }
@@ -366,7 +366,7 @@ pub async fn verify_email(
     )
 }
 
-/// Save to the existing owner-only Jcode credential store. This performs local
+/// Save to the existing owner-only Lupus credential store. This performs local
 /// filesystem I/O, so GUI callers should use their background executor. Does not
 /// select a provider, modify runtime routing, or change any billing settings.
 pub fn save(approved: &ApprovedLogin) -> Result<(), AccountLoginError> {

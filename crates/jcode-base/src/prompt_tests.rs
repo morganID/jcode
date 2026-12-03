@@ -49,7 +49,7 @@ fn test_skill_prompt_integration() {
 
     // The prompt should contain our default system prompt
     // Identity line reworded in 24838926e ("docs: refine base agent guidance").
-    assert!(prompt.contains("You are Jcode."));
+    assert!(prompt.contains("You are Lupus"));
 
     // The prompt should contain the skill prompt
     assert!(prompt.contains(skill_prompt));
@@ -294,7 +294,7 @@ fn test_session_context_includes_time_timezone_and_system_info() {
     assert!(context.contains("Timezone: "));
     assert!(context.contains("OS: "));
     assert!(context.contains("Architecture: "));
-    assert!(context.contains("Jcode version: "));
+    assert!(context.contains("Lupus version: "));
     assert!(!context.contains("Working directory: "));
     assert!(!context.contains("Git:"));
 }
@@ -519,13 +519,13 @@ fn test_non_selfdev_prompt_leaves_selfdev_guidance_to_the_tool_schema() {
     let prompt = build_system_prompt(None, &[]);
     assert!(!prompt.contains("Self-Development Access"));
     assert!(!prompt.contains("You have access to the `selfdev` tool in all sessions"));
-    assert!(!prompt.contains("You are working on the jcode codebase itself."));
+    assert!(!prompt.contains("You are working on the Lupus codebase itself."));
 }
 
 #[test]
 fn test_selfdev_prompt_uses_full_selfdev_instructions() {
     let prompt = build_system_prompt_with_selfdev(None, &[], true);
-    assert!(prompt.contains("You are working on the jcode codebase itself."));
+    assert!(prompt.contains("You are working on the Lupus codebase itself."));
     assert!(prompt.contains("launched from the TUI/root jcode context"));
     assert!(prompt.contains("selfdev build target=tui"));
     assert!(!prompt.contains("Self-Development Access"));
@@ -649,7 +649,7 @@ fn project_system_prompt_file_replaces_default_base_prompt() {
 
     let (prompt, _info) = build_system_prompt_full(None, &[], false, None, Some(&dir));
     assert!(prompt.contains("You are a custom agent."));
-    assert!(!prompt.contains("Jcode is open source"));
+    assert!(!prompt.contains("Lupus is open source"));
 
     // Empty override falls back to the built-in default.
     std::fs::write(jcode_dir.join("system-prompt.md"), "   \n").unwrap();
@@ -684,7 +684,7 @@ fn desktop_prompt_auto_detects_and_overrides_cli_in_full_and_split_modes() {
                 assert!(prompt.contains(DESKTOP_SELFDEV_MODE_PROMPT));
                 assert!(!prompt.contains("# Self-Development Mode"));
                 assert!(!prompt.contains("selfdev build target=tui"));
-                assert!(!prompt.contains("You are working on the jcode codebase itself."));
+                assert!(!prompt.contains("You are working on the Lupus codebase itself."));
             }
             assert!(
                 !split

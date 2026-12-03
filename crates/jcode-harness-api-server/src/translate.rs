@@ -430,7 +430,7 @@ impl BridgeState {
                 return Self::error_reply(
                     api_id,
                     ErrorCode::UnknownRequest,
-                    "The connected daemon does not support structured commands. Updating Desktop alone does not replace a running daemon. When active work has finished, update Jcode on the runtime host, then run `jcode server reload` for a state-preserving upgrade and reconnect Desktop. Do not stop or kill the daemon while sessions are active.",
+                    "The connected daemon does not support structured commands. Updating Desktop alone does not replace a running daemon. When active work has finished, update Lupus on the runtime host, then run `lupus server reload` for a state-preserving upgrade and reconnect Desktop. Do not stop or kill the daemon while sessions are active.",
                 );
             }
             let parsed = serde_json::from_value::<jcode_harness_api::ApiRequest>(request.clone());
@@ -2989,7 +2989,7 @@ impl BridgeState {
             .as_millis() as u64
     }
 
-    /// Jcode home for a todo-state request, rejecting ids unsafe for a path.
+    /// Lupus home for a todo-state request, rejecting ids unsafe for a path.
     fn todo_home(session_id: &str) -> Result<std::path::PathBuf, (ErrorCode, String)> {
         if !jcode_todo_policy::store::is_safe_session_id(session_id) {
             return Err((ErrorCode::InvalidRequest, "invalid session_id".to_string()));

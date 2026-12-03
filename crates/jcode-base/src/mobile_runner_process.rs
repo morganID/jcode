@@ -63,7 +63,7 @@ pub(super) async fn run(
 ) -> Result<String> {
     let marker = BusyMarker(marker);
     command.kill_on_drop(true);
-    let mut child = command.spawn().context("starting jcode run")?;
+    let mut child = command.spawn().context("starting lupus run")?;
     let stdout = child.stdout.take().context("no stdout")?;
     let stderr = child.stderr.take().context("no stderr")?;
     marker.touch();
@@ -82,15 +82,15 @@ pub(super) async fn run(
             };
             let (session, tail, status) =
                 tokio::try_join!(read_stdout, stderr_tail(stderr), async {
-                    child.wait().await.context("waiting for jcode run")
+                    child.wait().await.context("waiting for lupus run")
                 },)?;
             anyhow::ensure!(
                 status.success(),
-                "jcode run failed ({}): {}",
+                "lupus run failed ({}): {}",
                 status,
                 tail.trim()
             );
-            session.context("jcode run did not report a session id")
+            session.context("lupus run did not report a session id")
         };
         let deadline = tokio::time::timeout(timeout, output);
         tokio::pin!(deadline);

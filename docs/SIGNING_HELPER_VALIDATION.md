@@ -2,7 +2,7 @@
 
 This dedicated, dispatch-only workflow validates the standalone
 `1jehuang/justrust` helper at `17c344f2e83f836598b82715950497c0879aa713`.
-The existing Jcode signing/notarization run `40628778548` passed, but is not
+The existing Lupus signing/notarization run `40628778548` passed, but is not
 proof that this standalone helper executed on macOS. This lane supplies that
 separate evidence only after its protected run succeeds.
 
@@ -26,7 +26,7 @@ the job. Earlier steps in that job have no signing credential environment.
 
 ## Evidence and boundaries
 
-Before credentials, the ARM64 macOS runner checks out exact Jcode source and the
+Before credentials, the ARM64 macOS runner checks out exact Lupus source and the
 sparse, pinned helper source, runs the helper's 17 Python tests and the local
 credential-free fixtures, and compiles fixed C source using `/usr/bin/clang`.
 The unsigned executable prints `jcode-signing-helper-native-ok`. Its trusted
@@ -75,7 +75,7 @@ not substitute for the coordinator-reviewed protected macOS execution.
 
 ## Recorded native acceptance
 
-On October 28, 2026, protected run `40632462506`, attempt 1, passed at Jcode
+On October 28, 2026, protected run `40632462506`, attempt 1, passed at Lupus
 source `001a400fa2969711d48932dc3c40707a749bc54b`, with exact helper revision
 `17c344f2e83f836598b82715950497c0879aa713`. Required-reviewer/master-only
 protection remained enabled, and normal reviewer approval used the existing user
@@ -94,7 +94,7 @@ SHA256 `2d0b731719b256c408aa6d41554dfa1602260e1f4b9f25105aaaa38709507958`.
 Its downloaded JSON is preserved exactly in
 [`evidence/signing-helper-validation-40632462506.json`](evidence/signing-helper-validation-40632462506.json).
 Only the receipt was uploaded, not the fixture executable or credential material.
-This proves native execution of the standalone helper, not an additional Jcode
+This proves native execution of the standalone helper, not an additional Lupus
 release build, notarization, Windows signing, or end-to-end native Rust CLI binary
 execution. The installed Rust CLI's plan/host-guard checks and the separately
-accepted Jcode notarization remain distinct evidence.
+accepted Lupus notarization remain distinct evidence.

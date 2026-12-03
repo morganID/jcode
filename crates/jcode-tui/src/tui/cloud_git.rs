@@ -1,6 +1,6 @@
 //! Independent, read-only git snapshots for a local TUI attached over SSH.
 //! No render-time process or network I/O. Each source owns one bounded worker
-//! and retries after failures. SSH does not require a matching remote Jcode.
+//! and retries after failures. SSH does not require a matching remote Lupus.
 use super::info_widget::{DirtyFile, GitInfo};
 #[cfg(not(test))]
 use std::path::PathBuf;

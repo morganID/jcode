@@ -165,7 +165,7 @@ fn onboarding_test_picker() -> SessionPicker {
     let mut picker = SessionPicker::new(Vec::new());
     picker.set_current_dir(Some("/srv/projects/demo".to_string()));
     picker.activate_onboarding_banner(vec![
-        Line::from("Welcome to jcode"),
+        Line::from("Welcome to Lupus"),
         Line::from("Choose how to begin."),
     ]);
     picker
@@ -177,7 +177,7 @@ fn onboarding_banner_renders_actions_side_by_side_with_or() {
     let lines = render_onboarding_picker_lines(&mut picker, 120, 40);
     let text = lines.join("\n");
 
-    assert!(text.contains("Welcome to jcode"), "{lines:#?}");
+    assert!(text.contains("Welcome to Lupus"), "{lines:#?}");
     assert!(
         !text.contains("Start in the current directory"),
         "old start label must be gone: {lines:#?}"
@@ -207,7 +207,7 @@ fn onboarding_banner_renders_actions_side_by_side_with_or() {
 
     let welcome_y = lines
         .iter()
-        .position(|line| line.contains("Welcome to jcode"))
+        .position(|line| line.contains("Welcome to Lupus"))
         .unwrap();
     assert!(welcome_y < row, "{lines:#?}");
     assert!(
@@ -244,7 +244,7 @@ fn onboarding_start_label_marks_home_directory() {
     };
     let mut picker = SessionPicker::new(Vec::new());
     picker.set_current_dir(Some(home.display().to_string()));
-    picker.activate_onboarding_banner(vec![Line::from("Welcome to jcode")]);
+    picker.activate_onboarding_banner(vec![Line::from("Welcome to Lupus")]);
     let lines = render_onboarding_picker_lines(&mut picker, 120, 40);
     assert!(
         lines

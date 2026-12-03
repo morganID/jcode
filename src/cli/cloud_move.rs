@@ -1,4 +1,4 @@
-//! `jcode cloud move` / `jcode cloud return`: carry a live session to another
+//! `lupus cloud move` / `lupus cloud return`: carry a live session to another
 //! machine and back.
 //!
 //! # Model
@@ -19,9 +19,9 @@
 //!   leaves the conversation local. A staged repo and an imported account may
 //!   already exist remotely, but no remote turns have been activated.
 //!
-//! The remote half is the hidden `jcode cloud receive|activate|export`
+//! The remote half is the hidden `lupus cloud receive|activate|export`
 //! commands, invoked over `ssh <host>` (or `--transport` for tests).
-//! Jcode-owned OpenAI/Claude OAuth accounts travel separately over
+//! Lupus-owned OpenAI/Claude OAuth accounts travel separately over
 //! SSH, never in the repository/session tarball. Moving is consent to copy those
 //! accounts to the chosen host. External logins and API keys stay local unless
 //! explicitly requested through the restricted cloud environment transfer.
@@ -452,7 +452,7 @@ pub(crate) fn run_move(
     if let Some(lease) = storage::read_session_lease(&session_id)
         && let Some(away) = lease.away_host
     {
-        bail!("session {session_id} already lives on `{away}`. Use `jcode cloud return` first");
+        bail!("session {session_id} already lives on `{away}`. Use `lupus cloud return` first");
     }
     if !allow_active && storage::streaming_session_ids().contains(&session_id) {
         bail!(
@@ -715,8 +715,8 @@ pub(crate) fn run_move(
         repo_root: repo.as_ref().map(|r| r.root.clone()),
         snapshot: repo.as_ref().map(|r| r.snapshot.clone()),
         dry_run,
-        attach_command: format!("jcode cloud attach --session {session_id}"),
-        return_command: format!("jcode cloud return --session {session_id}"),
+        attach_command: format!("lupus cloud attach --session {session_id}"),
+        return_command: format!("lupus cloud return --session {session_id}"),
     };
     if dry_run {
         step(
@@ -1062,7 +1062,7 @@ fn complete_remote_return(target: &Target, report: &ReturnReport) -> Result<()> 
             "--epoch", &report.epoch.to_string(),
         ], None)
     }).with_context(|| format!(
-        "session is safely local, but the cloud checkout remains protected; upgrade the cloud jcode if needed, then retry `jcode cloud return --session {} --refs-only` to finish recovery",
+        "session is safely local, but the cloud checkout remains protected; upgrade the cloud jcode if needed, then retry `lupus cloud return --session {} --refs-only` to finish recovery",
         report.session_id
     ))?;
     Ok(())
@@ -1640,7 +1640,7 @@ fn prepare_repo_snapshot(
             "-p",
             &head,
             "-m",
-            &format!("jcode cloud snapshot for {session_id}"),
+            &format!("lupus cloud snapshot for {session_id}"),
         ],
         &identity_env(&root_path),
     )?;
@@ -1775,7 +1775,7 @@ fn restore_repo(
                 .map(|d| d.as_secs())
                 .unwrap_or_default();
             let rescue_ref = format!("{SNAPSHOT_REF_PREFIX}/rescued/{stamp}-{session_id}");
-            let message = format!("jcode cloud: unreturned work rescued before {session_id}");
+            let message = format!("lupus cloud: unreturned work rescued before {session_id}");
             let mut args = vec!["commit-tree", current.as_str(), "-m", message.as_str()];
             let parent = git(&root, &["rev-parse", "--verify", "HEAD^{commit}"]).ok();
             if let Some(parent) = &parent {
@@ -1825,11 +1825,11 @@ fn refuse_unreturned(root: &Path, repo: &RepoManifest) -> Result<()> {
             owners.dedup();
             let recovery = if owners.len() == 1 {
                 format!(
-                    "Run `jcode cloud return --session {}` locally to recover that session's work first",
+                    "Run `lupus cloud return --session {}` locally to recover that session's work first",
                     owners[0]
                 )
             } else {
-                "Run `jcode cloud where` to identify the earlier session, then `jcode cloud return --session <id>` locally to recover its work first".to_string()
+                "Run `lupus cloud where` to identify the earlier session, then `lupus cloud return --session <id>` locally to recover its work first".to_string()
             };
             bail!(
                 "{} on the cloud host has changes that were never returned; refusing to overwrite. {recovery}. No cloud working files were overwritten",
@@ -2652,7 +2652,7 @@ fn handoff_command(handoff: crate::tui::CloudHandoff) -> Result<Command> {
                 command.env("JCODE_CLOUD_ENV_SESSION", &session_id);
                 command.env(
                     "JCODE_CLOUD_CONTINUE_MESSAGE",
-                    "[jcode cloud] This session just moved to the cloud host. Read the migration notice above, verify the environment you need is here, then continue the task exactly where you left off.",
+                    "[lupus cloud] This session just moved to the cloud host. Read the migration notice above, verify the environment you need is here, then continue the task exactly where you left off.",
                 );
             }
         }

@@ -29,14 +29,14 @@ impl OpenRouterProvider {
                     None => {
                         if resolver_profile.id == "muse-subscription" {
                             anyhow::bail!(
-                                "Muse subscription login unavailable. Run `jcode login --provider muse-subscription`. No pay-as-you-go key fallback was attempted."
+                                "Muse subscription login unavailable. Run `lupus login --provider muse-subscription`. No pay-as-you-go key fallback was attempted."
                             );
                         }
                         let path = jcode_base::storage::app_config_dir()
                             .map(|dir| dir.join(&resolver_profile.env_file).display().to_string())
                             .unwrap_or_else(|_| resolver_profile.env_file.clone());
                         anyhow::bail!(
-                            "{} credentials not available. {} not found in environment or {}. Run `jcode login --provider {}` first.",
+                            "{} credentials not available. {} not found in environment or {}. Run `lupus login --provider {}` first.",
                             resolver_profile.display_name,
                             resolver_profile.api_key_env,
                             path,

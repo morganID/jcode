@@ -141,12 +141,12 @@ impl CallbackListener {
         let (status, body) = if input.is_some() {
             (
                 "200 OK",
-                "Authorization received. Return to Jcode to finish signing in.",
+                "Authorization received. Return to Lupus to finish signing in.",
             )
         } else {
             (
                 "400 Bad Request",
-                "This callback does not match the pending Jcode login.",
+                "This callback does not match the pending Lupus login.",
             )
         };
         let _ = write!(

@@ -21,7 +21,7 @@
   waiting until the end of the task. Preserve unrelated changes and never
   force-push unless the user explicitly authorizes it.
 - **Use the user's Git identity** - Create commits with the configured
-  `user.name` and `user.email`. Do not override them with `Jcode`, `Jcode agent`,
+  `user.name` and `user.email`. Do not override them with `Lupus`, `Lupus agent`,
   or a fabricated agent email. Preserve existing contributor attribution when
   integrating work. If no identity is configured, ask rather than inventing one.
 - **Welcome pull requests from everyone** - Review contributions on their merits,
@@ -42,7 +42,7 @@
 ## Provider model discovery
 
 - Model arrays are offline fallbacks, not release allowlists. Providers with a
-  catalog must discover new model IDs without a Jcode release and expose them
+  catalog must discover new model IDs without a Lupus release and expose them
   through switching lists and structured model routes.
 - Implement both cached prefetch and explicit refresh. Explicit refresh must
   bypass fresh caches. Preserve the last good catalog on network, authentication,
@@ -77,11 +77,11 @@ same private `TMPDIR`: background task status and output use the OS temp
 folder (`$TMPDIR/jcode-bg-tasks`), not `JCODE_HOME`. Without this, an isolated
 benchmark and the regular daemon can see each other's background tasks.
 
-`cargo build` alone proves nothing about behavior. `jcode run` and interactive
+`cargo build` alone proves nothing about behavior. `lupus run` and interactive
 sessions are served by the long-lived daemon at
 `~/.jcode/builds/shared-server/jcode`, which is a symlink into
 `~/.jcode/builds/versions/<version>/`. Until that symlink is repointed and the
-daemon restarted (`jcode self-dev --build`), a freshly built binary is inert and
+daemon restarted (`lupus self-dev --build`), a freshly built binary is inert and
 every runtime check silently measures the old code.
 
 To test a change without disturbing the shared daemon or the caller's session,
@@ -94,7 +94,7 @@ cargo build --profile selfdev
   export JCODE_HOME="$root/home" TMPDIR="$root/tmp" JCODE_TEST_SESSION=1
   mkdir -m 700 "$JCODE_HOME" "$TMPDIR" || exit 1
   printf 'Isolated run directory: %s\n' "$root"
-  ./target/selfdev/jcode run --no-update --socket "$root/server.sock" '<prompt>'
+  ./target/selfdev/lupus run --no-update --socket "$root/server.sock" '<prompt>'
 )
 ```
 

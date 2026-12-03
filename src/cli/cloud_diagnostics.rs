@@ -359,7 +359,7 @@ pub(super) fn doctor(target: &super::Target, json: bool) -> Result<()> {
             report.notes.push("SSH probes disable proxies, forwarding, multiplexing, and host-key updates. Proxy-only aliases require a separate connectivity check.");
         }
         Err(_) => report.notes.push(
-            "No target configured. Run `jcode account login` to use Jcode Cloud, or pass --host.",
+            "No target configured. Run `lupus account login` to use Lupus Cloud, or pass --host.",
         ),
     }
     if json {

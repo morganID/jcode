@@ -94,7 +94,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "Claude credentials not available. Run `jcode login --provider claude` to log in."
+                        "Claude credentials not available. Run `lupus login --provider claude` to log in."
                     ))
                 }
             }
@@ -106,7 +106,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "OpenAI credentials not available. Run `jcode login --provider openai` to log in."
+                        "OpenAI credentials not available. Run `lupus login --provider openai` to log in."
                     ))
                 }
             }
@@ -123,7 +123,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "GitHub Copilot is not available. Run `jcode login --provider copilot`."
+                        "GitHub Copilot is not available. Run `lupus login --provider copilot`."
                     ))
                 }
             }
@@ -136,7 +136,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "Antigravity is not available. Run `jcode login --provider antigravity`."
+                        "Antigravity is not available. Run `lupus login --provider antigravity`."
                     ))
                 }
             }
@@ -153,7 +153,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "Gemini is not available. Run `jcode login --provider gemini`."
+                        "Gemini is not available. Run `lupus login --provider gemini`."
                     ))
                 }
             }
@@ -170,7 +170,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "Cursor is not available. Run `jcode login --provider cursor`."
+                        "Cursor is not available. Run `lupus login --provider cursor`."
                     ))
                 }
             }
@@ -227,7 +227,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "Claude credentials not available. Run `jcode login --provider claude` to log in."
+                        "Claude credentials not available. Run `lupus login --provider claude` to log in."
                     ))
                 }
             }
@@ -245,7 +245,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "OpenAI credentials not available. Run `jcode login --provider openai` to log in."
+                        "OpenAI credentials not available. Run `lupus login --provider openai` to log in."
                     ))
                 }
             }
@@ -268,7 +268,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "GitHub Copilot is not available. Run `jcode login --provider copilot`."
+                        "GitHub Copilot is not available. Run `lupus login --provider copilot`."
                     ))
                 }
             }
@@ -287,7 +287,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "Antigravity is not available. Run `jcode login --provider antigravity`."
+                        "Antigravity is not available. Run `lupus login --provider antigravity`."
                     ))
                 }
             }
@@ -310,7 +310,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "Gemini is not available. Run `jcode login --provider gemini`."
+                        "Gemini is not available. Run `lupus login --provider gemini`."
                     ))
                 }
             }
@@ -333,7 +333,7 @@ impl MultiProvider {
                         .await
                 } else {
                     Err(anyhow::anyhow!(
-                        "Cursor is not available. Run `jcode login --provider cursor`."
+                        "Cursor is not available. Run `lupus login --provider cursor`."
                     ))
                 }
             }

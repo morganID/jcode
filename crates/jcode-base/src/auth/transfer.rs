@@ -1,4 +1,4 @@
-//! Explicit, one-time transfer of one Jcode-owned OpenAI or Claude OAuth account.
+//! Explicit, one-time transfer of one Lupus-owned OpenAI or Claude OAuth account.
 //!
 //! This is not credential discovery or synchronization. Only the selected/active
 //! account in `openai-auth.json` or `auth.json` is read. External tools (including
@@ -93,7 +93,7 @@ impl TransferError {
                 "Secure local login import is not supported on this platform."
             }
             Self::Unavailable => {
-                "No selected Jcode-owned OAuth login is available for transfer. Use /login instead."
+                "No selected Lupus-owned OAuth login is available for transfer. Use /login instead."
             }
             Self::InvalidStore => "The local OAuth store is malformed. Use /login instead.",
             Self::InvalidPayload => "The credential transfer payload is invalid.",
@@ -210,7 +210,7 @@ pub fn available_local(provider: TransferProvider) -> Result<bool, TransferError
     }
 }
 
-/// Read-only availability in an explicitly isolated Jcode data directory.
+/// Read-only availability in an explicitly isolated Lupus data directory.
 pub fn available_at(home: &Path, provider: TransferProvider) -> Result<bool, TransferError> {
     match export_at(home, provider) {
         Ok(_) => Ok(true),
@@ -246,7 +246,7 @@ pub fn export_at(
 }
 
 /// Read a specifically selected account, or the stored-active/first account.
-/// `home` is a Jcode data directory, not a user home or external tool directory.
+/// `home` is a Lupus data directory, not a user home or external tool directory.
 pub fn export_account_at(
     home: &Path,
     provider: TransferProvider,
@@ -795,7 +795,7 @@ fn cloud_store(
 }
 
 /// Export an exact named account, or the runtime-selected/stored-active/first
-/// Jcode-owned account. No external discovery, migration, refresh or writes.
+/// Lupus-owned account. No external discovery, migration, refresh or writes.
 pub fn export_cloud_local(
     provider: TransferProvider,
     selected: Option<&str>,

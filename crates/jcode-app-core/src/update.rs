@@ -167,7 +167,7 @@ fn is_inside_git_repo(path: &std::path::Path) -> bool {
 
 fn auto_update_git_repo_skip_reason(path: &std::path::Path) -> Option<&'static str> {
     is_inside_git_repo(path).then_some(
-        "Automatic update check skipped because the running executable is inside a Git repository. Rebuild this checkout executable, or run `jcode update` and relaunch with the installed `jcode` launcher.",
+        "Automatic update check skipped because the running executable is inside a Git repository. Rebuild this checkout executable, or run `lupus update` and relaunch with the installed `jcode` launcher.",
     )
 }
 

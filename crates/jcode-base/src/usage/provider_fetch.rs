@@ -912,7 +912,7 @@ pub(super) async fn fetch_copilot_usage_report() -> Option<ProviderUsage> {
     })
 }
 
-/// Jcode subscription: monthly inference spending and included daily feature allowances, plus an upgrade hint
+/// Lupus subscription: monthly inference spending and included daily feature allowances, plus an upgrade hint
 /// when an allowance is running low, so users see the limit before a feature
 /// stops working rather than after.
 pub(super) async fn fetch_jcode_usage_report() -> Option<ProviderUsage> {
@@ -926,7 +926,7 @@ pub(super) async fn fetch_jcode_usage_report() -> Option<ProviderUsage> {
     }
 }
 
-/// Share of a daily allowance at which Jcode starts suggesting an upgrade.
+/// Share of a daily allowance at which Lupus starts suggesting an upgrade.
 pub(crate) const JCODE_UPGRADE_HINT_PERCENT: f32 = 80.0;
 
 pub(crate) fn jcode_usage_report(me: &crate::subscription_api::SubscriptionMe) -> ProviderUsage {

@@ -81,7 +81,7 @@ fn legacy_validation_report_is_only_accepted_after_authenticated_completion() {
         let error = parse_login_response(invalid, Operation::Callback).unwrap_err();
         assert_eq!(
             error.message,
-            "Invalid login response. Update Jcode and retry."
+            "Invalid login response. Update Lupus and retry."
         );
     }
 }

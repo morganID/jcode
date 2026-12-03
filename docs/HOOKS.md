@@ -81,7 +81,7 @@ runtime guarantee.
 ### `turn_end`
 
 Fires when an agent turn completes (streaming turn path, which covers TUI,
-desktop, swarm workers, and headless sessions, plus one-shot `jcode run`).
+desktop, swarm workers, and headless sessions, plus one-shot `lupus run`).
 
 Extra fields: `JCODE_HOOK_STATUS` (`ok`/`error`), `JCODE_HOOK_DURATION_MS`,
 `JCODE_HOOK_MODEL`, `JCODE_HOOK_LAST_ASSISTANT_TEXT` (first 4000 chars),

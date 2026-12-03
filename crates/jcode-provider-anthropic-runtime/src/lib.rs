@@ -1043,7 +1043,7 @@ impl AnthropicProvider {
             && !oauth::claude_scopes_have_inference(&fresh_creds.scopes)
         {
             anyhow::bail!(
-                "Claude OAuth credentials are missing the required user:inference scope (scopes: {}). Run `jcode login --provider claude` to mint a fresh Claude.ai OAuth token, or import/use a fresh Claude Code login.",
+                "Claude OAuth credentials are missing the required user:inference scope (scopes: {}). Run `lupus login --provider claude` to mint a fresh Claude.ai OAuth token, or import/use a fresh Claude Code login.",
                 fresh_creds.scopes.join(" ")
             );
         }
@@ -1062,7 +1062,7 @@ impl AnthropicProvider {
             ) {
                 if fresh_creds.expires_at <= now {
                     anyhow::bail!(
-                        "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `jcode login --provider claude` to mint a fresh token."
+                        "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `lupus login --provider claude` to mint a fresh token."
                     );
                 }
                 // Rejection blocks refresh, not a still-live access token.
@@ -1110,7 +1110,7 @@ impl AnthropicProvider {
 
         if fresh_creds.expires_at <= now {
             anyhow::bail!(
-                "Claude OAuth token is expired and no usable refresh token is available. Run `jcode login --provider claude` to refresh OAuth credentials"
+                "Claude OAuth token is expired and no usable refresh token is available. Run `lupus login --provider claude` to refresh OAuth credentials"
             );
         }
 

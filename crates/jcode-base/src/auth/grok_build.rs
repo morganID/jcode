@@ -1,10 +1,10 @@
 //! Grok Build (Grok CLI subscription) credentials and client identity.
 //!
-//! Jcode talks to the Grok CLI chat proxy (`https://cli-chat-proxy.grok.com/v1`)
+//! Lupus talks to the Grok CLI chat proxy (`https://cli-chat-proxy.grok.com/v1`)
 //! directly over HTTPS. It never launches the `grok` binary. Authentication is
 //! the xAI OIDC session that the official Grok CLI stores in
 //! `$GROK_HOME/auth.json` (default `~/.grok/auth.json`), keyed by
-//! `<issuer>::<client_id>`. Jcode can create that entry itself with the native
+//! `<issuer>::<client_id>`. Lupus can create that entry itself with the native
 //! OAuth device flow against `auth.x.ai` using the Grok CLI's public client id,
 //! so the two tools share one login.
 //!
@@ -26,7 +26,7 @@ pub const CLI_CHAT_PROXY_BASE_URL: &str = "https://cli-chat-proxy.grok.com/v1";
 pub const CLI_CHAT_PROXY_BASE_URL_ENV: &str = "GROK_CLI_CHAT_PROXY_BASE_URL";
 /// Env override for the advertised Grok CLI version.
 pub const CLI_VERSION_ENV: &str = "JCODE_GROK_CLI_VERSION";
-/// Grok CLI release whose identity Jcode presents (`x.ai/cli/stable` on 2026-09-23).
+/// Grok CLI release whose identity Lupus presents (`x.ai/cli/stable` on 2026-09-23).
 pub const DEFAULT_CLI_VERSION: &str = "1.0.41";
 
 /// Header names/values observed in the official Grok CLI 1.0.41 binary
@@ -91,7 +91,7 @@ pub fn chat_proxy_identity_headers() -> Vec<(&'static str, String)> {
 }
 
 /// Per-turn sampler headers the CLI adds to chat completions.
-/// `conversation_id` should be stable for one Jcode session.
+/// `conversation_id` should be stable for one Lupus session.
 pub fn chat_proxy_turn_headers(
     model: &str,
     conversation_id: &str,
@@ -417,7 +417,7 @@ pub async fn bearer_token(force_refresh: bool) -> Result<String> {
         .and_then(|bytes| parse_credential(&bytes))
         .with_context(|| {
             format!(
-                "No Grok Build login found in {}. Run `jcode login --provider grok-build`",
+                "No Grok Build login found in {}. Run `lupus login --provider grok-build`",
                 path.display()
             )
         })?;
@@ -425,7 +425,7 @@ pub async fn bearer_token(force_refresh: bool) -> Result<String> {
         return Ok(credential.access_token);
     }
     let refresh = credential.refresh_token.as_deref().with_context(|| {
-        "Grok Build login expired and has no refresh token. Run `jcode login --provider grok-build`"
+        "Grok Build login expired and has no refresh token. Run `lupus login --provider grok-build`"
     })?;
     refresh_tokens(&crate::provider::shared_http_client(), &path, refresh).await?;
     load_credential()
@@ -466,7 +466,7 @@ async fn refresh_tokens_at(
             error_description: None,
         });
         bail!(
-            "Grok Build token refresh failed: {}. Run `jcode login --provider grok-build`",
+            "Grok Build token refresh failed: {}. Run `lupus login --provider grok-build`",
             error.error_description.unwrap_or(error.error)
         );
     }

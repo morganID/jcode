@@ -1,9 +1,9 @@
-//! Native SessionStart integrations for reminding users about Jcode's global
+//! Native SessionStart integrations for reminding users about Lupus's global
 //! launch shortcut when they open another coding CLI.
 //!
 //! Claude Code and Codex both expose lifecycle hooks. Using those hooks is more
 //! reliable and substantially less invasive than polling the process table or
-//! intercepting shell commands. The hook invokes a hidden, fast Jcode command;
+//! intercepting shell commands. The hook invokes a hidden, fast Lupus command;
 //! this module then applies a cooldown and sends a local desktop notification.
 
 use super::{LAUNCH_HOTKEY_LEARNED_USES, SetupHintsState, active_primary_launch_hotkey};
@@ -106,11 +106,11 @@ pub(super) fn maybe_notify(source: &str) -> Result<()> {
     state.save()?;
 
     let body = format!(
-        "{} is open. Press {} anytime to launch Jcode.",
+        "{} is open. Press {} anytime to launch Lupus.",
         source.label(),
         display
     );
-    send_desktop_notification("Jcode shortcut", &body);
+    send_desktop_notification("Lupus shortcut", &body);
     Ok(())
 }
 
@@ -300,7 +300,7 @@ fn trusted_jcode_executable() -> Result<PathBuf> {
         }
     }
 
-    std::env::current_exe().context("resolving the Jcode executable for lifecycle hooks")
+    std::env::current_exe().context("resolving the Lupus executable for lifecycle hooks")
 }
 
 fn quote_hook_executable(path: &Path) -> String {
@@ -390,7 +390,7 @@ fn send_desktop_notification(title: &str, body: &str) {
              [Windows.Data.Xml.Dom.XmlDocument,Windows.Data.Xml.Dom,ContentType=WindowsRuntime]>$null;\
              $xml=New-Object Windows.Data.Xml.Dom.XmlDocument;\
              $xml.LoadXml(\"<toast><visual><binding template='ToastGeneric'><text>$title</text><text>$body</text></binding></visual></toast>\");\
-             [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Jcode').Show([Windows.UI.Notifications.ToastNotification]::new($xml))",
+             [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Lupus').Show([Windows.UI.Notifications.ToastNotification]::new($xml))",
             ps_quote(title),
             ps_quote(body)
         );
@@ -450,7 +450,7 @@ mod tests {
                     "hooks": [
                         {
                             "type": "command",
-                            "command": "jcode setup-hotkey --notify-cli-launch old",
+                            "command": "lupus setup-hotkey --notify-cli-launch old",
                             "timeout": 30
                         },
                         {"type": "command", "command": "echo user-owned"}
@@ -548,8 +548,8 @@ mod tests {
     #[test]
     fn unix_hook_executable_quoting_handles_spaces_and_single_quotes() {
         assert_eq!(
-            quote_hook_executable(Path::new("/tmp/Jcode's bin/jcode")),
-            "'/tmp/Jcode'\\''s bin/jcode'"
+            quote_hook_executable(Path::new("/tmp/Lupus's bin/jcode")),
+            "'/tmp/Lupus'\\''s bin/jcode'"
         );
     }
 }

@@ -71,7 +71,7 @@ fn clear_auto_reload_loop_guard() {
     }
 }
 
-/// Parse a jcode version string into an orderable `(major, minor, patch)`, but
+/// Parse a lupus version string into an orderable `(major, minor, patch)`, but
 /// only for *clean release* builds.
 ///
 /// Dev/dirty builds share a base semver and cannot be ordered against each other
@@ -1694,7 +1694,7 @@ fn handle_server_event_inner(
                         "Auto-reload suppressed after repeated reload attempts in a short window; attaching to current server",
                     );
                     app.push_display_message(DisplayMessage::system(
-                        "⚠ Auto-reload suppressed after repeated reload attempts. Check for duplicate jcode installations on PATH or run `jcode server stop`.".to_string(),
+                        "⚠ Auto-reload suppressed after repeated reload attempts. Check for duplicate jcode installations on PATH or run `lupus server stop`.".to_string(),
                     ));
                 } else {
                     let client_detected_stale = server_release_is_older_than_client(
@@ -1748,7 +1748,7 @@ fn handle_server_event_inner(
                             "Connected server is an older release; reloading it before attach",
                         );
                         app.push_display_message(DisplayMessage::system(format!(
-                        "ℹ Connected server is running an older release ({}) than this client ({}). Reloading it before applying session state. If reload does not take, run `jcode server stop` and relaunch. Set JCODE_ALLOW_SERVER_VERSION_MISMATCH=1 only for intentional compatibility testing.",
+                        "ℹ Connected server is running an older release ({}) than this client ({}). Reloading it before applying session state. If reload does not take, run `lupus server stop` and relaunch. Set JCODE_ALLOW_SERVER_VERSION_MISMATCH=1 only for intentional compatibility testing.",
                         app.remote_server_version.as_deref().unwrap_or("unknown"),
                         jcode_build_meta::version(),
                     )));

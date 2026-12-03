@@ -48,7 +48,7 @@ handoff is mostly plumbing those two through a transport that is not a local soc
 Today clients dial `socket_path()`. Introduce a `SessionTransport` with three impls:
 
 - `Local(UnixStream)` — today's path, zero behavior change.
-- `Ssh(profile)` — `ssh -S <control-socket> <target> jcode serve --stdio`, framed over
+- `Ssh(profile)` — `ssh -S <control-socket> <target> lupus serve --stdio`, framed over
   stdin/stdout. Reuses the existing verified ControlMaster, so no new auth surface and
   no credential handling in jcode.
 - `Relay` — existing jade relay framing, for hosts that cannot be SSH'd into.

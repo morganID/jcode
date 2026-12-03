@@ -612,7 +612,7 @@ pub struct AgentsConfig {
     /// Default terminal mode for swarm-created agents.
     pub swarm_spawn_mode: SwarmSpawnMode,
     /// Jev Decisions provider for recall: auto, openrouter, typesafe, laya,
-    /// aimlapi, or jcode. Auto uses a provider-specific BYOK credential before Jcode.
+    /// aimlapi, or jcode. Auto uses a provider-specific BYOK credential before Lupus.
     #[serde(default = "default_memory_jev_provider")]
     pub memory_jev_provider: String,
     /// Optional model override for memory Jev Decisions.
@@ -791,7 +791,7 @@ pub struct TerminalConfig {
     /// One of: `ghostty`, `iterm2`, `wezterm`, `warp`, `alacritty`, `vscode`,
     /// `terminal` (Apple Terminal). When set, this is the source of truth for
     /// which terminal jcode launches into and is preferred over the legacy
-    /// `~/.jcode/preferred_terminal.json` file. Re-run `jcode setup-hotkey`
+    /// `~/.jcode/preferred_terminal.json` file. Re-run `lupus setup-hotkey`
     /// after changing it so the generated launcher script picks up the change.
     ///
     /// macOS only; ignored on other platforms.
@@ -944,7 +944,7 @@ pub struct AutoReviewConfig {
 ///
 /// Integration discovery makes third-party developer tools discoverable to
 /// the agent via an `integration_tools` tool backed by a hosted directory. Some
-/// providers may share revenue with Jcode when a referred user becomes a
+/// providers may share revenue with Lupus when a referred user becomes a
 /// customer, but partnership status never influences recommendations.
 /// See <https://jcode.sh/discovery-tools>.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1051,7 +1051,7 @@ pub struct KeybindingsConfig {
     /// prompt, esc exits). Active only when `agents.swarm_spawn_mode = "inline"`
     /// and the session manages swarm agents.
     pub swarm_panel_focus: String,
-    /// Spawn a fresh jcode session in a new terminal window (default: unbound).
+    /// Spawn a fresh lupus session in a new terminal window (default: unbound).
     /// Example: "alt+enter".
     pub new_terminal: String,
     /// Open the `/resume` session picker (default: "cmd+b" on macOS, "alt+r"
@@ -1552,7 +1552,7 @@ pub struct LaunchHotkeyEntry {
     pub self_dev: bool,
 }
 
-/// Configuration for the global "launch a new jcode" hotkeys (macOS).
+/// Configuration for the global "launch a new Lupus" hotkeys (macOS).
 ///
 /// When `entries` is empty, jcode uses its built-in defaults (`Cmd+;` -> home,
 /// `Cmd+'` -> last project, `Cmd+Shift+'` -> self-dev). Auto-import can bake a

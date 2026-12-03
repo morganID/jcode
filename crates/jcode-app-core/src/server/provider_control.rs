@@ -549,7 +549,7 @@ pub(super) async fn handle_refresh_models(
 fn send_catalog_activity(client_event_tx: &mpsc::UnboundedSender<ServerEvent>, message: &str) {
     let _ = client_event_tx.send(ServerEvent::Notification {
         from_session: "jcode".to_string(),
-        from_name: Some("Jcode".to_string()),
+        from_name: Some("Lupus".to_string()),
         notification_type: NotificationType::Message {
             scope: Some("catalog_activity".to_string()),
             channel: None,
@@ -1113,7 +1113,7 @@ pub(super) async fn handle_notify_auth_changed(
     let _ = client_event_tx.send(ServerEvent::Done { id });
 }
 
-/// A one-shot client (the SDK login flow, `jcode login` from another shell)
+/// A one-shot client (the SDK login flow, `lupus login` from another shell)
 /// reports new credentials without subscribing to a session. Refresh every
 /// live session's provider so subscribed clients, including Desktop chats and
 /// drafts that never asked for a session-local switch, receive the new catalog

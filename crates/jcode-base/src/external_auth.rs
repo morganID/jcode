@@ -90,9 +90,9 @@ impl ExternalAuthReviewCandidate {
         &self.source_name
     }
 
-    /// Canonical Jcode provider ids (`claude`, `openai`, ...) this source would
-    /// sign in, matching `jcode auth status --json` ids. Lets a UI tell which
-    /// detected logins Jcode already has.
+    /// Canonical Lupus provider ids (`claude`, `openai`, ...) this source would
+    /// sign in, matching `lupus auth status --json` ids. Lets a UI tell which
+    /// detected logins Lupus already has.
     pub fn provider_ids(&self) -> Vec<&'static str> {
         self.provider_summary
             .split(',')
@@ -802,7 +802,7 @@ pub async fn run_external_auth_auto_import_candidates(
     Ok(outcome)
 }
 
-/// Whether Jcode already has a usable login for a canonical provider id, as
+/// Whether Lupus already has a usable login for a canonical provider id, as
 /// returned by [`ExternalAuthReviewCandidate::provider_ids`]. API keys do not
 /// count for the OAuth providers, since importing an OAuth login adds to them.
 pub fn provider_connected_in_jcode(status: &auth::AuthStatus, provider_id: &str) -> bool {
@@ -820,10 +820,10 @@ pub fn provider_connected_in_jcode(status: &auth::AuthStatus, provider_id: &str)
 }
 
 /// Like [`run_external_auth_auto_import_candidates`], but never lets an
-/// imported source shadow a login Jcode already has. Connection state is
+/// imported source shadow a login Lupus already has. Connection state is
 /// re-read at import time, and any selected source that would touch an
 /// already connected provider is left alone. Those count as usable (the user
-/// asked for that login and Jcode has it), so re-running onboarding on a set-up
+/// asked for that login and Lupus has it), so re-running onboarding on a set-up
 /// install succeeds without asking the user to sign in again.
 pub async fn run_external_auth_import_candidates_preserving_existing(
     candidates: &[ExternalAuthReviewCandidate],

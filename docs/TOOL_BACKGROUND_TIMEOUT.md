@@ -14,7 +14,7 @@ The normal configuration loader applies this setting (`$JCODE_HOME/config.toml`
 when `JCODE_HOME` is set). Each tool call snapshots its budget when execution starts.
 
 This budget applies to the agent's streaming TUI, nonstreaming turns, and SDK
-callback execution paths. When it expires, Jcode adopts the still-running tool as
+callback execution paths. When it expires, Lupus adopts the still-running tool as
 a background task, returns its task ID, and lets the agent continue. It does not
 cancel or restart the operation. Handoff messages report the configured duration,
 including subsecond values. Use `bg` with `action = "wait"` to collect completion.

@@ -1,4 +1,4 @@
-//! The auto-switch pool: which accounts Jcode may rotate through when the
+//! The auto-switch pool: which accounts Lupus may rotate through when the
 //! active one runs out, and in what order.
 //!
 //! Entries are keyed `provider` for single-credential providers (API keys,
@@ -309,13 +309,13 @@ pub fn apply_default_account(key: &str) -> Result<bool> {
     Ok(changed)
 }
 
-/// Pool key of the Jcode subscription. It joins auto-switch by default but
+/// Pool key of the Lupus subscription. It joins auto-switch by default but
 /// always comes last among defaulted members: it is the fallback once the
 /// user's own subscriptions run out.
 pub const JCODE_SUBSCRIPTION_KEY: &str = "jcode";
 
 /// Default auto-switch membership for an account the user never placed:
-/// subscription logins (OAuth, device sign-in, the Jcode subscription) join,
+/// subscription logins (OAuth, device sign-in, the Lupus subscription) join,
 /// metered API keys stay manual so nobody is silently billed per token.
 pub fn default_member(key: &str, api_key: bool) -> bool {
     key != "antigravity" && (key == JCODE_SUBSCRIPTION_KEY || !api_key)
@@ -368,7 +368,7 @@ impl AccountPool {
 
     /// Split `accounts` (key, default membership) into ordered pool members and
     /// the rest. Placed members keep the user's order, and new defaults follow
-    /// in the caller's order, except the Jcode subscription, which defaults to
+    /// in the caller's order, except the Lupus subscription, which defaults to
     /// the end of the pool.
     pub fn partition<'a>(&self, accounts: &'a [(String, bool)]) -> (Vec<&'a str>, Vec<&'a str>) {
         let mut members: Vec<&str> = self

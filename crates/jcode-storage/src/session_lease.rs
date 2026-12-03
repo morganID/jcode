@@ -1,5 +1,5 @@
 //! Per-machine migration leases for sessions moved between machines
-//! (`jcode cloud move` / `jcode cloud return`).
+//! (`lupus cloud move` / `lupus cloud return`).
 //!
 //! A conversation is a single linear transcript, so exactly one machine may run
 //! turns for it at a time. Each machine keeps `~/.jcode/session_leases/<id>.json`
@@ -59,7 +59,7 @@ impl std::fmt::Display for SessionLeaseBlock {
         match self {
             Self::MovedAway { host, .. } => write!(
                 f,
-                "this session moved to `{host}`. Attach there with `jcode cloud attach`, or bring it back with `jcode cloud return`"
+                "this session moved to `{host}`. Attach there with `lupus cloud attach`, or bring it back with `lupus cloud return`"
             ),
             Self::StaleCopy {
                 copy_epoch,

@@ -308,7 +308,7 @@ pub(in crate::tui::app) async fn submit_prepared_remote_enter_input(
                 )
             ) {
                 // A fresh session is not on disk until its first message, and
-                // `jcode cloud move` loads it from disk. The daemon holds the
+                // `lupus cloud move` loads it from disk. The daemon holds the
                 // model, effort and account, so ask it to write the file now.
                 if let Err(error) = remote.persist_session().await {
                     app.push_display_message(DisplayMessage::error(format!(
@@ -524,7 +524,7 @@ pub(in crate::tui::app) async fn submit_prepared_remote_enter_input(
                     app.remote_session_id
                         .clone()
                         .or_else(|| Some(app.session.id.clone())),
-                    "Model List Refresh Started\n\nAsked the remote server to refresh the provider model catalog. Jcode will show the discovered model and route changes when the server responds.",
+                    "Model List Refresh Started\n\nAsked the remote server to refresh the provider model catalog. Lupus will show the discovered model and route changes when the server responds.",
                     Some("Refreshing model list..."),
                 ),
             );

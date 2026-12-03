@@ -202,7 +202,7 @@ const REGISTERED_COMMANDS: &[RegisteredCommand] = &[
     RegisteredCommand::public("/reload", "Reload into newest available binary"),
     RegisteredCommand::public("/restart", "Restart with current binary"),
     RegisteredCommand::public("/rebuild", "Background rebuild and auto reload"),
-    RegisteredCommand::public("/selfdev", "Open a new self-dev jcode session"),
+    RegisteredCommand::public("/selfdev", "Open a new self-dev lupus session"),
     RegisteredCommand::public(
         "/update",
         "Update and live-reload (optional: prerelease|stable)",
@@ -232,7 +232,7 @@ const REGISTERED_COMMANDS: &[RegisteredCommand] = &[
     RegisteredCommand::public("/local", "Bring a cloud session back to this machine"),
     RegisteredCommand::public(
         "/mobile",
-        "Move to Jcode Cloud and send a push to resume on mobile",
+        "Move to Lupus Cloud and send a push to resume on mobile",
     ),
     RegisteredCommand::public("/workspace", "Niri-style session workspace"),
     RegisteredCommand::public("/quit", "Exit jcode"),

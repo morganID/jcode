@@ -4,7 +4,7 @@ Verified on 2026-09-19 on Linux. Changes are committed locally, not deployed.
 
 ## Actual public workflow
 
-Ran the shipped TypeScript SDK's `JcodeClient.launch`, `createSession`,
+Ran the shipped TypeScript SDK's `LupusClient.launch`, `createSession`,
 `setModel`, `run`, and `getHistory` against a freshly built private daemon and
 harness bridge. The provider was the real `gpt-6-astra` route using existing
 credentials. No provider, transport, tool, or SDK method was mocked.

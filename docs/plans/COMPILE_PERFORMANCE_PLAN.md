@@ -178,7 +178,7 @@ Use it when capturing comparable before/after numbers for refactors.
   before auto-enabling the wrapper. Fresh lib-test compilation remains heavier than the binary
   build and may still require a remote builder, more free memory, or swap.
 - 2026-05-05: trimmed root compile surface by replacing broad `tokio/full` with explicit used
-  features, aligning Jcode-owned `crossterm` dependencies on 0.29, and replacing `qr2term` with
+  features, aligning Lupus-owned `crossterm` dependencies on 0.29, and replacing `qr2term` with
   direct `qrcode` rendering. This removed the duplicate `crossterm 0.28` path from the `jcode`
   tree while preserving login QR output. Validation: `cargo check --profile selfdev -p jcode --bin
   jcode`, `cargo test --profile selfdev login_qr --lib -- --nocapture`, and coordinated

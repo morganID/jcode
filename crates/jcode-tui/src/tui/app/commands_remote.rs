@@ -7,11 +7,11 @@ use crate::gateway::control::{
 const REMOTE_HELP: &str = "\
 **`/remote`** - use jcode from any device
 
-`/remote` opens your Jcode account, the entry point for Jcode Cloud access.
-Cloud is being bundled with eligible Jcode subscriptions. The managed host
+`/remote` opens your Lupus account, the entry point for Lupus Cloud access.
+Cloud is being bundled with eligible Lupus subscriptions. The managed host
 control plane is currently in early access.
 
-- `/remote` or `/remote cloud` - activate or manage Jcode Cloud
+- `/remote` or `/remote cloud` - activate or manage Lupus Cloud
 - `/remote status` - local gateway state, dial address, paired devices
 - `/remote on` / `/remote off` - enable or disable the gateway
 - `/remote pair` - show a pairing code and QR for a new device
@@ -50,7 +50,7 @@ fn activate_cloud(app: &mut App) {
     let account_line = if signed_in {
         match tier {
             Some(tier) => format!("Signed in on the **{}** plan.", tier.display_name()),
-            None => "Signed in to your Jcode account.".to_string(),
+            None => "Signed in to your Lupus account.".to_string(),
         }
     } else {
         "Not signed in yet. The account page will guide you through passwordless sign-in and subscription setup."
@@ -59,20 +59,20 @@ fn activate_cloud(app: &mut App) {
 
     let opened = super::helpers::open_path_or_url_detached(CLOUD_ACCOUNT_URL).is_ok();
     let open_line = if opened {
-        "Opened your secure Jcode account page in the browser."
+        "Opened your secure Lupus account page in the browser."
     } else {
-        "Open your secure Jcode account page:"
+        "Open your secure Lupus account page:"
     };
     app.push_display_message(DisplayMessage::system(format!(
-        "**Jcode Cloud early access**\n\n{account_line}\n\n{open_line}\n\n{CLOUD_ACCOUNT_URL}\n\n\
+        "**Lupus Cloud early access**\n\n{account_line}\n\n{open_line}\n\n{CLOUD_ACCOUNT_URL}\n\n\
          The managed-host control plane is not generally available yet. Reference hosts wake on \
          demand and stop when idle. To use your own machine now, run \
          `/remote on`, restart the server, then `/remote pair`."
     )));
     app.set_status_notice(if opened {
-        "Jcode Cloud account opened"
+        "Lupus Cloud account opened"
     } else {
-        "Jcode Cloud account link ready"
+        "Lupus Cloud account link ready"
     });
 }
 

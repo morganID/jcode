@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct MenubarConfig {
-    /// Show the jcode session count in the macOS menu bar. When false, jcode
+    /// Show the lupus session count in the macOS menu bar. When false, jcode
     /// never starts the menu bar helper and a running helper exits on its next
     /// refresh. The `JCODE_NO_MENUBAR` environment variable also disables it.
     /// Default: true.

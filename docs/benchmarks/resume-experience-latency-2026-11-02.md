@@ -27,7 +27,7 @@ Historical results and methodology remain in `resume-render-navigation-2026-10-3
 
 Cold resident cases use distinct per-session/per-sample content and clear public renderer/highlight caches. They do not claim a cold filesystem, network, or every process-global cache. Resident fixtures suppress workspace/filesystem probing; disk-backed cases are separate.
 
-`session_picker/benchmark_io.rs` uses temporary real Jcode snapshots and Codex JSONL files, actual discovery/loaders, and a 2,048-message fixture:
+`session_picker/benchmark_io.rs` uses temporary real Lupus snapshots and Codex JSONL files, actual discovery/loaders, and a 2,048-message fixture:
 
 - Transcript **data** readiness, not rendered preview readiness.
 - Metadata query typing and complete background transcript matching, including debounce and a middle-only needle outside the preview window.
@@ -86,9 +86,9 @@ Other surfaces, milliseconds:
 | Ten navigation events, a frame each, total throughput | 63.465 | 63.633 |
 | Ten navigation events, one final frame, total throughput | 6.333 | 6.352 |
 | 800-line tool-output first frame, 120x40 | 8.287 | 8.490 |
-| Jcode snapshot to transcript data ready, modeled polling | 16.117 | 16.133 |
+| Lupus snapshot to transcript data ready, modeled polling | 16.117 | 16.133 |
 | Codex JSONL to transcript data ready, modeled polling | 16.111 | 16.117 |
-| Jcode complete transcript search, including debounce | 193.732 | 193.745 |
+| Lupus complete transcript search, including debounce | 193.732 | 193.745 |
 | Codex complete transcript search, including debounce | 176.876 | 176.893 |
 
 Interpretation and next targets:

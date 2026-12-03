@@ -711,7 +711,7 @@ impl Listener {
     /// Confirm active focus observed at `observed_at` (`CLOCK_BOOTTIME` ns,
     /// captured before querying the compositor).
     ///
-    /// Polling observers (such as `jcode companion`) can miss a brief focus
+    /// Polling observers (such as `lupus companion`) can miss a brief focus
     /// visit to another registrant between polls, leaving their edge-triggered
     /// focus timestamp permanently older than an unfocused peer until the user
     /// focuses away and back. Recording the pre-query observation timestamp

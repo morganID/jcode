@@ -643,7 +643,7 @@ fn handle_subagent_model_command(app: &mut App, trimmed: &str) -> bool {
 
     if app.is_remote {
         app.push_display_message(DisplayMessage::error(
-            "/subagent-model requires a live jcode server connection in remote mode.".to_string(),
+            "/subagent-model requires a live lupus server connection in remote mode.".to_string(),
         ));
         return true;
     }
@@ -689,7 +689,7 @@ fn handle_subagent_command(app: &mut App, trimmed: &str) -> bool {
 
     if app.is_remote {
         app.push_display_message(DisplayMessage::error(
-            "/subagent requires a live jcode server connection in remote mode.".to_string(),
+            "/subagent requires a live lupus server connection in remote mode.".to_string(),
         ));
         return true;
     }
@@ -1039,7 +1039,7 @@ fn begin_ssh_target_prompt(app: &mut App, name: &str) {
     app.push_display_message(DisplayMessage::system(format!(
         "SSH setup: {}
 
-Step 1/4: Tell Jcode where to connect.
+Step 1/4: Tell Lupus where to connect.
 
 Enter only the SSH target, meaning the part after ssh:
 
@@ -1048,9 +1048,9 @@ Enter only the SSH target, meaning the part after ssh:
 You can also enter an SSH config alias like school.
 
 Security model
-  - Jcode stores this host/user target so you can run /ssh {} later.
-  - Jcode does not ask for or store your SSH password.
-  - If a password is needed, it will be typed into your system ssh prompt, not into Jcode.
+  - Lupus stores this host/user target so you can run /ssh {} later.
+  - Lupus does not ask for or store your SSH password.
+  - If a password is needed, it will be typed into your system ssh prompt, not into Lupus.
 
 Type cancel to stop setup.",
         name, name
@@ -1070,7 +1070,7 @@ Start with:
 
   /ssh school
 
-Jcode will ask for the SSH target, then use your system SSH client for authentication. Jcode never stores SSH passwords."
+Lupus will ask for the SSH target, then use your system SSH client for authentication. Lupus never stores SSH passwords."
                     .to_string(),
             ));
         }
@@ -1093,7 +1093,7 @@ Jcode will ask for the SSH target, then use your system SSH client for authentic
                     .to_string(),
             );
             lines.push("".to_string());
-            lines.push("Security: Jcode stores targets only, never SSH passwords.".to_string());
+            lines.push("Security: Lupus stores targets only, never SSH passwords.".to_string());
             app.push_display_message(DisplayMessage::system(lines.join("\n")));
         }
         Err(error) => app.push_display_message(DisplayMessage::error(format!(
@@ -1116,14 +1116,14 @@ fn connect_ssh_remote(app: &mut App, profile: crate::ssh_remote::SshRemoteProfil
 
 Step 4/4: Connected.
 
-Jcode verified that {} is reachable through your system SSH client.
+Lupus verified that {} is reachable through your system SSH client.
 
 What this means:
   - Authentication is handled by OpenSSH / your SSH agent.
-  - Jcode did not see or store your password.
-  - The SSH connection setup is ready for remote Jcode tools.
+  - Lupus did not see or store your password.
+  - The SSH connection setup is ready for remote Lupus tools.
 
-Next implementation step: start the remote Jcode server over this verified SSH connection.",
+Next implementation step: start the remote Lupus server over this verified SSH connection.",
             profile.name, profile.ssh_target
         )));
         app.set_status_notice(format!("SSH {} connected 4/4", profile.name));
@@ -1137,17 +1137,17 @@ Next implementation step: start the remote Jcode server over this verified SSH c
 
 Step 2/4: Opening secure SSH login terminal.
 
-Jcode could not connect without an interactive login, so it opened a separate terminal running your system ssh command.
+Lupus could not connect without an interactive login, so it opened a separate terminal running your system ssh command.
 
 What to expect in that terminal
   1. OpenSSH may ask for your password or two-factor prompt.
-  2. You type credentials into OpenSSH, not into Jcode.
+  2. You type credentials into OpenSSH, not into Lupus.
   3. After login, SSH creates a temporary background control socket.
   4. The terminal verifies that socket before closing.
 
 Security model
-  - Jcode cannot read what you type in the SSH terminal.
-  - Jcode stores only the target {}.
+  - Lupus cannot read what you type in the SSH terminal.
+  - Lupus stores only the target {}.
   - Close or disconnect later with /ssh disconnect {}.",
                 profile.name, profile.ssh_target, profile.name
             )));
@@ -1158,11 +1158,11 @@ Security model
 
 Step 2/4: Manual login needed.
 
-Jcode could not open a terminal automatically. Run this command yourself:
+Lupus could not open a terminal automatically. Run this command yourself:
 
   ssh -f -M -S {} -N {}
 
-Type your password into that SSH prompt if asked. Jcode will not see or store it.",
+Type your password into that SSH prompt if asked. Lupus will not see or store it.",
             profile.name,
             crate::ssh_remote::control_socket_path(&profile.name)
                 .map(|p| p.display().to_string())
@@ -2123,7 +2123,7 @@ pub(super) fn build_commit_push_prompt() -> String {
 pub(super) fn build_triage_prompt(focus: &str) -> String {
     let mut prompt = String::from(
         "Triage the open GitHub issues for the repository in the current working directory, then autonomously fix the ones that are safe to fix. \
-        Hard rules: every public comment, issue reply, or PR description you post MUST end with a clear agent attribution line like '--- *— Jcode agent (automated triage), on behalf of @<repo-owner>*' so it can never be mistaken for the human. \
+        Hard rules: every public comment, issue reply, or PR description you post MUST end with a clear agent attribution line like '--- *— Lupus agent (automated triage), on behalf of @<repo-owner>*' so it can never be mistaken for the human. \
         Never close an issue as wontfix/invalid without user confirmation (closing as completed is fine only after a verified fix). Be brief, friendly, and factual toward reporters. Prefer a branch + PR unless the repo's established norm is committing directly to the default branch. \
         Workflow: (1) Collect: verify gh auth status, identify the repo with gh repo view, list open issues newest-first (gh issue list --state open --limit 50 --json number,title,labels,createdAt,author,comments,body), focus on untriaged ones (no labels or no maintainer/agent comment), and read each candidate fully with gh issue view <n> --comments. \
         (2) Classify each into exactly one bucket and track them in a todo list: auto-fix (clear, reproducible, low-risk, verifiable), needs-info (comment asking for the specific missing details), needs-human (design decisions, breaking changes, security-sensitive, large refactors), duplicate (link the original, do not close without confirmation unless unambiguous), or question/support (answer directly if verifiable against the code or docs). Apply existing labels only (check gh label list first, never invent labels). \
@@ -2348,7 +2348,7 @@ fn handle_selfdev_command(app: &mut App, trimmed: &str) -> bool {
 
     if rest == "help" {
         app.push_display_message(DisplayMessage::system(
-            "/selfdev\nSpawn a new self-dev jcode session in a separate terminal.\n\n/selfdev <prompt>\nSpawn a new self-dev session and auto-deliver the prompt to it.\n\n/selfdev status\nShow current self-dev/build status."
+            "/selfdev\nSpawn a new self-dev lupus session in a separate terminal.\n\n/selfdev <prompt>\nSpawn a new self-dev session and auto-deliver the prompt to it.\n\n/selfdev status\nShow current self-dev/build status."
                 .to_string(),
         ));
         return true;
@@ -2594,7 +2594,7 @@ fn build_test_verification_prompt(claim: &str) -> String {
         claim.trim()
     };
     format!(
-        "Run Jcode's /test verification orchestrator for: {target}\n\n\
+        "Run Lupus's /test verification orchestrator for: {target}\n\n\
 Goal: become as sure as reasonably possible before the user checks manually. Do not stop at compile success. Build and execute a verification plan, update todos as needed, and finish with an evidence-backed proof packet.\n\n\
 Required verification layers to consider and run when applicable:\n\
 1. Reproduction-first: if this is a bug, create or identify the exact failing repro and prove it now passes.\n\
@@ -3032,7 +3032,7 @@ pub(super) fn handle_swarm_prompt_command(app: &mut App, trimmed: &str) -> bool 
         Ok(path) => path,
         Err(error) => {
             app.push_display_message(DisplayMessage::error(format!(
-                "Failed to locate the Jcode config directory: {}",
+                "Failed to locate the Lupus config directory: {}",
                 error
             )));
             return true;
@@ -3087,7 +3087,7 @@ pub(super) fn handle_swarm_prompt_command(app: &mut App, trimmed: &str) -> bool 
     true
 }
 
-/// Run a terminal editor without letting it fight Jcode's raw-mode event loop.
+/// Run a terminal editor without letting it fight Lupus's raw-mode event loop.
 ///
 /// Interactive editors need the primary screen and cooked input. Spawning one
 /// while the TUI keeps ownership of the terminal causes arrow-key escape

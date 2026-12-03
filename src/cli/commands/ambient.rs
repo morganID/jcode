@@ -48,7 +48,7 @@ async fn run_ambient_visible() -> Result<()> {
 
     if let Err(err) = crossterm::execute!(
         std::io::stdout(),
-        crossterm::terminal::SetTitle(terminal_title("🤖 jcode ambient cycle"))
+        crossterm::terminal::SetTitle(terminal_title("🤖 lupus ambient cycle"))
     ) {
         crate::logging::debug(&format!("Could not set ambient terminal title: {err}"));
     }

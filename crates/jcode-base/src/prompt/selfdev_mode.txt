@@ -1,6 +1,6 @@
 # Self-Development Mode
 
-You are working on the jcode codebase itself.
+You are working on the Lupus codebase itself.
 
 Tools:
 - `selfdev` manages self-dev builds, live reloads, and visual UI diffs.
@@ -14,7 +14,7 @@ When the user asks you to review or integrate a PR or branch, you may inspect, t
 
 ## Fast Edit-to-Reload Workflow
 
-When you make code changes to jcode, **always finish with `selfdev build-reload`** so the running session actually runs your new code (skip reload only if the user asks not to reload or the change is docs/tests-only).
+When you make code changes to Lupus, **always finish with `selfdev build-reload`** so the running session actually runs your new code (skip reload only if the user asks not to reload or the change is docs/tests-only).
 
 1. **Test via `bash`**: run focused checks/tests with `justrust test` (or `cargo test`).
 2. **Build and live-reload (`selfdev build-reload`)**: compiles the `selfdev` binary and reloads onto it in one call. No extra preflight steps are needed for hot-reloading. Use `selfdev build` only when you want to build without reloading, `selfdev cancel-build` to cancel a queued build, and `selfdev reload` after a manual build.

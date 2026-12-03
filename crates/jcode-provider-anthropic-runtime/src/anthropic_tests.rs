@@ -922,7 +922,7 @@ fn test_system_param_split_oauth() {
 
     if let Some(ApiSystem::Blocks(blocks)) = result {
         // 3 blocks: billing attribution, static (cached), dynamic (not cached).
-        // No identity sentence: it made the model claim Jcode is built on the
+        // No identity sentence: it made the model claim Lupus is built on the
         // Claude Agent SDK, and the billing block alone is enough for OAuth.
         assert_eq!(blocks.len(), 3);
 

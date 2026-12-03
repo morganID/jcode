@@ -21,8 +21,8 @@ Set `session_picker_enter = "new-terminal"` to swap `Enter` and `Ctrl+Enter`.
 
 When resuming in the current terminal:
 
-- Jcode sessions switch the current workspace/client to that session.
-- Importable external sessions are first converted to a Jcode session, then resumed in place.
+- Lupus sessions switch the current workspace/client to that session.
+- Importable external sessions are first converted to a Lupus session, then resumed in place.
 - If multiple sessions are selected, only the first selected target is resumed in place and the UI tells the user this.
 - The picker closes after queueing the in-place resume.
 

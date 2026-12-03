@@ -2,7 +2,7 @@
 
 ## Session instructions
 
-Jarvis is an opt-in interaction mode, not a replacement for Jcode's base prompt.
+Jarvis is an opt-in interaction mode, not a replacement for Lupus's base prompt.
 The client registers its voice tool and a session-owned `system_prompt_append`
 with the daemon. That addition belongs in the stable system prompt, once per
 assembled prompt, rather than in a new transcript message on every turn or retry.

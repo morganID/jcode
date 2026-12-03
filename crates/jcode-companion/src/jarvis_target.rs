@@ -118,7 +118,7 @@ fn find(
     best.map(|(_, target)| target)
 }
 
-/// Guards against PID reuse: the process must be a Jcode always-on client.
+/// Guards against PID reuse: the process must be a Lupus always-on client.
 fn is_always_on_jarvis(pid: u32) -> bool {
     std::fs::read(format!("/proc/{pid}/cmdline")).is_ok_and(|cmdline| {
         cmdline

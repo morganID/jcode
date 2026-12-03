@@ -1,6 +1,6 @@
 //! Provider strict end-to-end diagnostic runner.
 //!
-//! This powers `jcode provider-doctor`: it walks the same strict provider/model
+//! This powers `lupus provider-doctor`: it walks the same strict provider/model
 //! checkpoints that the coverage ledger tracks, but as a user-facing diagnostic
 //! so anyone can answer "why is my provider/model or model picker broken?".
 //!
@@ -273,7 +273,7 @@ const FULL_PIPELINE_LABELS: &[(&str, &str)] = &[
     (checkpoints::TOOL_CALL_PARSE, "Tool-call parse"),
     (checkpoints::TOOL_EXECUTION_LOOP, "Tool execution loop"),
     (checkpoints::TOOL_RESULT_FOLLOWUP, "Tool-result followup"),
-    (checkpoints::REAL_JCODE_TOOL_SMOKE, "Real Jcode tool smoke"),
+    (checkpoints::REAL_JCODE_TOOL_SMOKE, "Real Lupus tool smoke"),
     (checkpoints::REASONING_CAPABILITY, "Reasoning capability"),
 ];
 
@@ -644,7 +644,7 @@ pub async fn run_claude_native_e2e(
             label_for(checkpoints::AUTH_CREDENTIAL_LOADED),
             format!(
                 "could not select the Claude OAuth credential path: {error}. \
-                 Run `jcode login --provider claude` to mint a fresh OAuth token."
+                 Run `lupus login --provider claude` to mint a fresh OAuth token."
             ),
         ));
         return Ok(finish_report(
@@ -694,7 +694,7 @@ pub async fn run_claude_native_e2e(
                     label_for(checkpoints::AUTH_CREDENTIAL_LOADED),
                     format!(
                         "could not resolve a Claude credential: {error}. \
-                         Run `jcode login --provider claude` to mint a fresh OAuth token."
+                         Run `lupus login --provider claude` to mint a fresh OAuth token."
                     ),
                 ));
                 return Ok(finish_report(
@@ -964,7 +964,7 @@ fn native_antigravity_wiring_contract() -> WiringContract {
 }
 
 /// Credential descriptor for the native Antigravity doctor. Antigravity uses
-/// Google OAuth tokens minted by `jcode login --provider antigravity`; the
+/// Google OAuth tokens minted by `lupus login --provider antigravity`; the
 /// tokens rotate and are never persisted here, so we record only the source
 /// (and the resolved Google account email when available) without a secret.
 fn native_antigravity_auth(account: &str) -> LiveVerificationAuth {
@@ -1052,7 +1052,7 @@ pub async fn run_antigravity_native_e2e(
                     label_for(checkpoints::AUTH_CREDENTIAL_LOADED),
                     format!(
                         "could not resolve an Antigravity credential: {error}. \
-                         Run `jcode login --provider antigravity` to sign in."
+                         Run `lupus login --provider antigravity` to sign in."
                     ),
                 ));
                 return Ok(finish_report(
@@ -1344,7 +1344,7 @@ impl NativeProviderKind {
                 },
                 auth_source: "OpenAI ChatGPT OAuth / API key via auth.json",
                 auth_env_key: None,
-                login_hint: "jcode login --provider openai",
+                login_hint: "lupus login --provider openai",
             },
             Self::Gemini => NativeProviderSpec {
                 provider_id: "gemini",
@@ -1358,7 +1358,7 @@ impl NativeProviderKind {
                 },
                 auth_source: "Gemini Code Assist Google OAuth via gemini_oauth.json",
                 auth_env_key: None,
-                login_hint: "jcode login --provider gemini",
+                login_hint: "lupus login --provider gemini",
             },
             Self::Cursor => NativeProviderSpec {
                 provider_id: "cursor",
@@ -1372,7 +1372,7 @@ impl NativeProviderKind {
                 },
                 auth_source: "Cursor API key / CLI session via auth.json",
                 auth_env_key: Some("CURSOR_API_KEY"),
-                login_hint: "jcode login --provider cursor",
+                login_hint: "lupus login --provider cursor",
             },
             Self::Copilot => NativeProviderSpec {
                 provider_id: "copilot",
@@ -1386,7 +1386,7 @@ impl NativeProviderKind {
                 },
                 auth_source: "GitHub Copilot device-flow token via hosts.json",
                 auth_env_key: None,
-                login_hint: "jcode login --provider copilot",
+                login_hint: "lupus login --provider copilot",
             },
             Self::Bedrock => NativeProviderSpec {
                 provider_id: "bedrock",
@@ -1400,13 +1400,13 @@ impl NativeProviderKind {
                 },
                 auth_source: "AWS Bedrock API key / AWS credentials",
                 auth_env_key: Some("AWS_BEARER_TOKEN_BEDROCK"),
-                login_hint: "jcode login --provider bedrock",
+                login_hint: "lupus login --provider bedrock",
             },
             Self::Jcode => NativeProviderSpec {
                 provider_id: "jcode",
-                label: "Jcode Subscription",
+                label: "Lupus Subscription",
                 // The transport is OpenAI-compatible internally, but the public
-                // route identity is the managed Jcode subscription. Model
+                // route identity is the managed Lupus subscription. Model
                 // switches use a bare model id so they stay on that runtime.
                 contract: WiringContract {
                     api_method: jcode_base::subscription_catalog::JCODE_ROUTE_API_METHOD
@@ -1417,9 +1417,9 @@ impl NativeProviderKind {
                     expected_namespace: None,
                     switch_prefix: String::new(),
                 },
-                auth_source: "Jcode subscription API key (JCODE_API_KEY)",
+                auth_source: "Lupus subscription API key (JCODE_API_KEY)",
                 auth_env_key: Some("JCODE_API_KEY"),
-                login_hint: "jcode login --provider jcode",
+                login_hint: "lupus login --provider jcode",
             },
             Self::Azure => NativeProviderSpec {
                 provider_id: "azure-openai",
@@ -1437,7 +1437,7 @@ impl NativeProviderKind {
                 },
                 auth_source: "Azure OpenAI API key / Entra ID (AZURE_OPENAI_*)",
                 auth_env_key: Some("AZURE_OPENAI_API_KEY"),
-                login_hint: "jcode login --provider azure",
+                login_hint: "lupus login --provider azure",
             },
         }
     }
@@ -1522,7 +1522,7 @@ impl NativeProviderKind {
         match self {
             Self::OpenAi => {
                 let credentials = jcode_base::auth::codex::load_credentials()
-                    .context("load OpenAI credentials (run `jcode login --provider openai`)")?;
+                    .context("load OpenAI credentials (run `lupus login --provider openai`)")?;
                 if credentials.access_token.trim().is_empty() {
                     anyhow::bail!("resolved an empty OpenAI access token");
                 }
@@ -1539,7 +1539,7 @@ impl NativeProviderKind {
             }
             Self::Cursor => {
                 let key = jcode_base::auth::cursor::load_api_key()
-                    .context("load Cursor credential (run `jcode login --provider cursor`)")?;
+                    .context("load Cursor credential (run `lupus login --provider cursor`)")?;
                 if key.trim().is_empty() {
                     anyhow::bail!("resolved an empty Cursor credential");
                 }
@@ -1547,7 +1547,7 @@ impl NativeProviderKind {
             }
             Self::Copilot => {
                 let token = jcode_base::auth::copilot::load_github_token()
-                    .context("load GitHub Copilot token (run `jcode login --provider copilot`)")?;
+                    .context("load GitHub Copilot token (run `lupus login --provider copilot`)")?;
                 if token.trim().is_empty() {
                     anyhow::bail!("resolved an empty GitHub Copilot token");
                 }
@@ -1565,17 +1565,17 @@ impl NativeProviderKind {
             Self::Jcode => {
                 if !jcode_base::subscription_catalog::has_credentials() {
                     anyhow::bail!(
-                        "no Jcode subscription credential found (set JCODE_API_KEY or run \
-                         `jcode login --provider jcode`)"
+                        "no Lupus subscription credential found (set JCODE_API_KEY or run \
+                         `lupus login --provider jcode`)"
                     );
                 }
-                Ok("Jcode subscription credential resolved".to_string())
+                Ok("Lupus subscription credential resolved".to_string())
             }
             Self::Azure => {
                 if !jcode_base::auth::azure::has_configuration() {
                     anyhow::bail!(
                         "Azure OpenAI is not fully configured (need AZURE_OPENAI_ENDPOINT plus an \
-                         API key or Entra ID); run `jcode login --provider azure`"
+                         API key or Entra ID); run `lupus login --provider azure`"
                     );
                 }
                 Ok(format!(
@@ -1629,7 +1629,7 @@ struct NativeProviderSpec {
     auth_source: &'static str,
     /// Env var to associate with the credential (for `non_secret`), if any.
     auth_env_key: Option<&'static str>,
-    /// `jcode login` hint surfaced when the credential cannot be resolved.
+    /// `lupus login` hint surfaced when the credential cannot be resolved.
     login_hint: &'static str,
 }
 
@@ -2474,7 +2474,7 @@ mod tests {
             if kind == NativeProviderKind::Jcode {
                 assert!(
                     spec.contract.switch_prefix.is_empty(),
-                    "Jcode switches must use bare managed model ids"
+                    "Lupus switches must use bare managed model ids"
                 );
             } else {
                 assert!(

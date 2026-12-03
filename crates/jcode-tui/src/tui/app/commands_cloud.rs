@@ -1,6 +1,6 @@
 //! `/cloud` moves a session and its swarm. `/local` returns ungrouped sessions.
 //!
-//! The heavy lifting is the `jcode cloud move|return` CLI. The TUI only runs it
+//! The heavy lifting is the `lupus cloud move|return` CLI. The TUI only runs it
 //! for the current session between turns, surfaces the result in the chat, and
 //! then reattaches at the new location (SSH attach for `/cloud`, local resume
 //! for `/local`). An uncertain group activation keeps source sessions fenced
@@ -169,7 +169,7 @@ pub(super) fn handle_cloud_command(app: &mut App, trimmed: &str, session_id: &st
     if trimmed == "/mobile" {
         if crate::subscription_catalog::configured_api_key().is_none() {
             app.push_display_message(DisplayMessage::error(
-                "Sign in first with `/login jcode`, then retry /mobile. The same Jcode account must be signed in to the mobile app.",
+                "Sign in first with `/login jcode`, then retry /mobile. The same Lupus account must be signed in to the mobile app.",
             ));
             return true;
         }
@@ -185,7 +185,7 @@ pub(super) fn handle_cloud_command(app: &mut App, trimmed: &str, session_id: &st
     if command == CloudCommand::MoveUsage {
         app.push_display_message(DisplayMessage::system(
             if trimmed.starts_with("/mobile") {
-                "Usage: /mobile or /mobile cancel. Moves this session and its swarm to Jcode Cloud, then sends a notification to your app."
+                "Usage: /mobile or /mobile cancel. Moves this session and its swarm to Lupus Cloud, then sends a notification to your app."
             } else {
                 "Usage: /cloud [host] [--include-session <id> ...] [--dry-run]. Your swarm moves together and shares one environment setup. Independent sessions require --include-session. Use --session-only to opt out of swarm migration."
             },
@@ -408,7 +408,7 @@ fn start_cloud_command(
                 trimmed,
                 session_id,
                 None,
-                &format!("Failed to run jcode cloud: {error}"),
+                &format!("Failed to run lupus cloud: {error}"),
             );
             return true;
         }
@@ -828,7 +828,7 @@ impl App {
                     &job.trimmed,
                     &job.session_id,
                     None,
-                    &format!("Failed to run jcode cloud: {error}\n{}", job.stderr),
+                    &format!("Failed to run lupus cloud: {error}\n{}", job.stderr),
                 );
             }
         }
@@ -983,13 +983,13 @@ fn cloud_account_issue(details: &str) -> Option<CloudAccountIssue> {
 fn cloud_account_guidance(issue: CloudAccountIssue) -> (String, &'static str) {
     let pricing = crate::subscription_catalog::JCODE_PRICING_URL;
     const OWN_MACHINE: &str =
-        "Using your own machine instead? `/cloud <ssh-alias>` needs no Jcode account.";
+        "Using your own machine instead? `/cloud <ssh-alias>` needs no Lupus account.";
     match issue {
         CloudAccountIssue::SignedOut => (
             format!(
-                "`/cloud` moves this session to your Jcode Cloud machine, which comes with a paid Jcode plan. You are not signed in to a Jcode account yet.\n\n\
+                "`/cloud` moves this session to your Lupus Cloud machine, which comes with a paid Lupus plan. You are not signed in to a Lupus account yet.\n\n\
                  1. Run `/login jcode` to sign in or create an account. It opens a browser approval page, no key is pasted here.\n\
-                 2. Choose a plan that includes Jcode Cloud: {pricing}\n\
+                 2. Choose a plan that includes Lupus Cloud: {pricing}\n\
                  3. Run `/cloud` again.\n\n\
                  {OWN_MACHINE}\n\nNothing was moved."
             ),
@@ -997,7 +997,7 @@ fn cloud_account_guidance(issue: CloudAccountIssue) -> (String, &'static str) {
         ),
         CloudAccountIssue::SignInExpired => (
             format!(
-                "Your Jcode sign-in expired, so Jcode Cloud could not be reached.\n\n\
+                "Your Lupus sign-in expired, so Lupus Cloud could not be reached.\n\n\
                  1. Run `/login jcode` to sign in again.\n\
                  2. Run `/cloud` again.\n\n\
                  {OWN_MACHINE}\n\nNothing was moved."
@@ -1006,19 +1006,19 @@ fn cloud_account_guidance(issue: CloudAccountIssue) -> (String, &'static str) {
         ),
         CloudAccountIssue::NotEntitled => (
             format!(
-                "You are signed in, but your Jcode account has no active paid plan, which Jcode Cloud requires.\n\n\
+                "You are signed in, but your Lupus account has no active paid plan, which Lupus Cloud requires.\n\n\
                  1. Choose a plan: {pricing} (or run `/account jcode manage` to change yours).\n\
                  2. Run `/cloud` again. No new sign-in is needed.\n\n\
                  {OWN_MACHINE}\n\nNothing was moved."
             ),
-            "Cloud: a paid Jcode plan is required",
+            "Cloud: a paid Lupus plan is required",
         ),
     }
 }
 
 fn show_cloud_account_guidance(app: &mut App, issue: CloudAccountIssue) {
     let (message, notice) = cloud_account_guidance(issue);
-    app.push_display_message(DisplayMessage::system(message).with_title("Jcode Cloud setup"));
+    app.push_display_message(DisplayMessage::system(message).with_title("Lupus Cloud setup"));
     app.set_status_notice(notice);
     if cfg!(test) {
         return;
@@ -1084,9 +1084,9 @@ fn cloud_recovery_context(command: &str, session: &str, details: &str) -> String
     format!(
         "A cloud operation failed in this session. Diagnose it and fix safe, reversible causes without asking the user to retype the error.\n\
          Attempted command: {command}\nSession: {session}\nFailure observed (UTC): {observed_at}\n\
-         Inspect `jcode cloud machine status` and `jcode cloud where --session {session}` before retrying. \
+         Inspect `lupus cloud machine status` and `lupus cloud where --session {session}` before retrying. \
          Start with read-only diagnostics, not another handoff or repair. \
-         Managed SSH uses a private key, pinned host keys and the jcode cloud proxy. Never read or print the key. \
+         Managed SSH uses a private key, pinned host keys and the lupus cloud proxy. Never read or print the key. \
          You can access the managed remote machine using the existing bash tool: \
          `ssh -F {config} -o BatchMode=yes -o ConnectTimeout=10 jcode-cloud 'command -v jcode; jcode --version'`. \
          Plain `ssh jcode-cloud` may not resolve: always use this generated private SSH config (normally ~/.jcode/cloud/ssh_config). \

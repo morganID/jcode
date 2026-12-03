@@ -1,6 +1,6 @@
 # Windows Support
 
-Jcode supports Windows as a first-class platform. The Windows implementation uses native named pipes, Windows process management, PowerShell installation, and platform-specific launch-hotkey integration.
+Lupus supports Windows as a first-class platform. The Windows implementation uses native named pipes, Windows process management, PowerShell installation, and platform-specific launch-hotkey integration.
 
 ## Support status
 
@@ -10,7 +10,7 @@ Jcode supports Windows as a first-class platform. The Windows implementation use
 | Windows 11 ARM64 | Release builds and automated install checks |
 | PowerShell installer | Tested on Windows CI |
 | Native IPC and process lifecycle | Covered by targeted and end-to-end Windows tests |
-| `jcode update` | Supported with SHA-256 verification |
+| `lupus update` | Supported with SHA-256 verification |
 | Release assets | x64 and ARM64 `.exe` and `.tar.gz` assets |
 | Authenticode signing | Release pipeline ready; requires the one-time Azure configuration below |
 
@@ -39,7 +39,7 @@ $script = [scriptblock]::Create((irm https://jcode.sh/install.ps1))
 & $script -ConfigureAlacritty -ConfigureHotkey
 ```
 
-Jcode can also offer these options interactively after launch.
+Lupus can also offer these options interactively after launch.
 
 If a release does not contain a matching prebuilt Windows asset, the installer
 fails with an actionable message rather than silently starting a long build.
@@ -153,7 +153,7 @@ Windows launch-hotkey setup is implemented in `crates/jcode-setup-hints/src/wind
 Include the following in a GitHub issue:
 
 - Windows edition, version, and architecture
-- Jcode version from `jcode --version`
+- Lupus version from `jcode --version`
 - Installation method
 - Terminal and PowerShell version (`$PSVersionTable.PSVersion`)
 - Exact Defender or SmartScreen message

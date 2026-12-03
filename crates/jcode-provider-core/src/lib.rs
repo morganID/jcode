@@ -872,7 +872,7 @@ impl NativeToolResult {
     }
 }
 
-/// Canonical User-Agent for generic outbound Jcode HTTP requests.
+/// Canonical User-Agent for generic outbound Lupus HTTP requests.
 pub const JCODE_USER_AGENT: &str = concat!("jcode/", env!("CARGO_PKG_VERSION"));
 #[path = "lib_http_client.rs"]
 mod http_client;

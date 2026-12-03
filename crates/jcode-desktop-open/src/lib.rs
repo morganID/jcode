@@ -1,6 +1,6 @@
 //! Open URLs and files, and reveal paths, with the desktop's own tools.
 //!
-//! Shared by `jcode companion` (which runs in the user's session) and the
+//! Shared by `lupus companion` (which runs in the user's session) and the
 //! CLI. The server never calls this directly: it asks the companion, so a
 //! headless or remote server never pops windows on the wrong machine.
 

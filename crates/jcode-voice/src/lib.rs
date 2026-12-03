@@ -79,7 +79,7 @@ impl fmt::Display for VoiceError {
             Self::NariRejected => f.write_str(
                 "Nari rejected the voice session. Check your key, credits, and settings",
             ),
-            Self::NotConfigured => f.write_str("Sign in to Jcode to use voice transcription"),
+            Self::NotConfigured => f.write_str("Sign in to Lupus to use voice transcription"),
             Self::InvalidAudio => {
                 f.write_str("Audio must be a nonempty mono PCM16 WAV, at most 5 minutes and 10 MiB")
             }
@@ -187,7 +187,7 @@ async fn voice_available_with(
     Ok(me.capabilities.voice_transcription)
 }
 
-/// Upload one bounded in-memory WAV using the configured Jcode subscription key.
+/// Upload one bounded in-memory WAV using the configured Lupus subscription key.
 /// The server is authoritative about entitlement, so no preflight check is required.
 /// `language`, if supplied, is a lowercase ISO 639-1 code (for example `en`).
 /// Dropping the future cancels the request. Neither audio nor transcripts are logged.

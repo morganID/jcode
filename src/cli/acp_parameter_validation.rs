@@ -51,7 +51,7 @@ pub(super) fn validate_acp_mcp_servers(params: &Value) -> std::result::Result<()
     }
 }
 
-/// A fork accepts the same options as `session/load`, but Jcode does not support
+/// A fork accepts the same options as `session/load`, but Lupus does not support
 /// session-scoped MCP or cursors yet. Reject both rather than silently forking
 /// the whole session with options the client did not get.
 pub(super) fn validate_session_fork_params(params: &Value) -> std::result::Result<(), String> {

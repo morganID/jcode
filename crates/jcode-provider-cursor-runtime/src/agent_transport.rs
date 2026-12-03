@@ -364,7 +364,7 @@ fn split_model_suffixes(model: &str) -> (&str, bool, bool) {
 /// is accepted.
 const OFFLINE_CATALOG_ALIASES: &[(&str, &str)] = &[("grok-4.6", "cursor-grok-4.6-high")];
 
-/// Resolve a jcode model id against Cursor's live `GetUsableModels` catalog.
+/// Resolve a lupus model id against Cursor's live `GetUsableModels` catalog.
 ///
 /// Cursor's AgentService accepts the exact catalog ids it advertises
 /// (`cursor-grok-4.6-high`, `claude-opus-5-5-medium`, `grok-4.7-high-fast`)

@@ -736,7 +736,7 @@ pub(super) async fn dispatch_ui_activity(
         session_id,
         ServerEvent::Notification {
             from_session: "jcode".to_string(),
-            from_name: Some("Jcode".to_string()),
+            from_name: Some("Lupus".to_string()),
             notification_type: NotificationType::Message {
                 scope: Some(activity.kind.scope().to_string()),
                 channel: None,

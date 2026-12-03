@@ -16,7 +16,7 @@ fn incomplete_activity_pairs_keep_original_details_and_tracking() {
         assert!(text.contains("No recorded usage"), "{text}");
         assert!(text.contains("Tracking"), "{text}");
         assert!(text.contains("custom caveat"), "{text}");
-        assert!(!text.contains("Jcode usage"), "{text}");
+        assert!(!text.contains("Lupus usage"), "{text}");
         for width in [1, 12, 24, 64] {
             assert!(
                 card.render("OpenAI", width)
@@ -41,7 +41,7 @@ fn complete_activity_pair_renders_summary_once_in_any_row_order() {
             .map(ToString::to_string)
             .collect::<Vec<_>>()
             .join("\n");
-        assert_eq!(text.matches("Jcode usage").count(), 1, "{text}");
+        assert_eq!(text.matches("Lupus usage").count(), 1, "{text}");
         assert!(text.contains("Today"), "{text}");
         assert!(text.contains("Lifetime"), "{text}");
         assert!(!text.contains("old caveat"), "{text}");

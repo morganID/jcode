@@ -70,7 +70,7 @@ impl Agent {
         let start_message_index = self.message_count();
         self.fire_turn_start_hook("run");
         let result = self.run_turn(true).await.map(|_| ());
-        // `jcode run` uses this path, so headless turns fire the same
+        // `lupus run` uses this path, so headless turns fire the same
         // lifecycle hooks as streaming turns (docs/HOOKS.md).
         self.fire_turn_end_hook(&result, turn_started_at, start_message_index);
         result
@@ -1267,7 +1267,7 @@ impl Agent {
         let is_desktop = self.is_desktop_selfdev();
         if is_desktop && matches!(name, "selfdev" | "debug_socket") {
             return Err(anyhow::anyhow!(
-                "Tool '{}' targets Jcode CLI, not Desktop. Use 'desktop_selfdev' in Desktop self-development mode.",
+                "Tool '{}' targets Lupus CLI, not Desktop. Use 'desktop_selfdev' in Desktop self-development mode.",
                 name
             ));
         }
@@ -1376,7 +1376,7 @@ impl Agent {
 
     /// Start an interactive REPL
     pub async fn repl(&mut self) -> Result<()> {
-        println!("J-Code - Coding Agent");
+        println!("Lupus - Coding Agent");
         println!("Type your message, or 'quit' to exit.");
 
         // Show available skills

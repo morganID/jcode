@@ -45,7 +45,7 @@ The credential allowlist is fixed:
 | `npm` | `.npmrc` |
 
 There is no arbitrary home-file or keychain access and no SSH private-key
-transfer. Project files must be inside the repository, not Git or Jcode control
+transfer. Project files must be inside the repository, not Git or Lupus control
 metadata. Missing AWS components may be omitted, but at least one must exist.
 
 ## Temporary callback after handoff
@@ -95,8 +95,8 @@ local and should run this command itself with its local tools when available,
 not ask the user to perform work it can do:
 
 ```sh
-jcode cloud env push --host my-cloud --request '{"action":"fetch","resource":{"kind":"credential","name":"github"}}'
-jcode cloud env push --host my-cloud --request '{"action":"sync"}'
+lupus cloud env push --host my-cloud --request '{"action":"fetch","resource":{"kind":"credential","name":"github"}}'
+lupus cloud env push --host my-cloud --request '{"action":"sync"}'
 ```
 
 The checkout uses the same absolute repository path on both machines. SSH uses
@@ -166,7 +166,7 @@ requirements. At most 128 requirements are accepted. Values and free-text
 reasons are never stored in this manifest. Names and paths are metadata and may
 still be sensitive in your organization, so review them before committing.
 
-Environment values are stored privately outside the repository under the Jcode
+Environment values are stored privately outside the repository under the Lupus
 state directory, keyed by canonical repository root, so loads from nested working
 directories see the same values. Stored values are checked again for NUL bytes
 and size limits. Manifest and environment read-modify-write operations use

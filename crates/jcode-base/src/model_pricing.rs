@@ -103,7 +103,7 @@ fn save_cache(cache: PricingCache) -> Arc<PricingCache> {
     cache
 }
 
-/// Translate a jcode provider key (runtime key, activity source key, or
+/// Translate a lupus provider key (runtime key, activity source key, or
 /// compatible-profile id) to the models.dev provider id.
 pub fn models_dev_provider_id(jcode_provider: &str) -> Option<&'static str> {
     let key = jcode_provider
@@ -155,7 +155,7 @@ fn normalize_model_id(model: &str) -> &str {
         .map_or(model, |(bare, _)| bare.trim())
 }
 
-/// Look up live pricing for `model` under a jcode provider key. Returns `None`
+/// Look up live pricing for `model` under a lupus provider key. Returns `None`
 /// when the catalog has no entry; never blocks on the network. Schedules a
 /// background refresh when the disk cache is missing or stale.
 pub fn lookup(jcode_provider: &str, model: &str) -> Option<ModelCost> {

@@ -426,8 +426,8 @@ fn cloud_recovery_guides_read_only_ssh_without_mutating_access() {
         "Error: version mismatch",
     );
     for expected in [
-        "jcode cloud machine status",
-        "jcode cloud where --session session_test",
+        "lupus cloud machine status",
+        "lupus cloud where --session session_test",
         "-o BatchMode=yes -o ConnectTimeout=10",
         "command -v jcode; jcode --version",
         "~/.jcode/logs/cloud-problems.jsonl",

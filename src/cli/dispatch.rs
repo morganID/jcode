@@ -176,7 +176,7 @@ pub(crate) async fn run_main(mut args: Args) -> Result<()> {
                 )
                 .await
                 .map_err(|_| {
-                    anyhow::anyhow!("api --stdio: timed out starting the jcode server")
+                    anyhow::anyhow!("api --stdio: timed out starting the lupus server")
                 })??;
                 jcode_harness_api_server::run_bridge_stdio(
                     jcode_harness_api_server::legacy_socket_path(),
@@ -202,7 +202,7 @@ pub(crate) async fn run_main(mut args: Args) -> Result<()> {
             )
             .await
             {
-                eprintln!("api-bridge: could not start the jcode server: {error:#}");
+                eprintln!("api-bridge: could not start the lupus server: {error:#}");
                 eprintln!("api-bridge: continuing; an already-running server will still be used");
             }
             let api_socket = api_socket
@@ -247,7 +247,7 @@ pub(crate) async fn run_main(mut args: Args) -> Result<()> {
                         })
                     );
                 } else {
-                    println!("Jcode server is running.");
+                    println!("Lupus server is running.");
                 }
             }
             ServerCommand::ExecWorker {
@@ -1319,14 +1319,14 @@ pub(crate) async fn spawn_server(
     spawn_server_with_executable(provider_choice, model, provider_profile, None).await
 }
 
-/// Lifecycle of a spawned `jcode serve` child.
+/// Lifecycle of a spawned `lupus serve` child.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum ServerLifetime {
     /// The long-lived shared daemon: survives this process and serves later
     /// clients.
     #[default]
     Shared,
-    /// A server owned by this process: `jcode serve --temporary-server
+    /// A server owned by this process: `lupus serve --temporary-server
     /// --owner-pid <pid>` self-destructs once the owner exits, so a one-shot
     /// run leaves no daemon behind.
     OwnedByThisProcess,
@@ -1350,7 +1350,7 @@ async fn spawn_server_with_executable(
 
 /// Start an ephemeral server owned by this process on the socket it dials.
 ///
-/// Headless `jcode run` runs its agent in-process, so `--socket X` selects a
+/// Headless `lupus run` runs its agent in-process, so `--socket X` selects a
 /// path that nothing ever binds and the `swarm` tool has no server to talk to
 /// (issue #1748). This gives that run a server for as long as it lives: the
 /// child is marked `--temporary-server --owner-pid <our pid>`, so it shuts
@@ -1376,9 +1376,9 @@ pub(crate) async fn spawn_owned_server(
     .await
 }
 
-/// Let a headless one-shot `jcode run` start a server on demand.
+/// Let a headless one-shot `lupus run` start a server on demand.
 ///
-/// `jcode run` hosts its agent in-process, so there is no server for tools
+/// `lupus run` hosts its agent in-process, so there is no server for tools
 /// that need one. Registering the spawner here (rather than at startup) keeps
 /// it to the `run` command: interactive and client launches already bootstrap
 /// a daemon through their own paths. Nothing is started by registering. The
@@ -1388,7 +1388,7 @@ pub(crate) async fn spawn_owned_server(
 /// Which server gets started follows the dialed socket:
 ///
 /// - Shared socket (no `--socket`): the long-lived daemon, exactly as
-///   `jcode server start` or a TUI launch would start it. An ephemeral server
+///   `lupus server start` or a TUI launch would start it. An ephemeral server
 ///   here would squat the path every later client uses and then vanish with
 ///   this run.
 /// - Custom `--socket`: a server owned by this run. The caller asked for an

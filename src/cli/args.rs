@@ -35,7 +35,7 @@ pub(crate) enum ProviderAuthArg {
 #[derive(Parser, Debug)]
 #[command(name = "jcode")]
 #[command(version = jcode_build_meta::version())]
-#[command(about = "J-Code: A coding agent using Claude Max or ChatGPT Pro subscriptions")]
+#[command(about = "Lupus: A coding agent using Claude Max or ChatGPT Pro subscriptions")]
 pub(crate) struct Args {
     /// Experimental voice conversation mode with local spoken replies
     #[arg(long, global = true)]
@@ -61,11 +61,11 @@ pub(crate) struct Args {
     #[arg(long, global = true)]
     pub(crate) remote_working_dir: Option<String>,
 
-    /// Run the UI locally and attach to the persistent Jcode server on this SSH host
+    /// Run the UI locally and attach to the persistent Lupus server on this SSH host
     #[arg(long, global = true, conflicts_with = "socket", value_name = "HOST")]
     pub(crate) ssh: Option<String>,
 
-    /// Remote Jcode executable name or literal path (requires --ssh)
+    /// Remote Lupus executable name or literal path (requires --ssh)
     #[arg(long, global = true, requires = "ssh", value_name = "PATH")]
     pub(crate) ssh_binary: Option<String>,
 
@@ -125,7 +125,7 @@ pub(crate) struct Args {
     #[arg(long, global = true)]
     pub(crate) socket: Option<String>,
 
-    /// Connect to the shared multi-tenant serverless runtime over HTTPS using your Jcode account (no SSH key required)
+    /// Connect to the shared multi-tenant serverless runtime over HTTPS using your Lupus account (no SSH key required)
     #[arg(long, global = true)]
     pub(crate) serverless: bool,
 
@@ -208,10 +208,10 @@ pub(crate) enum Command {
         server_name: Option<String>,
     },
 
-    /// Run as an Agent Client Protocol (ACP) adapter backed by the Jcode daemon
+    /// Run as an Agent Client Protocol (ACP) adapter backed by the Lupus daemon
     Acp,
 
-    /// Manage the background server daemon (e.g. `jcode server stop`).
+    /// Manage the background server daemon (e.g. `lupus server stop`).
     Server {
         #[command(subcommand)]
         action: ServerCommand,
@@ -236,10 +236,10 @@ pub(crate) enum Command {
 
     /// Login to a provider via OAuth, API key, or local credentials
     Login {
-        /// Provider to log in to. Equivalent to --provider for this command, e.g. `jcode login google`.
+        /// Provider to log in to. Equivalent to --provider for this command, e.g. `lupus login google`.
         // Distinct clap id: the global `--provider` flag also has id "provider";
         // sharing the id makes clap drop the flag inside `login` (so
-        // `jcode login --provider x` errors) and propagate the global default
+        // `lupus login --provider x` errors) and propagate the global default
         // into this positional.
         #[arg(value_enum, id = "login_provider", value_name = "PROVIDER")]
         provider: Option<ProviderChoice>,
@@ -312,13 +312,13 @@ pub(crate) enum Command {
         region: Option<String>,
     },
 
-    /// Log in to and manage your Jcode account
+    /// Log in to and manage your Lupus account
     Account {
         #[command(subcommand)]
         action: AccountCommand,
     },
 
-    /// Sync session transcripts to your Jcode account for the iOS app
+    /// Sync session transcripts to your Lupus account for the iOS app
     Mobile {
         #[command(subcommand)]
         action: MobileCommand,
@@ -399,7 +399,7 @@ pub(crate) enum Command {
         build: bool,
     },
 
-    /// Debug socket CLI - interact with running jcode server
+    /// Debug socket CLI - interact with running lupus server
     Debug {
         /// Debug command to run (list, start, sessions, create_session, message, tool, state, history, etc.)
         #[arg(default_value = "help")]
@@ -442,7 +442,7 @@ pub(crate) enum Command {
     #[command(subcommand)]
     Ambient(AmbientCommand),
 
-    /// Optional Jcode Cloud/Jade integration commands
+    /// Optional Lupus Cloud/Jade integration commands
     #[command(subcommand)]
     Cloud(CloudCommand),
 
@@ -460,12 +460,12 @@ pub(crate) enum Command {
     /// Review and respond to pending ambient permission requests
     Permissions,
 
-    /// Inject externally transcribed text into the active Jcode TUI
+    /// Inject externally transcribed text into the active Lupus TUI
     Transcript {
         /// Transcript text. If omitted, reads from stdin.
         text: Option<String>,
 
-        /// How to apply the transcript inside Jcode
+        /// How to apply the transcript inside Lupus
         #[arg(long, value_enum, default_value = "send")]
         mode: TranscriptModeArg,
 
@@ -485,7 +485,7 @@ pub(crate) enum Command {
         #[arg(long)]
         no_voice: bool,
 
-        /// Do not show the live waveform in the focused Jcode CLI
+        /// Do not show the live waveform in the focused Lupus CLI
         #[arg(long)]
         no_voice_waveform: bool,
 
@@ -762,7 +762,7 @@ pub(crate) enum MobileMessagesState {
 
 #[derive(Subcommand, Debug)]
 pub(crate) enum MobileCommand {
-    /// Turn on transcript sync to your Jcode account (requires a subscription)
+    /// Turn on transcript sync to your Lupus account (requires a subscription)
     Enable,
     /// Turn off sync and delete transcripts stored for mobile
     Disable,
@@ -777,7 +777,7 @@ pub(crate) enum MobileCommand {
         state: MobileMessagesState,
     },
     /// Run sessions started or continued from the phone on this machine
-    /// (Jcode Cloud machines do this automatically)
+    /// (Lupus Cloud machines do this automatically)
     Runner {
         /// Handle queued commands, then exit instead of polling forever
         #[arg(long)]
@@ -799,7 +799,7 @@ pub(crate) enum AccountCommand {
         #[arg(long)]
         json: bool,
     },
-    /// Open the public Jcode account management page
+    /// Open the public Lupus account management page
     Manage,
     /// Revoke the current key when reachable, then securely clear local state
     Logout,
@@ -857,7 +857,7 @@ pub(crate) enum ServerCommand {
     /// Pin the shared server channel to an installed version.
     ///
     /// Defaults to the active `current` version. This only selects the daemon's
-    /// binary; run `jcode server reload` separately to apply it.
+    /// binary; run `lupus server reload` separately to apply it.
     Promote {
         /// Installed version to promote (defaults to the current channel)
         version: Option<String>,
@@ -961,8 +961,8 @@ pub(crate) enum CloudCommand {
 
     /// Move a live session (transcript, repo state, env notes) to a cloud host
     /// and keep working there. Your local files stay editable. Git reconciles
-    /// both sides when the session comes back with `jcode cloud return`.
-    /// Copies the session's Jcode-owned OpenAI/Claude OAuth login securely to
+    /// both sides when the session comes back with `lupus cloud return`.
+    /// Copies the session's Lupus-owned OpenAI/Claude OAuth login securely to
     /// the chosen host. Other accounts and external credentials stay local.
     Move {
         /// Session ID or name. Defaults to the session this command runs in.
@@ -1034,7 +1034,7 @@ pub(crate) enum CloudCommand {
     },
 
     /// Send a message to a cloud session. The turn runs detached on the
-    /// host; check it with `jcode cloud status` or `jcode cloud wait`.
+    /// host; check it with `lupus cloud status` or `lupus cloud wait`.
     Send {
         #[arg(long)]
         session: String,
@@ -1085,7 +1085,7 @@ pub(crate) enum CloudCommand {
     },
 
     /// Read-only health check of the cloud path: account machine state, SSH
-    /// reachability, remote jcode version, moved sessions and recent failures.
+    /// reachability, remote lupus version, moved sessions and recent failures.
     Doctor {
         #[command(flatten)]
         target: CloudMoveTarget,
@@ -1118,7 +1118,7 @@ pub(crate) enum CloudCommand {
         session: Option<String>,
     },
 
-    /// Show, wake, or stop the Jcode Cloud machine included with your Jcode
+    /// Show, wake, or stop the Lupus Cloud machine included with your Lupus
     /// subscription. Its disk persists while it sleeps.
     Machine {
         #[arg(value_enum, default_value = "status")]
@@ -1206,7 +1206,7 @@ pub(crate) enum CloudMachineAction {
 #[derive(Parser, Debug, Clone, Default)]
 pub(crate) struct CloudMoveTarget {
     /// SSH host alias for the cloud machine. Defaults to $JCODE_CLOUD_HOST,
-    /// else your subscription's managed Jcode Cloud machine (`jcode-cloud`).
+    /// else your subscription's managed Lupus Cloud machine (`jcode-cloud`).
     #[arg(long)]
     pub(crate) host: Option<String>,
     /// Remote jcode binary (name or path). Defaults to `jcode`.

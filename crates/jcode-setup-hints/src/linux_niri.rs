@@ -1,4 +1,4 @@
-//! Render and install global "launch a new jcode" hotkeys on Linux/niri.
+//! Render and install global "launch a new Lupus" hotkeys on Linux/niri.
 //!
 //! Unlike macOS, a Wayland client cannot grab system-wide hotkeys: the
 //! `global-hotkey` crate only works on X11/macOS. The portable, correct

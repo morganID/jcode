@@ -14,7 +14,7 @@ pub struct RunOptions {
     pub auto_approve: bool,
 }
 
-/// Runtime identity and protocol metadata returned by [`JcodeClient::get_runtime_info`].
+/// Runtime identity and protocol metadata returned by [`LupusClient::get_runtime_info`].
 #[derive(Debug, Clone, PartialEq)]
 pub struct RuntimeInfo {
     pub server: String,
@@ -34,7 +34,7 @@ pub struct RuntimeInfo {
     pub routes: Vec<ModelRouteInfo>,
 }
 
-/// Content and truncation metadata returned by [`JcodeClient::read_file`].
+/// Content and truncation metadata returned by [`LupusClient::read_file`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileContent {
     pub path: String,
@@ -43,7 +43,7 @@ pub struct FileContent {
     pub truncated: bool,
 }
 
-/// Optional constraints for [`JcodeClient::search_text`].
+/// Optional constraints for [`LupusClient::search_text`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SearchTextOptions {
     /// Restrict the search to this relative path under the session root.
@@ -52,7 +52,7 @@ pub struct SearchTextOptions {
     pub limit: Option<u32>,
 }
 
-/// Safe filesystem metadata returned by [`JcodeClient::file_status`].
+/// Safe filesystem metadata returned by [`LupusClient::file_status`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FileStatus {
     pub path: String,

@@ -1,6 +1,6 @@
 # Guided Google Setup (Bring-Your-Own OAuth App)
 
-Status: implemented. The CLI wizard (`jcode login google`) and the
+Status: implemented. The CLI wizard (`lupus login google`) and the
 agent-driven browser flow below share the same helpers
 (`crates/jcode-base/src/auth/google/setup.rs`).
 
@@ -13,7 +13,7 @@ Google data through a third party by default.
 
 jcode removes the setup pain two ways:
 
-1. **CLI wizard** (`jcode login google`, or `--setup` to redo it). It uses
+1. **CLI wizard** (`lupus login google`, or `--setup` to redo it). It uses
    `gcloud` when installed and signed in to create the project and enable
    every API, opens each remaining console page with the project
    preselected, and imports the OAuth client JSON automatically when it lands
@@ -76,7 +76,7 @@ type passwords or 2FA codes.
    clients accept jcode's loopback redirect without registering URIs.
 6. **Import and log in.**
    ```
-   jcode login google --google-client-json auto --google-services gmail,calendar
+   lupus login google --google-client-json auto --google-services gmail,calendar
    ```
    `auto` picks the newest valid `client_secret*.json` in Downloads. The secret
    goes straight from the file into `~/.jcode/google_credentials.json` and
@@ -95,11 +95,11 @@ type passwords or 2FA codes.
 | `No refresh token received` | Prior grant exists without offline consent | Revoke at `https://myaccount.google.com/permissions`, log in again. |
 | Works, then fails about a week later with `invalid_grant` | App left in Testing mode | Publish the app (step 4), log in again. jcode's refresh error says this too. |
 | Import says "Web application client" | Wrong client type | Create a Desktop app client (step 5). |
-| Console UI moved or a selector fails | Google Cloud UI changes | Fall back to `jcode login google --setup`, which opens each page. |
+| Console UI moved or a selector fails | Google Cloud UI changes | Fall back to `lupus login google --setup`, which opens each page. |
 
 ## Adding a service later
 
-Re-run `jcode login google --google-services <existing>,<new>`. The login
+Re-run `lupus login google --google-services <existing>,<new>`. The login
 keeps already-granted services and requests the union of scopes
 (`include_granted_scopes=true`). Enable the new service's API first.
 

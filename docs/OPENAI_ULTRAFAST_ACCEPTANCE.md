@@ -2,7 +2,7 @@
 
 ## Scope
 
-This is an observed real Jcode executable and native Unix-socket session-control
+This is an observed real Lupus executable and native Unix-socket session-control
 workflow, not a mocked provider or copied implementation. No model generation,
 message, or tool request was submitted, so this does **not** prove upstream
 Ultrafast entitlement, billing, or throughput. The normal OpenAI provider and
@@ -150,8 +150,8 @@ current-source executable was built in local run `20261016-151846617-649830`
 It reported `v0.98.20-dev (a45b0c122)`, SHA-256
 `921ea0a4be7ad06b1e75aeee0ec09e635257a0528e090a0959bf8d55fad4ac63`.
 It was installed under the immutable version directory, published to `current`,
-and promoted using `jcode server promote a45b0c122 --json`, then activated with
-`jcode server reload --json`. The stable channel was not changed.
+and promoted using `lupus server promote a45b0c122 --json`, then activated with
+`lupus server reload --json`. The stable channel was not changed.
 
 After handoff, actual `server:info` reported the new hash and version. Both the
 requesting session and other operator's session were present, and the operator

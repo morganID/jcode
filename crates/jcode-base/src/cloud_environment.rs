@@ -599,7 +599,7 @@ fn validate_lease_with_timeout(
 }
 
 fn parity_guidance() -> &'static str {
-    "Check the actual tools, runtimes, files, credentials and environment before work: this is not an identical machine. Record runtime and package dependencies in project setup documentation, and record only typed resource requirements in .jcode/cloud-environment.json. Never print, quote, summarize, or put secret values in messages or command arguments. Allowed transfers are explicit relative project files, named environment variables and fixed credentials (github, aws, npm), never SSH private keys, keychains or arbitrary home paths. The cloud_environment tool and a local callback are conditional capabilities, not guaranteed. When a callback is available, first call status and then sync saved requirements. Fetch only specific missing resources. If executing locally, run jcode cloud env push --host <cloud-host> --request '<request JSON>' yourself using local tools, with metadata-only request JSON; ask the user only when local execution is unavailable. If executing remotely without a callback, ask for that command to run on the local source machine."
+    "Check the actual tools, runtimes, files, credentials and environment before work: this is not an identical machine. Record runtime and package dependencies in project setup documentation, and record only typed resource requirements in .jcode/cloud-environment.json. Never print, quote, summarize, or put secret values in messages or command arguments. Allowed transfers are explicit relative project files, named environment variables and fixed credentials (github, aws, npm), never SSH private keys, keychains or arbitrary home paths. The cloud_environment tool and a local callback are conditional capabilities, not guaranteed. When a callback is available, first call status and then sync saved requirements. Fetch only specific missing resources. If executing locally, run lupus cloud env push --host <cloud-host> --request '<request JSON>' yourself using local tools, with metadata-only request JSON; ask the user only when local execution is unavailable. If executing remotely without a callback, ask for that command to run on the local source machine."
 }
 
 pub fn migration_guidance(session_id: &str) -> String {
@@ -727,7 +727,7 @@ mod tests {
         assert!(member.contains("Coordinator root"));
         assert!(member.contains("do not independently repeat workspace setup"));
         assert!(member.contains("Group membership does not grant callback authorization"));
-        assert!(!member.contains("jcode cloud env push"));
+        assert!(!member.contains("lupus cloud env push"));
     }
 
     #[test]

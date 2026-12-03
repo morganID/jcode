@@ -764,7 +764,7 @@ fn test_activity_sweeper_skips_sources_with_dedicated_reports() {
     assert!(activity_source_has_dedicated_report("openai:api-key"));
     // Unknown/uncovered sources fall through to the sweeper.
     assert!(!activity_source_has_dedicated_report("bedrock"));
-    // The Jcode subscription has its own report once signed in.
+    // The Lupus subscription has its own report once signed in.
     assert_eq!(
         activity_source_has_dedicated_report("jcode"),
         crate::subscription_catalog::configured_api_key().is_some()

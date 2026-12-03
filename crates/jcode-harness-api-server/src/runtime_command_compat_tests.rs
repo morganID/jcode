@@ -134,7 +134,7 @@ async fn runtime_capability_case(initial_timeout: bool, refreshed_support: Optio
                 output["message"]
                     .as_str()
                     .unwrap()
-                    .contains("jcode server reload")
+                    .contains("lupus server reload")
             );
             assert!(output["message"].as_str().unwrap().contains("runtime host"));
             assert!(

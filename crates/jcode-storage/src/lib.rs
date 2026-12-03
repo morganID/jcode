@@ -316,7 +316,7 @@ fn harden_secret_file_permissions_windows(path: &Path) {
     // Windows ACL replacement is substantially more expensive than chmod and
     // security products can amplify it into seconds. Credential readers call
     // this helper frequently, including on the startup and TUI render paths.
-    // Read-time hardening is opportunistic, while Jcode's own secret writes
+    // Read-time hardening is opportunistic, while Lupus's own secret writes
     // harden synchronously below. Defer the opportunistic repair so first-frame
     // latency does not inherit multi-second SetNamedSecurityInfoW calls. The
     // worker coalesces repeated probes and retries paths after a short TTL.

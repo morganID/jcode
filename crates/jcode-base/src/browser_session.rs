@@ -222,7 +222,7 @@ fn spawn_browser_session(
     }
 }
 
-/// Daemon name: the jcode session, plus the browser when one is targeted, so
+/// Daemon name: the lupus session, plus the browser when one is targeted, so
 /// switching browsers starts a daemon bound to the other browser's host.
 pub(super) fn session_name_for(session_id: &str, browser: Option<&str>) -> String {
     let base = sanitize_session_name(session_id);

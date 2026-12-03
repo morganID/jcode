@@ -401,7 +401,7 @@ fn summary(store: &Store, label: &str, now: DateTime<Local>) -> Vec<(String, Str
         ("Lifetime".into(), lifetime),
         (
             "Tracking".into(),
-            "Jcode only · API-equivalent cost, not a bill · today starts at local midnight".into(),
+            "Lupus only · API-equivalent cost, not a bill · today starts at local midnight".into(),
         ),
     ]
 }

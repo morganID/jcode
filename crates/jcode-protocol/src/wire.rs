@@ -273,7 +273,7 @@ pub enum Request {
         /// When `true` (the default for backward compatibility), the server
         /// reloads unconditionally. When `false`, the server only reloads if it
         /// detects a strictly-newer reload candidate binary, so callers like
-        /// `jcode server reload` can request a graceful upgrade without risking
+        /// `lupus server reload` can request a graceful upgrade without risking
         /// a downgrade (e.g. a newer self-dev daemon next to an older release).
         #[serde(default = "default_true")]
         force: bool,
@@ -510,7 +510,7 @@ pub enum Request {
     },
 
     /// Write the active session to disk now, even before its first message.
-    /// Out-of-process tools such as `jcode cloud move` read the session file,
+    /// Out-of-process tools such as `lupus cloud move` read the session file,
     /// so a fresh session must exist on disk with its model and account.
     #[serde(rename = "persist_session")]
     PersistSession { id: u64 },

@@ -179,7 +179,7 @@ fn install_writes_executable_scripts_and_plan() {
 #[test]
 fn mac_hotkey_launch_agent_plist_uses_valid_xml_quotes() {
     let plist = mac_hotkey_launch_agent_plist(
-        "/Applications/Jcode.app/Contents/MacOS/jcode",
+        "/Applications/Lupus.app/Contents/MacOS/jcode",
         "/tmp/jcode-hotkey.out.log",
         "/tmp/jcode-hotkey.err.log",
         "ghostty",
@@ -200,7 +200,7 @@ fn mac_hotkey_launch_agent_plist_uses_valid_xml_quotes() {
 fn paused_jcode_shell_command_keeps_failures_visible() {
     let command = paused_jcode_shell_command("/tmp/jcode");
     assert!(command.contains("Press Enter to close"));
-    assert!(command.contains("Jcode exited with status"));
+    assert!(command.contains("Lupus exited with status"));
     assert!(command.contains("jcode executable not found"));
 }
 

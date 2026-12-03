@@ -72,7 +72,7 @@ pub enum TranscriptMode {
     Send,
 }
 
-/// Push-to-talk state captured outside the TUI (for example `jcode companion`),
+/// Push-to-talk state captured outside the TUI (for example `lupus companion`),
 /// shown in the target session's status line.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "phase", rename_all = "snake_case")]

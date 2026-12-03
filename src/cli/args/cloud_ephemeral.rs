@@ -37,10 +37,10 @@ pub(crate) enum CloudEphemeralCommand {
         #[arg(long)]
         json: bool,
     },
-    /// Attach the real local Jcode TUI to the remote machine, without tmux.
+    /// Attach the real local Lupus TUI to the remote machine, without tmux.
     Attach {
         id: String,
-        /// Exact remote Jcode binary to use.
+        /// Exact remote Lupus binary to use.
         #[arg(long, default_value = "/opt/jcode-cloud/jcode")]
         remote_binary: String,
         #[arg(long)]

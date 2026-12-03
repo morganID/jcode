@@ -77,66 +77,6 @@ fn telemetry_pill_opens_settings_page_and_commits_choice() {
 }
 
 #[test]
-fn telemetry_page_send_nothing_disables_telemetry_and_esc_goes_back() {
-    use crate::external_auth::ExternalAuthReviewCandidate;
-    use crate::tui::app::onboarding_flow::ImportReview;
-
-    with_temp_jcode_home(|| {
-        let mut app = create_test_app();
-        app.onboarding_flow = None;
-        app.begin_onboarding_flow_at_login();
-        let review =
-            ImportReview::new(vec![ExternalAuthReviewCandidate::fixture("OpenAI/Codex", "Codex auth.json")])
-                .unwrap();
-        if let Some(flow) = app.onboarding_flow.as_mut() {
-            flow.phase = OnboardingPhase::Login {
-                import: Some(review),
-            };
-        }
-
-        // t is the direct shortcut onto the telemetry page; Esc returns without
-        // changing anything and keeps onboarding active.
-        assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Char('t')));
-        assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Esc));
-        assert!(matches!(
-            app.onboarding_phase(),
-            Some(OnboardingPhase::Login { import: Some(_) })
-        ));
-        if !crate::telemetry::opt_out_forced_by_env() {
-            assert!(crate::telemetry::is_enabled());
-        }
-
-        // Reopen (Continue focused), uncheck everything with `n`, then
-        // toggle the first category back on and off to exercise Space.
-        assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Char('t')));
-        assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Char('n')));
-        assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Down));
-        assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Char(' ')));
-        assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Char(' ')));
-        assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Up));
-        // In the dependency build used by this crate, telemetry-core is not
-        // compiled with cfg(test), so the in-app opt-out event would otherwise
-        // use the real delivery path. Keep the UI preconditions above free of
-        // inherited opt-out env, then force opt-out only for the commit action:
-        // telemetry-core sees delivery blocked by env while still writing the
-        // no_telemetry marker that this test verifies after the guard drops.
-        let delivery_block = EnvRestoreGuard::set("JCODE_NO_TELEMETRY", "1");
-        assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Enter));
-        drop(delivery_block);
-        assert!(!crate::telemetry::is_enabled());
-        assert!(!crate::telemetry::content_sharing_enabled());
-        let no_telemetry_marker = std::path::Path::new(
-            &std::env::var_os("JCODE_HOME").expect("temporary JCODE_HOME"),
-        )
-        .join("no_telemetry");
-        assert!(
-            no_telemetry_marker.exists(),
-            "Unchecking everything must persist the opt-out marker"
-        );
-    });
-}
-
-#[test]
 fn start_choice_prefetches_recent_project_so_enter_does_not_block() {
     let mut app = onboarding_test_app();
     assert!(

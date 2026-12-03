@@ -17,7 +17,7 @@ pub const SCOPE_CALENDAR_EVENTS: &str = "https://www.googleapis.com/auth/calenda
 pub const SCOPE_CALENDAR_LIST_READONLY: &str =
     "https://www.googleapis.com/auth/calendar.calendarlist.readonly";
 
-/// A Google product jcode can be granted access to through `jcode login google`.
+/// A Google product jcode can be granted access to through `lupus login google`.
 ///
 /// The selected services decide which OAuth scopes are requested. Gmail keeps
 /// its separate [`GmailAccessTier`] so read-only Gmail logins stay restricted
@@ -212,7 +212,7 @@ pub fn login_command_adding(service: GoogleService) -> String {
     services.push(service);
     let services = normalize_services(services);
     format!(
-        "jcode login google --google-services {}",
+        "lupus login google --google-services {}",
         services
             .iter()
             .map(GoogleService::id)
@@ -272,11 +272,11 @@ pub fn save_credentials(creds: &GoogleCredentials) -> Result<()> {
 pub fn load_tokens() -> Result<GoogleTokens> {
     let path = tokens_path()?;
     if !path.exists() {
-        anyhow::bail!("No Google tokens found. Run `jcode login google` first.");
+        anyhow::bail!("No Google tokens found. Run `lupus login google` first.");
     }
     crate::storage::harden_secret_file_permissions(&path);
     crate::storage::read_json(&path)
-        .map_err(|_| anyhow::anyhow!("No Google tokens found. Run `jcode login google` first."))
+        .map_err(|_| anyhow::anyhow!("No Google tokens found. Run `lupus login google` first."))
 }
 
 pub fn save_tokens(tokens: &GoogleTokens) -> Result<()> {
@@ -542,7 +542,7 @@ async fn refresh_tokens_uncoordinated(tokens: &GoogleTokens) -> Result<GoogleTok
     result.map_err(|err| {
         if setup::looks_like_expired_grant(&format!("{err:#}")) {
             err.context(format!(
-                "Google login expired or was revoked. {} Then run `jcode login google`. {}",
+                "Google login expired or was revoked. {} Then run `lupus login google`. {}",
                 setup::PUBLISH_APP_NOTE,
                 setup::audience_url(None)
             ))

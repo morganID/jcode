@@ -42,8 +42,8 @@ cd "$(mktemp -d)"
 npm init -y >/dev/null
 npm install @1jehuang/jcode-sdk
 node --input-type=module -e '
-  import { JcodeClient } from "@1jehuang/jcode-sdk";
-  const client = await JcodeClient.launch({ workingDir: process.cwd() });
+  import { LupusClient } from "@1jehuang/jcode-sdk";
+  const client = await LupusClient.launch({ workingDir: process.cwd() });
   const session = await client.createSession();
   console.log((await client.run(session.session_id, "say hello")).text);
   await client.close();

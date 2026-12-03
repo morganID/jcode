@@ -1,4 +1,4 @@
-# Serverless Jcode
+# Serverless Lupus
 
 Status: exploration with a working prototype of the execution seam, November
 2026. Nothing here is deployed. Each claim below is marked as measured,
@@ -32,10 +32,10 @@ commands, so it can be small, start on demand and stop when idle.
 
 ## What exists today
 
-- `jcode serve` is one process that runs the model loop and executes every
+- `lupus serve` is one process that runs the model loop and executes every
   tool in its own OS environment. Cloud moves that whole process to a VM.
-- `jcode cloud ephemeral` creates short-lived machines with a TTL, but each is
-  still a full Jcode server reached over SSH.
+- `lupus cloud ephemeral` creates short-lived machines with a TTL, but each is
+  still a full Lupus server reached over SSH.
 - Tools dispatch through `Registry::execute` in
   `crates/jcode-app-core/src/tool/mod.rs`, which wraps the call with hooks,
   policy, telemetry and the context guard. That single call site is the seam.
@@ -47,7 +47,7 @@ commands, so it can be small, start on demand and stop when idle.
 - The runtime reads `JCODE_EXEC_WORKER`, a shell command whose stdin and
   stdout carry newline-delimited JSON. `JCODE_EXEC_WORKDIR` names the
   workspace path inside the environment.
-- `jcode server exec-worker` is the other end. It builds a tool registry with
+- `lupus server exec-worker` is the other end. It builds a tool registry with
   a provider that refuses every model call, and serves `call` and `cancel`
   frames, answering with `result` frames. Calls run concurrently.
 - Routed tools: `bash`, `read`, `write`, `edit`, `apply_patch`, `agentgrep`.
@@ -69,8 +69,8 @@ without code changes.
 1. Unit test `worker_runs_workspace_tools_and_refuses_runtime_tools`: the
    worker writes a file and runs a shell command in its directory, and refuses
    `todo`.
-2. End to end: `jcode run` on the host with
-   `JCODE_EXEC_WORKER='docker exec -i <box> jcode server exec-worker'` and an
+2. End to end: `lupus run` on the host with
+   `JCODE_EXEC_WORKER='docker exec -i <box> lupus server exec-worker'` and an
    `ubuntu:24.04` container holding only the source and the jcode binary. The
    model's `bash` call returned the container's hostname, and its `write` call
    created `marker.txt` in the container's workspace and not in the host

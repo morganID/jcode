@@ -240,7 +240,7 @@ pub async fn run_login(
         ProviderChoice::Auto => {
             if options.uses_scriptable_flow()? {
                 anyhow::bail!(
-                    "Scriptable login flags require an explicit provider. Use `jcode login --provider <provider> ...`."
+                    "Scriptable login flags require an explicit provider. Use `lupus login --provider <provider> ...`."
                 );
             }
             if options.supplies_api_key() {
@@ -250,7 +250,7 @@ pub async fn run_login(
             let providers = crate::provider_catalog::cli_login_providers();
             if !io::stdin().is_terminal() {
                 anyhow::bail!(
-                    "`jcode login --provider auto` requires an interactive terminal. Use `jcode login --provider <provider>` in non-interactive mode."
+                    "`lupus login --provider auto` requires an interactive terminal. Use `lupus login --provider <provider>` in non-interactive mode."
                 );
             }
             if let Some(imported) =
@@ -629,7 +629,7 @@ fn maybe_persist_default_provider_after_login(
     }
 }
 
-/// Best-effort: tell a running jcode server that on-disk auth has changed so it
+/// Best-effort: tell a running lupus server that on-disk auth has changed so it
 /// can hot-initialize any newly-configured providers. No-op if no server is running.
 async fn notify_running_server_auth_changed_best_effort(provider: Option<&str>) {
     let Ok(mut client) = crate::server::Client::connect().await else {
@@ -1107,7 +1107,7 @@ async fn login_gemini_flow(no_browser: bool) -> Result<()> {
 
     eprintln!("Starting native Gemini Code Assist login...");
     eprintln!(
-        "Note: Code Assist for individuals is retired. Personal accounts should use `jcode login --provider antigravity`."
+        "Note: Code Assist for individuals is retired. Personal accounts should use `lupus login --provider antigravity`."
     );
     eprintln!(
         "If your student/education plan is attached to your Google account, use that account in the browser flow."

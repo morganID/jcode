@@ -336,7 +336,7 @@ mod tests {
             "code: refresh_token_invalidated",
             "Invalid refresh token",
             "token has been revoked",
-            "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `jcode login --provider claude` to mint a fresh token.",
+            "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `lupus login --provider claude` to mint a fresh token.",
             "openai refresh token was previously rejected by the provider and cannot be refreshed.",
         ] {
             assert!(
@@ -504,9 +504,9 @@ mod tests {
 
         record_permanent_rejection("openai", dead, "your session has ended")
             .expect("record rejection");
-        let err = ensure_refresh_allowed("openai", dead, "Run `jcode login`.")
+        let err = ensure_refresh_allowed("openai", dead, "Run `lupus login`.")
             .expect_err("a rejected token must not be refreshed again");
-        assert!(err.to_string().contains("Run `jcode login`."));
+        assert!(err.to_string().contains("Run `lupus login`."));
         assert!(ensure_refresh_allowed("openai", "new-token", "hint").is_ok());
     }
 

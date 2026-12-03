@@ -487,7 +487,7 @@ fn repeated_rendering_requests_outrank_recent_rendering_bug_title() {
     bug.search_index.push_str("fix this rendering bug");
     push_mark(&mut bug.search_index, Source::ToolOutput);
     bug.search_index.push_str(&" render".repeat(500));
-    let mut video = session("video", "Jcode v1 announcement", 3600, &path);
+    let mut video = session("video", "Lupus v1 announcement", 3600, &path);
     video.parent_id = Some("announcement".into());
     video.first_user_prompt = Some("make faithful renders for a launch video".into());
     push_mark(&mut video.search_index, Source::User);

@@ -75,7 +75,7 @@ impl AuthStatus {
                 if self.grok_build == AuthState::Available {
                     "Grok CLI subscription login (xAI OIDC, auto-refreshed)".to_string()
                 } else {
-                    "not configured (run `jcode login --provider grok-build`)".to_string()
+                    "not configured (run `lupus login --provider grok-build`)".to_string()
                 }
             }
             crate::provider_catalog::LoginProviderTarget::OpenAiCompatible(profile) => {
@@ -83,7 +83,7 @@ impl AuthStatus {
                     return if self.state_for_provider(provider) == AuthState::Available {
                         "Device OAuth account".to_string()
                     } else {
-                        format!("not configured (run `jcode login {}`)", profile.id)
+                        format!("not configured (run `lupus login {}`)", profile.id)
                     };
                 }
                 let resolved = crate::provider_catalog::resolve_openai_compatible_profile(profile);

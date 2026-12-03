@@ -444,7 +444,7 @@ fn windows_native_hotkey_loop(entries: Vec<WindowsHotkey>) -> Result<()> {
         WH_KEYBOARD_LL, WM_HOTKEY,
     };
 
-    const MUTEX_NAME: &str = "Local\\JcodeLaunchHotkeyListener";
+    const MUTEX_NAME: &str = "Local\\LupusLaunchHotkeyListener";
 
     let mutex_name = wide_null(MUTEX_NAME);
     let mut retry_count = 0;
@@ -587,7 +587,7 @@ fn windows_native_hotkey_loop(_entries: Vec<WindowsHotkey>) -> Result<()> {
 /// Build the TUI startup notice for the Windows launch hotkeys (or `None` when
 /// there is nothing to show). Mirrors the macOS/Linux notices with Windows-native
 /// display labels. Only shown once the listener is configured, since Windows needs the
-/// interactive `jcode setup-hotkey` flow to install it.
+/// interactive `lupus setup-hotkey` flow to install it.
 pub(super) fn windows_launch_hotkeys_notice(state: &SetupHintsState) -> Option<StartupHints> {
     if !state.hotkey_configured {
         return None;
@@ -828,7 +828,7 @@ fn prompt_try_it_out(installed_alacritty: bool) {
         "\x1b[32m│\x1b[0m    Press \x1b[1mAlt+;\x1b[0m or the \x1b[1mCopilot key\x1b[0m to launch jcode.       \x1b[32m│\x1b[0m"
     );
     eprintln!(
-        "\x1b[32m│\x1b[0m    The listener is native Jcode, no AutoHotkey required.          \x1b[32m│\x1b[0m"
+        "\x1b[32m│\x1b[0m    The listener is native Lupus, no AutoHotkey required.          \x1b[32m│\x1b[0m"
     );
     if installed_alacritty {
         eprintln!(
@@ -906,7 +906,7 @@ mod tests {
     fn startup_shortcut_uses_native_listener_without_vbscript_or_bypass() {
         let script = render_startup_shortcut_script(
             Path::new(r"C:\Users\O'Hara\Startup\jcode-hotkey.lnk"),
-            Path::new(r"C:\Program Files\Jcode O'Hara\jcode.exe"),
+            Path::new(r"C:\Program Files\Lupus O'Hara\jcode.exe"),
         );
         assert!(script.contains("$shortcut.TargetPath = 'powershell.exe'"));
         assert!(script.contains("-ExecutionPolicy RemoteSigned"));

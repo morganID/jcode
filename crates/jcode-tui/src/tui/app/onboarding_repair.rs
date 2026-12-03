@@ -9,8 +9,8 @@
 //!   2. Builds an agent-friendly *repair brief* ([`build_repair_brief`]) that
 //!      states the failure, points at the log file, and lists the exact
 //!      non-interactive commands the agent can run to diagnose and fix the
-//!      login (`jcode auth-test --json`, `jcode provider add --api-key-stdin`,
-//!      `jcode login`). The agent can add the key/login for the user itself.
+//!      login (`lupus auth-test --json`, `lupus provider add --api-key-stdin`,
+//!      `lupus login`). The agent can add the key/login for the user itself.
 //!
 //! The brief is plain text so it works whether we copy it to the clipboard,
 //! show it on screen, or seed an agent's prompt.
@@ -156,32 +156,32 @@ during first-run onboarding. Please fix the login for the user.\n\n",
 
     brief.push_str("Diagnose (machine-readable, exit/JSON tells you what's wrong):\n");
     if provider_hint.is_some() {
-        brief.push_str(&format!("  jcode auth-test --provider {provider} --json\n",));
+        brief.push_str(&format!("  lupus auth-test --provider {provider} --json\n",));
     } else {
-        brief.push_str("  jcode auth-test --all-configured --json   # which provider is broken?\n");
+        brief.push_str("  lupus auth-test --all-configured --json   # which provider is broken?\n");
     }
-    brief.push_str("  jcode auth doctor   # human-readable, structured recovery steps\n\n");
+    brief.push_str("  lupus auth doctor   # human-readable, structured recovery steps\n\n");
 
     brief.push_str("Fix - pick the one that matches the provider:\n");
     brief.push_str(
         "  # OAuth providers (OpenAI/ChatGPT, Anthropic/Claude, Gemini, Copilot, Cursor):\n",
     );
-    brief.push_str(&format!("  jcode login --provider {provider}\n\n"));
+    brief.push_str(&format!("  lupus login --provider {provider}\n\n"));
     brief.push_str("  # API-key providers (pass the key directly):\n");
     brief.push_str(&format!(
-        "  jcode login --provider {provider} --api-key \"$THE_API_KEY\"\n\n",
+        "  lupus login --provider {provider} --api-key \"$THE_API_KEY\"\n\n",
     ));
     brief.push_str(
         "  # Custom OpenAI-compatible endpoint (adds a named profile + stores the key on stdin, no echo):\n",
     );
     brief.push_str(
-        "  printf '%s' \"$THE_API_KEY\" | jcode provider add my-endpoint \\\n\
+        "  printf '%s' \"$THE_API_KEY\" | lupus provider add my-endpoint \\\n\
 \u{20}     --base-url https://api.example.com/v1 --model <model> --api-key-stdin\n\n",
     );
 
     brief.push_str("Re-validate (success means done):\n");
     brief.push_str(&format!(
-        "  jcode auth-test --provider {provider} --json   # success:true in the JSON = fixed\n\n",
+        "  lupus auth-test --provider {provider} --json   # success:true in the JSON = fixed\n\n",
     ));
 
     if let Some(agent) = agent {
@@ -253,12 +253,12 @@ mod tests {
         );
         // The exact agent-runnable commands.
         assert!(
-            brief.contains("jcode auth-test --provider openai --json"),
+            brief.contains("lupus auth-test --provider openai --json"),
             "{brief}"
         );
-        assert!(brief.contains("jcode login --provider openai"), "{brief}");
+        assert!(brief.contains("lupus login --provider openai"), "{brief}");
         assert!(brief.contains("--api-key-stdin"), "{brief}");
-        assert!(brief.contains("jcode provider add"), "{brief}");
+        assert!(brief.contains("lupus provider add"), "{brief}");
         // Points at the logs.
         assert!(brief.contains("Logs:"), "{brief}");
         // Names the detected agent so it knows it can act directly.
@@ -270,10 +270,10 @@ mod tests {
         let brief = build_repair_brief(None, "unknown failure", None);
         // With no provider hint we point the agent at --all-configured.
         assert!(
-            brief.contains("jcode auth-test --all-configured --json"),
+            brief.contains("lupus auth-test --all-configured --json"),
             "{brief}"
         );
-        assert!(brief.contains("jcode auth doctor"), "{brief}");
+        assert!(brief.contains("lupus auth doctor"), "{brief}");
         // No agent label, but still tells the user what to do.
         assert!(brief.contains("restart jcode"), "{brief}");
     }

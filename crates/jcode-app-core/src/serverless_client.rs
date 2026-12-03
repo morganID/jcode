@@ -1,10 +1,10 @@
-//! SSH-free HTTPS client for connecting any Jcode account user to the shared
+//! SSH-free HTTPS client for connecting any Lupus account user to the shared
 //! multi-tenant `ServerlessGateway` (`jcode --serverless`).
 //!
 //! Flow:
-//! 1. Load the user's Jcode account token (`jcode-subscription.env` / `JCODE_API_KEY`).
+//! 1. Load the user's Lupus account token (`jcode-subscription.env` / `JCODE_API_KEY`).
 //! 2. Collect the user's own local BYOK provider credentials (never platform inference).
-//! 3. Call `POST /v1/auth/exchange` to verify the Jcode account, import BYOK
+//! 3. Call `POST /v1/auth/exchange` to verify the Lupus account, import BYOK
 //!    credentials into the out-of-process `AuthProxy` vault, and receive a 1-hour
 //!    signed `X-Jcode-Tenant-Grant`.
 //! 4. Send turns to `POST /v1/sessions/<id>/turn` authenticated with that grant.
@@ -35,8 +35,8 @@ pub const SERVERLESS_PROVIDER_ENV: &str = "JCODE_SERVERLESS_PROVIDER";
 pub const SERVERLESS_TENANT_ENV: &str = "JCODE_SERVERLESS_TENANT";
 pub const SERVERLESS_STORED_PROVIDERS_ENV: &str = "JCODE_SERVERLESS_STORED_PROVIDERS";
 
-/// Exchange the user's Jcode account token + local BYOK auths and populate the
-/// process environment so the full Jcode TUI launches directly against the
+/// Exchange the user's Lupus account token + local BYOK auths and populate the
+/// process environment so the full Lupus TUI launches directly against the
 /// serverless runtime.
 pub async fn bootstrap_serverless_tui_env(
     gateway_url: &str,
@@ -44,7 +44,7 @@ pub async fn bootstrap_serverless_tui_env(
 ) -> Result<GrantExchange> {
     let account_token = crate::subscription_catalog::configured_api_key().ok_or_else(|| {
         anyhow::anyhow!(
-            "No Jcode account token found. Sign in with `jcode login jcode` (or set JCODE_API_KEY) first."
+            "No Lupus account token found. Sign in with `lupus login jcode` (or set JCODE_API_KEY) first."
         )
     })?;
     let creds = collect_local_byok_credentials();
@@ -73,7 +73,7 @@ pub async fn bootstrap_serverless_tui_env(
 }
 
 /// Provider backed by the remote multi-tenant `ServerlessGateway` so the full
-/// local Jcode TUI can run turns seamlessly over HTTPS using `X-Jcode-Tenant-Grant`.
+/// local Lupus TUI can run turns seamlessly over HTTPS using `X-Jcode-Tenant-Grant`.
 pub struct ServerlessGatewayProvider {
     gateway_url: String,
     grant: String,
@@ -191,7 +191,7 @@ fn build_http_client(gateway_url: &str) -> Result<reqwest::Client> {
 }
 
 /// Collect the user's local BYOK provider keys from environment variables and
-/// saved local Jcode OAuth/auth files so they can be imported into the
+/// saved local Lupus OAuth/auth files so they can be imported into the
 /// out-of-process `AuthProxy` vault for this session. Platform inference is
 /// never provided.
 pub fn collect_local_byok_credentials() -> HashMap<String, String> {
@@ -231,7 +231,7 @@ pub fn collect_local_byok_credentials() -> HashMap<String, String> {
     creds
 }
 
-/// Exchange a Jcode account token (+ optional BYOK credentials) for a signed
+/// Exchange a Lupus account token (+ optional BYOK credentials) for a signed
 /// `X-Jcode-Tenant-Grant` from `POST /v1/auth/exchange`.
 pub async fn exchange_grant(
     gateway_url: &str,
@@ -296,7 +296,7 @@ pub async fn send_turn(
     Ok(val["response"].as_str().unwrap_or("").to_string())
 }
 
-/// Run an interactive SSH-free serverless session for any signed-in Jcode
+/// Run an interactive SSH-free serverless session for any signed-in Lupus
 /// account user.
 pub async fn run_interactive_session(
     gateway_url: &str,
@@ -305,7 +305,7 @@ pub async fn run_interactive_session(
 ) -> Result<()> {
     let account_token = crate::subscription_catalog::configured_api_key().ok_or_else(|| {
         anyhow::anyhow!(
-            "No Jcode account token found. Run `jcode account login` first (free accounts supported)."
+            "No Lupus account token found. Run `lupus account login` first (free accounts supported)."
         )
     })?;
     let creds = collect_local_byok_credentials();
@@ -345,7 +345,7 @@ pub async fn run_interactive_session(
     };
 
     eprintln!(
-        "Connected to Jcode Serverless Runtime ({gateway_url}) as tenant `{}` · session `{session_id}` · provider `{}` (imported {} BYOK key(s))",
+        "Connected to Lupus Serverless Runtime ({gateway_url}) as tenant `{}` · session `{session_id}` · provider `{}` (imported {} BYOK key(s))",
         exch.tenant_id, exch.provider, exch.imported_providers
     );
     eprintln!("Type a prompt and press Enter (Ctrl-D or `/quit` to exit).");

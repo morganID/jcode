@@ -234,7 +234,7 @@ fn test_subscription_command_shows_jcode_status_scaffold() {
         .last()
         .expect("missing /subscription response");
     assert_eq!(msg.role, "system");
-    assert!(msg.content.contains("Jcode Hosted Model Status"));
+    assert!(msg.content.contains("Lupus Hosted Model Status"));
     assert!(msg.content.contains("pay as you go, no subscription fee"));
     assert!(msg.content.contains("monthly spending limit"));
     assert!(msg.content.contains("progressively larger tranches"));
@@ -260,7 +260,7 @@ fn test_subscribe_command_shows_hosted_pitch_and_next_step() {
         .last()
         .expect("missing /subscribe response");
     assert_eq!(msg.role, "system");
-    assert!(msg.content.contains("Jcode hosted models"));
+    assert!(msg.content.contains("Lupus hosted models"));
     assert!(msg.content.contains("No subscription"));
     assert!(msg.content.contains("monthly spending limit"));
     assert!(msg.content.contains("open source"));

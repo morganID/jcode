@@ -20,7 +20,7 @@ socket2 = "0.6"
 tempfile = "3"
 url = "2"
 uuid = { version = "1", features = ["v4"] }
-# Jcode Cloud control plane (feature `cloud`).
+# Lupus Cloud control plane (feature `cloud`).
 ureq = { version = "3", features = ["json"], optional = true }
 jcode-logging = { path = "../jcode-logging", optional = true }
 # In-process SSH (feature `ssh-native`), for platforms without an `ssh` binary.

@@ -724,7 +724,7 @@ pub struct Config {
     /// Power-management configuration (prevent sleep while streaming)
     pub power: PowerConfig,
 
-    /// `jcode companion`: per-login helper for desktop effects.
+    /// `lupus companion`: per-login helper for desktop effects.
     pub companion: CompanionConfig,
 
     /// macOS menu bar session indicator
@@ -742,7 +742,7 @@ pub struct Config {
     #[serde(skip_serializing_if = "sponsors_is_default")]
     pub sponsors: SponsorsConfig,
 
-    /// Global "launch a new jcode" hotkeys (macOS). Baked once by auto-import.
+    /// Global "launch a new Lupus" hotkeys (macOS). Baked once by auto-import.
     pub launch_hotkeys: LaunchHotkeysConfig,
 
     /// Self-development mode configuration (`[selfdev]`).
@@ -796,7 +796,7 @@ impl WakeMode {
 pub struct ServerConfig {
     /// Ownership model for autonomous wake requests.
     pub wake_mode: WakeMode,
-    /// Send mobile push notifications through the Jcode API when an account
+    /// Send mobile push notifications through the Lupus API when an account
     /// key is available. `None` means enabled; set `false` to opt out.
     pub mobile_push: Option<bool>,
 }
@@ -807,7 +807,7 @@ pub struct ServerConfig {
 pub struct AcpConfig {
     /// Client compatibility profile: "standard" (default), "extended", or "full".
     pub profile: String,
-    /// Tool profile to request when `jcode acp` starts a daemon itself.
+    /// Tool profile to request when `lupus acp` starts a daemon itself.
     pub tool_profile: String,
 }
 
@@ -1012,17 +1012,17 @@ fn normalize_tool_name(name: &str) -> String {
     jcode_tool_types::resolve_tool_name(trimmed).to_string()
 }
 
-/// `jcode companion` features. Each toggle is read when the companion starts,
+/// `lupus companion` features. Each toggle is read when the companion starts,
 /// except `autostart`, which clients read when they launch.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct CompanionConfig {
-    /// Start the companion in the background when a Jcode client launches
+    /// Start the companion in the background when a Lupus client launches
     /// and none is running.
     pub autostart: bool,
     /// Copilot-key push-to-talk (Linux). Also needs `[dictation] global_devices`.
     pub voice: bool,
-    /// Show a live waveform and transcript in the focused Jcode CLI while
+    /// Show a live waveform and transcript in the focused Lupus CLI while
     /// companion push-to-talk records.
     pub voice_waveform: bool,
     /// Show desktop notifications for companion voice state.
@@ -1072,7 +1072,7 @@ impl Default for CompanionConfig {
 }
 
 /// Jarvis speech-output configuration. Synthesis services and voice models
-/// remain external to Jcode.
+/// remain external to Lupus.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct JarvisConfig {
@@ -1149,13 +1149,13 @@ pub struct DictationConfig {
     pub timeout_secs: u64,
     /// Personal names or terms sent as recognition context to built-in voice
     /// transcription. Appended to the built-in vocabulary every user gets
-    /// (Jcode names plus common coding agent terms), for this user only.
+    /// (Lupus names plus common coding agent terms), for this user only.
     pub vocabulary: Vec<String>,
     /// Built-in voice input: optional shell command that records the
     /// microphone and prints raw mono 16 kHz s16le PCM to stdout. Empty means
     /// auto-detect (pw-record, parecord, arecord, rec, ffmpeg).
     pub recorder: String,
-    /// Keyboards `jcode companion` watches for Copilot-key push-to-talk
+    /// Keyboards `lupus companion` watches for Copilot-key push-to-talk
     /// (Linux evdev nodes, preferably stable `/dev/input/by-id/...` paths).
     /// Empty disables the companion's global voice listener.
     pub global_devices: Vec<std::path::PathBuf>,

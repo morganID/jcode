@@ -8,7 +8,7 @@ A workflow definition or successful build alone is not an acceptance result.
 
 ## Coordinated group commands
 
-`/cloud` and `jcode cloud move` include the selected session's associated swarm.
+`/cloud` and `lupus cloud move` include the selected session's associated swarm.
 Use `/cloud --dry-run` to preview, and repeat `--include-session <id>` to opt in
 independent sessions sharing the same checkout. `--session-only` explicitly
 selects the legacy single-session path and conflicts with `--include-session`.

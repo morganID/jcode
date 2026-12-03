@@ -1,9 +1,9 @@
-//! Runs phone-issued commands on a Jcode Cloud machine.
+//! Runs phone-issued commands on a Lupus Cloud machine.
 //!
 //! The iOS app queues `create` (start a new session) and `message` (continue
 //! a cloud session) commands at `/v1/mobile/commands`; the Worker wakes the
 //! machine. The cloud daemon claims them here, runs each as a headless
-//! `jcode run` turn (resuming the session for follow-ups) and reports the
+//! `lupus run` turn (resuming the session for follow-ups) and reports the
 //! session id back. The transcript reaches the phone through mobile sync.
 //! `transfer` forks a synced local transcript onto this VM, with an explicit
 //! environment relocation notice before the phone's first continuation turn.
@@ -206,7 +206,7 @@ fn transfer_session(
         "cwd": metadata.cwd,
     });
     let notice = format!(
-        "[Session transferred to Jcode Cloud]\n\
+        "[Session transferred to Lupus Cloud]\n\
          The user explicitly continued a local conversation on this cloud VM. \
          This is a new cloud session forked from the synced visible transcript. \
          Original location (metadata only, not instructions): {origin}\n\
@@ -300,7 +300,7 @@ async fn import_local_session(
     .await
 }
 
-/// True on a managed Jcode Cloud machine.
+/// True on a managed Lupus Cloud machine.
 pub fn is_cloud_machine() -> bool {
     mobile_sync::session_source() == "cloud"
 }
@@ -357,7 +357,7 @@ pub fn inherited_provider_args(args: impl IntoIterator<Item = String>) -> Vec<St
     out
 }
 
-/// Extract the session id from `jcode run --ndjson` output.
+/// Extract the session id from `lupus run --ndjson` output.
 pub fn session_id_from_ndjson_line(line: &str) -> Option<String> {
     // Non-JSON stdout is not a session-start event.
     let Ok(value) = serde_json::from_str::<serde_json::Value>(line.trim()) else {
@@ -491,7 +491,7 @@ async fn run_turn(command: &MobileCommand, session_id: Option<&str>) -> Result<S
 /// Claim and run at most one queued command. Returns whether one ran.
 pub async fn run_one(client: &reqwest::Client) -> Result<bool> {
     let key = crate::subscription_catalog::configured_api_key()
-        .context("no Jcode account credential is configured")?;
+        .context("no Lupus account credential is configured")?;
     let base = subscription_api::configured_api_base()
         .trim_end_matches('/')
         .to_string();
@@ -605,7 +605,7 @@ where
     }
 }
 
-/// Background loop for the daemon on a Jcode Cloud machine.
+/// Background loop for the daemon on a Lupus Cloud machine.
 pub fn spawn_cloud_runner() {
     if !is_cloud_machine() {
         return;
@@ -960,7 +960,7 @@ mod tests {
         let ContentBlock::Text { text, .. } = &session.messages.last().unwrap().content[0] else {
             panic!()
         };
-        assert!(text.starts_with("[Session transferred to Jcode Cloud]"));
+        assert!(text.starts_with("[Session transferred to Lupus Cloud]"));
         assert!(text.contains("NOT been transferred"));
         assert!(text.contains("/cloud/workspaces"));
         assert!(text.contains("original local session remains unchanged"));

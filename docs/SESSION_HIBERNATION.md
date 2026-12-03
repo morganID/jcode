@@ -2,7 +2,7 @@
 
 ## Design
 
-An open terminal is not evidence of active work. Jcode should release reloadable
+An open terminal is not evidence of active work. Lupus should release reloadable
 memory after a sustained idle period without closing the terminal, losing the
 input draft, or interrupting a tool, agent turn, or scheduled wake.
 

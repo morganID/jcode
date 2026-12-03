@@ -5,7 +5,7 @@ fn write_bundle(app: &Path, bundle_id: &str) {
     std::fs::write(
         app.join("Contents/Info.plist"),
         format!(
-            "<plist><dict>\n    <key>CFBundleName</key>\n    <string>Jcode</string>\n    \
+            "<plist><dict>\n    <key>CFBundleName</key>\n    <string>Lupus</string>\n    \
              <key>CFBundleIdentifier</key>\n    <string>{bundle_id}</string>\n</dict></plist>\n"
         ),
     )
@@ -31,7 +31,7 @@ fn legacy_cli_launchers_and_old_broker_location_are_found() {
     let found = legacy_macos_bundles(apps);
     assert_eq!(
         found,
-        vec![apps.join("Jcode Notifications.app"), apps.join("Jcode.app")]
+        vec![apps.join("Jcode.app"), apps.join("Lupus Notifications.app")]
     );
 }
 
@@ -49,7 +49,7 @@ fn original_lowercase_launcher_is_found() {
 fn desktop_app_in_user_applications_is_never_matched() {
     let temp = tempfile::tempdir().expect("tempdir");
     write_bundle(
-        &temp.path().join("Jcode.app"),
+        &temp.path().join("Lupus.app"),
         "dev.solosystems.jcode.desktop",
     );
     assert!(legacy_macos_bundles(temp.path()).is_empty());
@@ -58,7 +58,7 @@ fn desktop_app_in_user_applications_is_never_matched() {
 #[test]
 fn bundles_without_a_readable_identifier_are_left_alone() {
     let temp = tempfile::tempdir().expect("tempdir");
-    let app = temp.path().join("Jcode.app");
+    let app = temp.path().join("Lupus.app");
     std::fs::create_dir_all(app.join("Contents")).expect("create bundle");
     // Signed apps may ship a binary plist. Unknown means not ours.
     std::fs::write(app.join("Contents/Info.plist"), b"bplist00\x01\x02").expect("write plist");
@@ -88,7 +88,7 @@ fn broker_lives_in_a_hidden_directory_outside_applications() {
     let dir = macos_notification_broker_dir_in(home);
     assert_eq!(
         dir,
-        Path::new("/Users/test/.jcode/notifications/macos/Jcode Notifications.app")
+        Path::new("/Users/test/.jcode/notifications/macos/Lupus Notifications.app")
     );
     assert!(!dir.starts_with(home.join("Applications")));
 }

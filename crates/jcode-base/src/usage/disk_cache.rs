@@ -1,6 +1,6 @@
 //! Cross-process Anthropic OAuth usage cache.
 //!
-//! `jcode usage --json` runs as a fresh process on every poll (Jcode Desktop
+//! `lupus usage --json` runs as a fresh process on every poll (Jcode Desktop
 //! polls once a minute), so the in-memory cache alone never absorbs repeat
 //! requests and Anthropic's usage endpoint answers 429. Persisting the last
 //! response and any error backoff lets every process share one fetch cadence,

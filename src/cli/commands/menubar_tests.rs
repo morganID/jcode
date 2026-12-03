@@ -298,12 +298,12 @@ fn menubar_sandbox_fails_closed_without_passwd_home() {
 
 #[test]
 fn menubar_helper_pids_matches_only_exact_menubar_argv() {
-    let ps = "  100 /Users/me/.local/bin/jcode menubar\n\
-              101 /Users/me/.jcode/builds/versions/1.2/jcode menubar\n\
-              102 /Users/me/.local/bin/jcode serve\n\
-              103 /Users/me/.local/bin/jcode menubar --x\n\
+    let ps = "  100 /Users/me/.local/bin/lupus menubar\n\
+              101 /Users/me/.jcode/builds/versions/1.2/lupus menubar\n\
+              102 /Users/me/.local/bin/lupus serve\n\
+              103 /Users/me/.local/bin/lupus menubar --x\n\
               104 /usr/bin/vim menubar\n\
-              105 /Users/me/.local/bin/jcode menubar\n\
+              105 /Users/me/.local/bin/lupus menubar\n\
               junk\n";
     assert_eq!(menubar_helper_pids(ps, 105), vec![100, 101]);
 }

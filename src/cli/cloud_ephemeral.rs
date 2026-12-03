@@ -65,7 +65,7 @@ fn ssh_config(id: &str, dir: &Path, exe: &Path) -> Result<String> {
     let host = machine_host(id)?;
     let quote = cloud_managed::ssh_quote;
     Ok(format!(
-        "# Managed ephemeral Jcode Cloud machine. No persistent-host state.\n\
+        "# Managed ephemeral Lupus Cloud machine. No persistent-host state.\n\
          Host {host}\n\
          \x20 HostName {host}\n\
          \x20 User ec2-user\n\
@@ -151,12 +151,12 @@ fn connect(id: &str) -> Result<Machine> {
             bail!("ephemeral machine is {}", machine.connection.state);
         }
         if machine.connection.state != last {
-            eprintln!("[jcode cloud] {id}: {}", machine.connection.state);
+            eprintln!("[lupus cloud] {id}: {}", machine.connection.state);
             last.clone_from(&machine.connection.state);
         }
         if Instant::now() >= deadline {
             bail!(
-                "machine startup timed out; it remains bounded by its TTL. Inspect with `jcode cloud ephemeral status {id}`"
+                "machine startup timed out; it remains bounded by its TTL. Inspect with `lupus cloud ephemeral status {id}`"
             );
         }
         std::thread::sleep(Duration::from_secs(4));
@@ -239,7 +239,7 @@ pub(crate) fn run_cli(action: CloudEphemeralCommand) -> Result<()> {
             let body = create_body(ttl_seconds, request_id, name)?;
             // Printed before I/O so an uncertain network outcome can be retried safely.
             eprintln!(
-                "[jcode cloud] request-id: {} (reuse with --request-id if interrupted)",
+                "[lupus cloud] request-id: {} (reuse with --request-id if interrupted)",
                 body["request_id"]
                     .as_str()
                     .context("missing provisioning request ID")?
@@ -249,7 +249,7 @@ pub(crate) fn run_cli(action: CloudEphemeralCommand) -> Result<()> {
             print_machine(&machine, json)?;
             if !json {
                 println!(
-                    "Attach: jcode cloud ephemeral attach {}\nDestroy: jcode cloud ephemeral terminate {} --yes",
+                    "Attach: lupus cloud ephemeral attach {}\nDestroy: lupus cloud ephemeral terminate {} --yes",
                     machine.id, machine.id
                 );
             }

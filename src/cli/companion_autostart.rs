@@ -1,4 +1,4 @@
-//! Start `jcode companion` in the background when a local TUI client launches
+//! Start `lupus companion` in the background when a local TUI client launches
 //! and none is running, so global voice, opening and terminal spawns work
 //! without a manual service. Controlled by `[companion] autostart`.
 
@@ -39,7 +39,7 @@ pub fn spawn_if_needed(native_ssh: bool) {
             if let Err(error) = spawn_detached() {
                 crate::logging::warn(&format!("companion autostart failed: {error:#}"));
             } else {
-                crate::logging::info("companion autostart: launched jcode companion");
+                crate::logging::info("companion autostart: launched lupus companion");
                 // Give it a moment, so the first open/spawn request finds it.
                 std::thread::sleep(Duration::from_millis(200));
             }

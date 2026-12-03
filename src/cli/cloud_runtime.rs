@@ -321,7 +321,7 @@ pub(crate) fn run_cli(action: CloudRuntimeCommand) -> Result<()> {
                 reload(wait_secs, false)
             } else {
                 eprintln!(
-                    "Active daemons are not restarted. Run `jcode cloud runtime reload` to switch."
+                    "Active daemons are not restarted. Run `lupus cloud runtime reload` to switch."
                 );
                 Ok(())
             }

@@ -1,25 +1,25 @@
 # Replace a cloud checkout without moving a conversation
 
-Run `jcode cloud replace --dry-run` to preview, then `jcode cloud replace --yes`
+Run `lupus cloud replace --dry-run` to preview, then `lupus cloud replace --yes`
 from inside your local Git repository to apply. Explicit `--yes` is required
 before the cloud checkout can be changed. Dry-run validates the incoming snapshot
 and checks ownership without replacing cloud files or creating a backup. Use
 `--host <ssh-alias>` to choose a host, or use the same configured/managed destination as
-`jcode cloud move`. `--remote-binary`, `--transport`, and `--json` are supported.
+`lupus cloud move`. `--remote-binary`, `--transport`, and `--json` are supported.
 Both machines need a version of jcode supporting this command.
 
-Inside a local Jcode session, use `/cloud replace` to see usage,
+Inside a local Lupus session, use `/cloud replace` to see usage,
 `/cloud replace --dry-run` to preview, and `/cloud replace --yes` to apply.
 Append `--host <ssh-alias>` for a specific destination. The command waits for
 the current turn to finish and uses the session's local working directory.
-It does not move the conversation, close Jcode, or discard drafts.
+It does not move the conversation, close Lupus, or discard drafts.
 After a successful replacement, the next model turn receives the same environment
 parity guidance used by `/cloud`, adjusted to explain that this session is still
 local. A preview does not inject a migration notice.
 
 ```sh
-jcode cloud replace --dry-run
-jcode cloud replace --yes
+lupus cloud replace --dry-run
+lupus cloud replace --yes
 ```
 
 The repository is restored at its local absolute root path on the cloud host.
@@ -53,5 +53,5 @@ again just before replacement, and replacement operations are serialized. Do not
 start another session during replacement: daemon session startup does not share
 the replacement lock. An SSH failure can leave a completed replacement whose
 response was lost. Inspect the checkout and its sibling backups before retrying.
-Symlink destinations, linked Git worktrees, home directories, Jcode state
+Symlink destinations, linked Git worktrees, home directories, Lupus state
 directories and their ancestors are rejected to protect unrelated state.

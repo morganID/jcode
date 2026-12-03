@@ -517,7 +517,7 @@ impl App {
         self.pending_merge_offer.is_some() && self.fallback_switch_key_matches(code, modifiers)
     }
 
-    /// Accept the armed merge offer: spawn a fresh jcode session pre-loaded with
+    /// Accept the armed merge offer: spawn a fresh lupus session pre-loaded with
     /// a prompt to reconcile the diverged branches. Returns true when an offer
     /// was present and consumed.
     pub(super) fn accept_update_merge_offer(&mut self) -> bool {
@@ -571,7 +571,7 @@ Do not force-push or discard local commits without confirming they are already u
         true
     }
 
-    /// Spawn a fresh jcode session, in the repo directory when known, with a
+    /// Spawn a fresh lupus session, in the repo directory when known, with a
     /// startup prompt instructing it to merge the diverged update.
     fn launch_update_merge_agent(
         &self,

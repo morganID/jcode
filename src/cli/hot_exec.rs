@@ -457,7 +457,7 @@ pub fn run_update(channel: Option<&str>, set_channel_only: bool) -> Result<()> {
             super::output::print_centered(&format!("✅ Updated to {}", release.tag_name));
             if reload_server_after_update("installed update") {
                 super::output::print_centered(
-                    "Live-reloaded running jcode server and connected sessions.",
+                    "Live-reloaded running lupus server and connected sessions.",
                 );
             } else {
                 super::output::print_centered("Next launch will use the new version.");

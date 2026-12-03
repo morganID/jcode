@@ -30,7 +30,7 @@ use history_repair::*;
 /// We therefore send only the billing block and no identity sentence. The
 /// identity sentence ("You are a Claude agent, built on Anthropic's Claude
 /// Agent SDK.") was added in 96cdd995b and removed on 2026-11-05 because it
-/// made the model tell users that Jcode is built on the Claude Agent SDK,
+/// made the model tell users that Lupus is built on the Claude Agent SDK,
 /// which is false. Do not add an identity sentence back unless a fresh probe
 /// shows the billing block alone is rejected. If you change this, re-run
 /// `scripts/anthropic_oauth_identity_probe.py claude-opus-4-5` (not Haiku).
@@ -1140,7 +1140,7 @@ mod cache_prefix_invariant_tests {
         let formatted = format_tools(&registry, true, false);
         let names: Vec<&str> = formatted.iter().map(|t| t.name.as_str()).collect();
 
-        // Builtins are present under their own Jcode names (no Claude Code rename).
+        // Builtins are present under their own Lupus names (no Claude Code rename).
         for builtin in ["bash", "read", "subagent", "write", "edit", "glob", "grep"] {
             assert!(
                 names.contains(&builtin),

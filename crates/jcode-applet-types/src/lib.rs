@@ -1,4 +1,4 @@
-//! Jcode applets: declarative, sandboxed custom UI hosted by Jcode Desktop.
+//! Lupus applets: declarative, sandboxed custom UI hosted by Jcode Desktop.
 //!
 //! An applet is a provider (the agent, a local process, an MCP server, or
 //! native Desktop code) that describes UI as a [`View`] tree of a closed set of

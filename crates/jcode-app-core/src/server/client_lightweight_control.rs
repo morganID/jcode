@@ -99,7 +99,7 @@ fn comm_request_session_id(request: &Request) -> Option<&str> {
 }
 
 /// Ensure a session referenced by a lightweight Comm* request has a
-/// SwarmMember entry. Headless `jcode run` sessions are in-process agents
+/// SwarmMember entry. Headless `lupus run` sessions are in-process agents
 /// whose session_id was never registered on the server (no Subscribe ever
 /// happened), so every swarm lookup returns "Not in a swarm" (#1748).
 /// Auto-registering here makes the swarm tool work for any lightweight
@@ -158,7 +158,7 @@ async fn ensure_lightweight_swarm_member(
     // open after the headless caller exits, so the member stays "ready". In
     // a shared swarm (JCODE_SWARM_ID), a later root's spawn may defer to
     // the exited coordinator. The proper fix requires a session-exit hook
-    // (mark/remove the auto-registered member when the in-process `jcode run`
+    // (mark/remove the auto-registered member when the in-process `lupus run`
     // session reaches its terminal state): connection close is NOT a valid
     // proxy (it only proves one request finished, not that the session
     // exited). Tracked as a follow-up; the single-caller case (the primary
@@ -314,7 +314,7 @@ pub(super) async fn handle_lightweight_control_request(
     });
 
     // Auto-register the session referenced by a Comm* request as a swarm
-    // member. Headless `jcode run` agents are in-process and never Subscribe,
+    // member. Headless `lupus run` agents are in-process and never Subscribe,
     // so their session_id has no SwarmMember entry on the server and every
     // swarm action fails with "Not in a swarm" (#1748). Registering here makes
     // the swarm tool work for lightweight clients without a Subscribe frame.
@@ -1095,7 +1095,7 @@ mod lightweight_swarm_member_tests {
         )
     }
 
-    /// Issue #1748 bug 2: a headless `jcode run` session persisted on disk but
+    /// Issue #1748 bug 2: a headless `lupus run` session persisted on disk but
     /// never subscribed must become a swarm member on its first Comm* request,
     /// with the caller's own working directory.
     #[tokio::test]

@@ -69,11 +69,11 @@ so they can wake your account's cloud machine. A runtime selection applies to
 the whole host, not just one session.
 
 ```sh
-jcode cloud runtime status
-jcode cloud runtime check
-jcode cloud runtime push --artifact /path/to/jcode-linux-x86_64.tar.gz
-jcode cloud runtime pin v0.99.1 --yes
-jcode cloud runtime stable --yes
+lupus cloud runtime status
+lupus cloud runtime check
+lupus cloud runtime push --artifact /path/to/jcode-linux-x86_64.tar.gz
+lupus cloud runtime pin v0.99.1 --yes
+lupus cloud runtime stable --yes
 ```
 
 Push selects persistent `dev` policy. Pin and stable explicitly change policy,
@@ -110,7 +110,7 @@ build workflow.
 
 ## Decision
 
-Automatically update managed Jcode Cloud hosts by default, using a centrally
+Automatically update managed Lupus Cloud hosts by default, using a centrally
 approved stable release and safe daemon activation. Do not enable the ordinary
 CLI updater on these hosts and do not restart the fleet immediately on every
 GitHub release. Updates must not depend on a user opening a local client.
@@ -208,7 +208,7 @@ Use three persistent per-host policies:
   metadata. Suspend stable activation until the owner explicitly returns to
   stable, including across VM sleep and wake.
 
-Add an explicit client-initiated workflow, conceptually `jcode cloud runtime
+Add an explicit client-initiated workflow, conceptually `lupus cloud runtime
 push`, plus `status` and `use stable`. These are proposed commands, not existing
 interfaces. Offer a push if the local dev client requires capabilities missing
 from the cloud daemon. Do not automatically upload a binary on every connection
@@ -271,6 +271,6 @@ against the same live session and credential stores as a shortcut.
 
 ## Scope
 
-This policy applies to managed Jcode Cloud hosts, not arbitrary user SSH hosts,
+This policy applies to managed Lupus Cloud hosts, not arbitrary user SSH hosts,
 local development sessions, hosted compiler sandboxes, or desktop installations.
 No cloud configuration or running host was changed by this design document.

@@ -672,13 +672,13 @@ mod tests {
         ];
         let tool = ToolDefinition::new(
             "read",
-            "Read a file using Jcode workspace policy",
+            "Read a file using Lupus workspace policy",
             serde_json::json!({"type": "object", "properties": {"path": {"type": "string"}}}),
         );
         let request = build_request(
             &messages,
             &[tool],
-            "Use only Jcode-approved tools in /work/project",
+            "Use only Lupus-approved tools in /work/project",
             "muse-wonder-1.0",
             Some("high"),
             None,
@@ -696,7 +696,7 @@ mod tests {
         assert_eq!(request["tools"][0]["name"], "read");
         assert_eq!(
             request["instructions"],
-            "Use only Jcode-approved tools in /work/project"
+            "Use only Lupus-approved tools in /work/project"
         );
         assert_eq!(request["model"], "muse-wonder-1.0");
     }

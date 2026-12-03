@@ -6,14 +6,14 @@
 //! router can route to is described by an explicit allowlist here, never by a
 //! directory listing:
 //!
-//! - Jcode home: `account-pool.json` (rotation order, no secrets),
+//! - Lupus home: `account-pool.json` (rotation order, no secrets),
 //!   `gemini_oauth.json`, `antigravity_oauth.json` and the Muse subscription
 //!   store.
-//! - Jcode config dir: every provider API-key env file the router loads
+//! - Lupus config dir: every provider API-key env file the router loads
 //!   (OpenAI-compatible catalog and Muse profiles, the fixed first-party files,
 //!   and safe `env_file` names of configured named providers).
 //!
-//! - Jcode home `config.toml`: only the `[provider]` routing keys in
+//! - Lupus home `config.toml`: only the `[provider]` routing keys in
 //!   [`ROUTING_CONFIG_KEYS`], merged into the destination file with the rest
 //!   of its keys, tables and comments preserved.
 //!
@@ -138,7 +138,7 @@ pub fn merge_routing_config(
     Ok(document.to_string())
 }
 
-/// Credential stores under the Jcode home directory.
+/// Credential stores under the Lupus home directory.
 pub fn jcode_home_files() -> &'static [&'static str] {
     &[
         ACCOUNT_POOL_FILE,

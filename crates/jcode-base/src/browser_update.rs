@@ -9,7 +9,7 @@
 //! reload is requested so unpacked Chromium extensions load the new files.
 //!
 //! Set `JCODE_BROWSER_AUTO_UPDATE=0` to turn the automatic check off; explicit
-//! `jcode browser setup` still updates.
+//! `lupus browser setup` still updates.
 
 use super::*;
 

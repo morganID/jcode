@@ -5,7 +5,7 @@
 //! The runtime sets `JCODE_EXEC_WORKER` to a shell command whose stdin/stdout
 //! speak the newline-delimited JSON protocol below. The command is the whole
 //! transport contract, so the same runtime can target a local process
-//! (`jcode server exec-worker`), a container (`docker exec -i box jcode server
+//! (`lupus server exec-worker`), a container (`docker exec -i box lupus server
 //! exec-worker`), an SSH host, or a serverless sandbox behind a relay.
 //!
 //! Only tools that touch the workspace are routed. Everything else (todo,
@@ -863,7 +863,7 @@ async fn execute_worker_hook(
     }
 }
 
-/// `jcode server exec-worker`: the worker over this process's stdin/stdout.
+/// `lupus server exec-worker`: the worker over this process's stdin/stdout.
 /// Connect outbound from a local machine (even behind NAT) to a remote
 /// `ServerlessGateway` at `gateway_addr` and serve workspace tools for
 /// `session_id` over the upgraded TCP stream.

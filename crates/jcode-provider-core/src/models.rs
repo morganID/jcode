@@ -73,7 +73,7 @@ pub const ALL_OPENAI_MODELS: &[&str] = &[
     "gpt-5.6-sol",
     "gpt-5.6-pro",
     // ChatGPT web-only route. The `[web]` suffix is intentionally part of the
-    // jcode model id so it can never be mistaken for an API/Codex model with
+    // lupus model id so it can never be mistaken for an API/Codex model with
     // the same upstream slug.
     CHATGPT_WEB_MODEL,
     "gpt-5.6",

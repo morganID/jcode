@@ -1,4 +1,4 @@
-//! `jcode menubar` - a lightweight live indicator of how many jcode sessions
+//! `lupus menubar` - a lightweight live indicator of how many jcode sessions
 //! are running and how many are actively streaming a model response.
 //!
 //! On macOS this renders a native menu bar (`NSStatusItem`) item that updates
@@ -129,9 +129,9 @@ pub fn run_menubar_command(once: bool, json: bool) -> Result<()> {
     }
 }
 
-/// Ensure a single background `jcode menubar` helper is running on macOS so the
+/// Ensure a single background `lupus menubar` helper is running on macOS so the
 /// session-count indicator shows up automatically for every macOS user without
-/// them needing to run `jcode menubar` by hand.
+/// them needing to run `lupus menubar` by hand.
 ///
 /// This is a best-effort, fire-and-forget singleton: it records the helper's
 /// PID in the *global* `~/.jcode/menubar.pid` (see [`global_menubar_dir`]) and
@@ -177,7 +177,7 @@ pub fn ensure_menubar_helper_running() {
     // a different lock and pid file than ours. Another process's environment is
     // not reliably readable without private APIs, so we never kill them. The
     // mitigation is: a normal launch never starts a second helper while any
-    // other `jcode menubar` process of this user is alive. Once the legacy
+    // other `lupus menubar` process of this user is alive. Once the legacy
     // helper exits (quit from its menu, logout), the next launch starts the
     // single global one.
     if other_menubar_helper_alive() {
@@ -219,7 +219,7 @@ fn menubar_enabled_in_config() -> bool {
     crate::config::config().menubar.enabled
 }
 
-/// True when another process of this uid looks like a `jcode menubar` helper
+/// True when another process of this uid looks like a `lupus menubar` helper
 /// (see [`menubar_helper_pids`]).
 #[cfg(target_os = "macos")]
 fn other_menubar_helper_alive() -> bool {
@@ -490,7 +490,7 @@ mod macos {
            // does not implement Drop.
            #[unsafe(super(NSObject))]
            #[thread_kind = MainThreadOnly]
-           #[name = "JcodeMenubarHandler"]
+           #[name = "LupusMenubarHandler"]
            struct MenuHandler;
 
            impl MenuHandler {
@@ -508,7 +508,7 @@ mod macos {
                    launch_jcode_window(vec!["--resume".to_string(), session_id.to_string()]);
                }
 
-               /// Launch a brand-new jcode session in a new terminal window.
+               /// Launch a brand-new lupus session in a new terminal window.
                #[unsafe(method(newWindow:))]
                fn new_window(&self, _sender: &NSMenuItem) {
                    launch_jcode_window(Vec::new());
@@ -537,13 +537,13 @@ mod macos {
 
     pub(super) fn run_status_item_app() {
         let mtm = MainThreadMarker::new()
-            .expect("jcode menubar must run on the main thread (the process entry point)");
+            .expect("lupus menubar must run on the main thread (the process entry point)");
 
         // Defense in depth: a process running under an explicit test/temp marker
         // must never paint into the real user's menu bar. The real protection
         // against duplicates is `ensure_menubar_helper_running` (which refuses
         // to spawn from sandboxes) plus the global singleton lock below, but a
-        // stray `jcode menubar` invoked directly inside a test harness should
+        // stray `lupus menubar` invoked directly inside a test harness should
         // still never realize a status item.
         if super::running_in_menubar_sandbox() || !super::menubar_enabled_in_config() {
             return;

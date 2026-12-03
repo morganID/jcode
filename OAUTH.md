@@ -1,10 +1,10 @@
 # Auth Notes: OAuth + API-key Providers
 
-This document explains how authentication works in J-Code.
+This document explains how authentication works in Lupus.
 
 ## Overview
 
-J-Code can detect existing local credentials and can also run built-in OAuth and API-key login flows.
+Lupus can detect existing local credentials and can also run built-in OAuth and API-key login flows.
 
 For auth files managed by other tools/CLIs, jcode asks before reading them. If you
 approve a source, jcode remembers that approval for that external auth file path
@@ -12,11 +12,11 @@ for future sessions and still leaves the original file untouched (no move,
 rewrite, or permission mutation). Symlinked external auth files are rejected.
 
 Credentials are stored locally:
-- J-Code Claude OAuth (if logged in via `jcode login --provider claude`): `~/.jcode/auth.json`
+- Lupus Claude OAuth (if logged in via `lupus login --provider claude`): `~/.jcode/auth.json`
 - Claude Code CLI: `~/.claude/.credentials.json` (Linux/Windows), or the **macOS login Keychain** item `Claude Code-credentials` (the default on macOS, where the JSON file usually does not exist), or the `CLAUDE_CODE_OAUTH_TOKEN` env var (set by `claude setup-token`)
 - OpenCode (optional provider/OAuth import source): `~/.local/share/opencode/auth.json`
 - pi (optional provider/OAuth import source): `~/.pi/agent/auth.json`
-- J-Code OpenAI/Codex OAuth: `~/.jcode/openai-auth.json`
+- Lupus OpenAI/Codex OAuth: `~/.jcode/openai-auth.json`
 - Codex CLI auth source (read in place only after confirmation): `~/.codex/auth.json`
 - Gemini native OAuth: `~/.jcode/gemini_oauth.json`
 - Gemini CLI import fallback: `~/.gemini/oauth_creds.json`
@@ -37,9 +37,9 @@ Relevant code:
 ## Claude (Claude Max)
 
 ### Login steps
-1. Run `jcode login --provider claude` (recommended), or `jcode login` and choose Claude.
-   - For headless / SSH use: `jcode login --provider claude --no-browser`
-   - For scriptable remote flows: `jcode login --provider claude --print-auth-url`, then later complete with `--callback-url` or `--auth-code`
+1. Run `lupus login --provider claude` (recommended), or `lupus login` and choose Claude.
+   - For headless / SSH use: `lupus login --provider claude --no-browser`
+   - For scriptable remote flows: `lupus login --provider claude --print-auth-url`, then later complete with `--callback-url` or `--auth-code`
 2. Alternative: run `claude` (or `claude setup-token`). jcode can detect Claude Code's credentials, ask before reading them, and remember that approval for future sessions. This works whether Claude Code stored them in `~/.claude/.credentials.json` (Linux/Windows), the macOS login Keychain (`Claude Code-credentials`), or the `CLAUDE_CODE_OAUTH_TOKEN` env var. On macOS, approving the Keychain source copies the credentials into `~/.jcode/auth.json` once so later sessions never re-prompt the Keychain.
 3. Verify with `jcode --provider claude run "Say hello from jcode"`.
 
@@ -60,7 +60,7 @@ compatibility, and transport.
 The direct API-key route is separate from both a Claude subscription login and
 OpenRouter. In the TUI, run `/login anthropic-api` and enter your key in the
 login prompt, not in an agent message. The CLI equivalent is
-`jcode login --provider anthropic-api`. You can also configure
+`lupus login --provider anthropic-api`. You can also configure
 `ANTHROPIC_API_KEY` in the process environment. Login persists the key in
 `anthropic.env` inside jcode's configuration directory.
 
@@ -111,16 +111,16 @@ Notes:
   OAuth requests even if the token is otherwise valid.
 
 ### Removed Claude CLI transport
-The old Claude Code CLI shell-out transport has been removed. Jcode always talks
+The old Claude Code CLI shell-out transport has been removed. Lupus always talks
 to the Anthropic API directly. `--provider claude-subprocess` is accepted as an
 alias for `--provider claude`, and `JCODE_USE_CLAUDE_CLI` is ignored.
 
 ## OpenAI / Codex OAuth
 
 ### Login steps
-1. Run `jcode login --provider openai`.
-   - For headless / SSH use: `jcode login --provider openai --no-browser`
-   - For scriptable remote flows: `jcode login --provider openai --print-auth-url`, then later complete with `--callback-url`
+1. Run `lupus login --provider openai`.
+   - For headless / SSH use: `lupus login --provider openai --no-browser`
+   - For scriptable remote flows: `lupus login --provider openai --print-auth-url`, then later complete with `--callback-url`
 2. Your browser opens to the OpenAI OAuth page unless you use `--no-browser`. The local callback listens on
    `http://localhost:1455/auth/callback` by default.
    If port `1455` is unavailable, jcode falls back to a manual paste flow where
@@ -138,7 +138,7 @@ reading them. When approved, it remembers that trust decision for future jcode
 sessions and still does not move, delete, or rewrite the Codex file.
 
 ### Request details
-J-Code uses the Responses API. If you have a ChatGPT subscription (refresh
+Lupus uses the Responses API. If you have a ChatGPT subscription (refresh
 token or id_token present), requests go to:
 - `https://chatgpt.com/backend-api/codex/responses`
 with headers:
@@ -246,20 +246,20 @@ The implementation follows [Codex's backend client](https://github.com/openai/co
   See [OpenAI's banked reset explanation](https://help.openai.com/en/articles/20001498-how-banked-codex-resets-work).
 
 ### Troubleshooting
-- Claude 401/auth errors: run `jcode login --provider claude`.
-- 401/403: re-run `jcode login --provider openai`.
+- Claude 401/auth errors: run `lupus login --provider claude`.
+- 401/403: re-run `lupus login --provider openai`.
 - Callback issues: make sure port 1455 is free and the browser can reach
   `http://localhost:1455/auth/callback`.
 
 ## Azure OpenAI
 
-This was added after comparing J-Code to OpenCode/Crush. The meaningful auth gap
+This was added after comparing Lupus to OpenCode/Crush. The meaningful auth gap
 was not another browser OAuth flow, but support for **Azure OpenAI** using either:
 - **Microsoft Entra ID** credentials (via Azure's `DefaultAzureCredential` chain), or
 - **Azure OpenAI API keys**.
 
 ### Login/setup steps
-1. Run `jcode login --provider azure`.
+1. Run `lupus login --provider azure`.
 2. Enter your Azure OpenAI endpoint, for example:
    - `https://your-resource.openai.azure.com`
 3. Enter your Azure deployment/model name.
@@ -280,7 +280,7 @@ The Azure env file may contain:
 - In **Entra ID** mode, jcode obtains bearer tokens using `azure_identity::DefaultAzureCredential` with scope:
   - `https://cognitiveservices.azure.com/.default`
 - In **API key** mode, jcode sends the credential in the Azure-style `api-key` header.
-- The Azure provider currently reuses J-Code's OpenAI-compatible transport layer under the hood.
+- The Azure provider currently reuses Lupus's OpenAI-compatible transport layer under the hood.
 - Model catalog fetching is disabled for Azure by default, so you should configure a deployment/model explicitly.
 
 ### Entra ID credential sources
@@ -293,14 +293,14 @@ The Azure env file may contain:
 - If Entra ID auth fails locally, try `az login` first.
 - Make sure your identity has access to the Azure OpenAI resource.
 - If requests fail with deployment/model errors, verify `AZURE_OPENAI_MODEL` matches your deployed model name.
-- If you prefer static credentials, re-run `jcode login --provider azure` and choose API key mode.
+- If you prefer static credentials, re-run `lupus login --provider azure` and choose API key mode.
 
 ## Gemini OAuth
 
 ### Login steps
-1. Run `jcode login --provider gemini` or `/login gemini` inside the TUI.
-   - For headless / SSH use: `jcode login --provider gemini --no-browser`
-   - For scriptable remote flows: `jcode login --provider gemini --print-auth-url`, then later complete with `--auth-code`
+1. Run `lupus login --provider gemini` or `/login gemini` inside the TUI.
+   - For headless / SSH use: `lupus login --provider gemini --no-browser`
+   - For scriptable remote flows: `lupus login --provider gemini --print-auth-url`, then later complete with `--auth-code`
 2. jcode opens a browser to the Google OAuth flow used for Gemini Code Assist unless you use `--no-browser`.
 3. If local callback binding is unavailable, jcode falls back to a manual paste flow using `https://codeassist.google.com/authcode`.
 4. Tokens are saved to `~/.jcode/gemini_oauth.json`.
@@ -318,7 +318,7 @@ The Azure env file may contain:
 ### Troubleshooting
 - If browser launch fails, use `--no-browser` and the pasted callback/code flow.
 - If entitlement or onboarding fails for a Workspace account, set `GOOGLE_CLOUD_PROJECT` and retry.
-- If login succeeds but requests fail later, re-run `jcode login --provider gemini` to refresh the stored session.
+- If login succeeds but requests fail later, re-run `lupus login --provider gemini` to refresh the stored session.
 
 ### Auth verification
 Use the built-in auth verifier to test the full local auth/runtime path after login:
@@ -331,7 +331,7 @@ jcode --provider gemini auth-test --login
 jcode --provider gemini auth-test
 
 # Check every currently configured supported auth provider
-jcode auth-test --all-configured
+lupus auth-test --all-configured
 ```
 
 For model providers, `auth-test` attempts:
@@ -346,13 +346,13 @@ For Gmail/Google it verifies credential discovery and token refresh, but skips m
 
 ## OpenAI-compatible API-key providers
 
-J-Code also ships first-class provider presets for many OpenAI-compatible APIs.
-These providers use the same built-in login flow pattern: `jcode login --provider <name>`.
+Lupus also ships first-class provider presets for many OpenAI-compatible APIs.
+These providers use the same built-in login flow pattern: `lupus login --provider <name>`.
 
 For arbitrary OpenAI-compatible APIs, especially when an agent is doing setup, prefer the named profile command instead of hand-editing config:
 
 ```bash
-printf '%s' "$MY_API_KEY" | jcode provider add my-api \
+printf '%s' "$MY_API_KEY" | lupus provider add my-api \
   --base-url https://llm.example.com/v1 \
   --model my-model-id \
   --api-key-stdin \
@@ -367,7 +367,7 @@ This writes `[providers.my-api]` in `~/.jcode/config.toml` and stores the key in
 Notable presets include:
 
 ### Fireworks
-- Login: `jcode login --provider fireworks`
+- Login: `lupus login --provider fireworks`
 - Stored env file: `~/.config/jcode/fireworks.env`
 - API key env var: `FIREWORKS_API_KEY`
 - Base URL: `https://api.fireworks.ai/inference/v1`
@@ -375,7 +375,7 @@ Notable presets include:
 - Docs: <https://docs.fireworks.ai/tools-sdks/openai-compatibility>
 
 ### Novita AI
-- Login: `jcode login --provider novita` or `/login novita` in the TUI
+- Login: `lupus login --provider novita` or `/login novita` in the TUI
 - Authentication: pay-as-you-go API key, not a subscription login or browser OAuth
 - Stored env file: `~/.config/jcode/novita.env`
 - API key env var: `NOVITA_API_KEY`
@@ -385,21 +385,21 @@ Notable presets include:
 - Docs: <https://novita.ai/docs/guides/llm-api>
 
 ### MiniMax
-- Login: `jcode login --provider minimax`
+- Login: `lupus login --provider minimax`
 - Stored env file: `~/.config/jcode/minimax.env`
 - API key env var: `OPENAI_API_KEY`
 - Base URL: `https://api.minimax.io/v1`
 - Default model hint: `MiniMax-M2.7`
 - Docs: <https://platform.minimax.io/docs/guides/text-generation>
 
-These are first-class jcode provider presets, not just manual custom endpoint examples.
+These are first-class lupus provider presets, not just manual custom endpoint examples.
 You can still use `openai-compatible` for arbitrary custom providers when there is not a built-in preset.
 
 If jcode finds matching API keys in trusted OpenCode/pi auth files, it can reuse them for the corresponding provider preset without asking you to paste the key again.
 
 ## Experimental CLI Providers
 
-J-Code also supports experimental CLI-backed providers, plus Antigravity with native OAuth login:
+Lupus also supports experimental CLI-backed providers, plus Antigravity with native OAuth login:
 - `--provider cursor`
 - `--provider copilot`
 - `--provider antigravity`
@@ -407,7 +407,7 @@ J-Code also supports experimental CLI-backed providers, plus Antigravity with na
 Cursor uses jcode's native HTTPS transport. Copilot uses GitHub device-flow auth. Antigravity login/auth storage is handled natively by jcode.
 
 ### Cursor
-- Login: `jcode login --provider cursor`
+- Login: `lupus login --provider cursor`
   - saves `CURSOR_API_KEY` to `~/.config/jcode/cursor.env`
 - Runtime:
   - jcode uses native HTTPS requests
@@ -417,9 +417,9 @@ Cursor uses jcode's native HTTPS transport. Copilot uses GitHub device-flow auth
   - `CURSOR_API_KEY` (optional; overrides saved key)
 
 ### GitHub Copilot
-- Login: `jcode login --provider copilot`
-  - Headless / SSH: `jcode login --provider copilot --no-browser`
-  - Scriptable remote flow: `jcode login --provider copilot --print-auth-url`, then later `jcode login --provider copilot --complete`
+- Login: `lupus login --provider copilot`
+  - Headless / SSH: `lupus login --provider copilot --no-browser`
+  - Scriptable remote flow: `lupus login --provider copilot --print-auth-url`, then later `lupus login --provider copilot --complete`
   - jcode uses GitHub device code flow and can print the verification URL/QR without opening a local browser.
 - Credential discovery order:
   1. `COPILOT_GITHUB_TOKEN`
@@ -435,9 +435,9 @@ Cursor uses jcode's native HTTPS transport. Copilot uses GitHub device-flow auth
   - `JCODE_COPILOT_MODEL` (default: `claude-sonnet-4`)
 
 ### Antigravity
-- Login: `jcode login --provider antigravity` (native Google OAuth flow; does **not** require Antigravity to be installed)
-  - Headless / SSH: `jcode login --provider antigravity --no-browser`
-  - Scriptable remote flow: `jcode login --provider antigravity --print-auth-url`, then later complete with `--callback-url`
+- Login: `lupus login --provider antigravity` (native Google OAuth flow; does **not** require Antigravity to be installed)
+  - Headless / SSH: `lupus login --provider antigravity --no-browser`
+  - Scriptable remote flow: `lupus login --provider antigravity --print-auth-url`, then later complete with `--callback-url`
 - Tokens: `~/.jcode/antigravity_oauth.json`
 - Credential discovery order:
   1. native jcode tokens at `~/.jcode/antigravity_oauth.json`
@@ -457,12 +457,12 @@ Cursor uses jcode's native HTTPS transport. Copilot uses GitHub device-flow auth
 ## Google / Gmail OAuth
 
 ### Login steps
-1. Run `jcode login --provider google`.
-   - For headless / SSH use: `jcode login --provider google --no-browser`
-   - For scriptable remote flows after credentials are already configured: `jcode login --provider google --print-auth-url`
+1. Run `lupus login --provider google`.
+   - For headless / SSH use: `lupus login --provider google --no-browser`
+   - For scriptable remote flows after credentials are already configured: `lupus login --provider google --print-auth-url`
 2. If Google credentials are not configured yet, jcode first walks you through saving your client ID/client secret or importing the JSON credentials file.
 3. For scriptable Google flows, choose the Gmail scope with `--google-access-tier full|readonly` if you do not want the default full access tier.
-4. Complete the printed flow later with `jcode login --provider google --callback-url '<full callback url or query>'`.
+4. Complete the printed flow later with `lupus login --provider google --callback-url '<full callback url or query>'`.
 
 ### Notes
 - Google/Gmail scriptable auth requires saved OAuth client credentials first.

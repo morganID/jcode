@@ -1,4 +1,4 @@
-//! Fire-and-forget mobile push notifications through the Jcode API.
+//! Fire-and-forget mobile push notifications through the Lupus API.
 //!
 //! Contract: `~/jcode-mobile/docs/PUSH.md`. The server POSTs
 //! `{base}/push/send` with the account API key; the API Worker fans out to
@@ -166,7 +166,7 @@ const LABEL_SEPARATOR: &str = " \u{00B7} ";
 const LABEL_MAX_CHARS: usize = 24;
 const TITLE_MAX_CHARS: usize = 120;
 
-/// `Cloud` on a managed Jcode Cloud machine, otherwise this machine's name.
+/// `Cloud` on a managed Lupus Cloud machine, otherwise this machine's name.
 pub(crate) fn origin_label() -> &'static str {
     static LABEL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     LABEL.get_or_init(|| {
@@ -838,14 +838,14 @@ pub async fn request_mobile_resume(
 ) -> anyhow::Result<String> {
     let (key, base) = credentials().ok_or_else(|| {
         anyhow::anyhow!(
-            "Sign in first with `jcode account login` (or `/login jcode`), then retry /mobile."
+            "Sign in first with `lupus account login` (or `/login jcode`), then retry /mobile."
         )
     })?;
     let payload = build_payload(
         PushKind::Wake,
         session_id,
         title,
-        "Tap to resume this session on Jcode Cloud.",
+        "Tap to resume this session on Lupus Cloud.",
         None,
     );
     send_mobile_resume(&key, &base, &payload).await
@@ -883,13 +883,13 @@ async fn send_mobile_resume_inner(
     let reply = result?;
     match (reply.devices, reply.sent) {
         (Some(0), _) => anyhow::bail!(
-            "No mobile devices registered. Open the Jcode app, sign in to the same account, and enable notifications, then retry /mobile."
+            "No mobile devices registered. Open the Lupus app, sign in to the same account, and enable notifications, then retry /mobile."
         ),
         (_, Some(sent)) if sent > 0 => Ok(format!(
             "Mobile notification sent to {sent} device(s). Tap it to open this session."
         )),
         _ => anyhow::bail!(
-            "No mobile notification was delivered. Check notification permissions in the Jcode app, then retry /mobile."
+            "No mobile notification was delivered. Check notification permissions in the Lupus app, then retry /mobile."
         ),
     }
 }

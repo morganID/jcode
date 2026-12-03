@@ -420,7 +420,7 @@ pub fn generated_image_visual_context_blocks(
     ));
     let (media_type, data_b64) = generated_image_payload(path, output_format)?;
     let mut reminder = format!(
-        "<system-reminder>\nA provider-native image generation call created `{}`. Jcode attached the image pixels as visual context for future turns because the active provider supports image input and the file is under the safe {} MB limit.\nFormat: {}",
+        "<system-reminder>\nA provider-native image generation call created `{}`. Lupus attached the image pixels as visual context for future turns because the active provider supports image input and the file is under the safe {} MB limit.\nFormat: {}",
         path,
         GENERATED_IMAGE_MAX_AUTO_VISION_BYTES / 1024 / 1024,
         output_format,

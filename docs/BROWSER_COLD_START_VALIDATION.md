@@ -7,7 +7,7 @@ The original failure had two components: an unreaped Linux process named
 passed the extension XPI to a generic file opener rather than Firefox.
 Commit `2bb60448f` corrects both decisions.
 
-This was verified with the deployed Jcode CLI, the installed Firefox executable,
+This was verified with the deployed Lupus CLI, the installed Firefox executable,
 and the actual Browser Agent Bridge extension/native host, not a mocked browser.
 The extension package was version 0.9.7 in both runs. Each run started with a
 fresh private Firefox profile containing that extension, no running Firefox,
@@ -15,22 +15,22 @@ and a real unreaped child process named `firefox` in state `Z`.
 
 | Observation | Before: `7452234c1-dirty-097c42e2b5a4` | After: `ce5a995a5-dirty-5b08f1660926`, containing the fix |
 | --- | --- | --- |
-| `jcode browser setup firefox` | Entered repair and claimed to open the extension installer | Launched Firefox normally and reported the bridge reconnected |
+| `lupus browser setup firefox` | Entered repair and claimed to open the extension installer | Launched Firefox normally and reported the bridge reconnected |
 | Generic XPI handler | Invoked `xdg-open`, which selected a terminal file handler in the isolated environment | Not invoked |
 | Extension installation prompt | Reported; connection wait timed out | Not reported; output said no setup action was needed |
-| `jcode browser status firefox` | Bridge not responding; incorrectly claimed Firefox was running | Bridge responding, compatibility OK, built-in browser tool ready |
+| `lupus browser status firefox` | Bridge not responding; incorrectly claimed Firefox was running | Bridge responding, compatibility OK, built-in browser tool ready |
 | Real bridge `listTabs` | Failed, no tabs returned | One real Firefox tab, `about:blank`, no XPI tab |
 | Acceptance result | Failed | Passed |
 
 The pre-fix failure is expected, not a test-infrastructure failure. Setup's exit
 code alone was insufficient: the old CLI returned zero even though the bridge
 was not ready. The acceptance runner checks the actual readiness and tab result.
-The installed post-fix binary was picked up by a concurrent Jcode reload; the
+The installed post-fix binary was picked up by a concurrent Lupus reload; the
 browser implementation was also inspected in that executable before testing.
 
 ## Reproduce safely on Linux
 
-Requirements: installed Firefox, an already-installed Jcode browser bridge and
+Requirements: installed Firefox, an already-installed Lupus browser bridge and
 extension package, Python 3, `ip`, and permission to create unprivileged user,
 PID, mount, and network namespaces. The runner refuses to proceed without the
 private PID and network namespaces. It must not be run against the user's live

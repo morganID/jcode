@@ -13,7 +13,7 @@ exhausted). A failed handoff is not a fast completion. No purchase was made.
 
 ## Re-audited archived comparison
 
-Source: local `browser-handoff-benchmark-byok-v2` artifacts in Jcode's scratch
+Source: local `browser-handoff-benchmark-byok-v2` artifacts in Lupus's scratch
 folder. The six original NDJSON transcripts were reparsed using the current
 `benchmark_browser_handoff.py` extractor on 2026-09-21. Assertions confirmed:
 
@@ -67,7 +67,7 @@ All attempted trials remain in separate scratch output folders:
 In the subscription smoke, direct took **38.535 s**, with the receipt visible at
 **29.748 s**. The Jev arm returned failure after **14.744 s**. Those values must
 **not** be divided and presented as a speedup because the Jev task did not finish.
-No configured TypeSafe, AIMLAPI or Jcode subscription credential file was available
+No configured TypeSafe, AIMLAPI or Lupus subscription credential file was available
 as an alternate Jev route. The OpenRouter key was used only through its intended
 provider. No alternate account was silently charged.
 

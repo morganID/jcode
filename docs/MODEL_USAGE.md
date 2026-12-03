@@ -68,7 +68,7 @@ cross-session events from regressing counts within one tracking epoch.
 
 A desktop hot reload alone does not update its daemon. Build and validate the
 runtime on an isolated socket first. Publish the validated source build, then
-use `jcode server promote <installed-version>` and `jcode server reload --json`
+use `lupus server promote <installed-version>` and `lupus server reload --json`
 at a safe idle window. Do not use `server stop --force` or send kill signals.
 The supported reload checkpoints sessions, but it still signals active
 model generations. Defer activation while any session is processing.

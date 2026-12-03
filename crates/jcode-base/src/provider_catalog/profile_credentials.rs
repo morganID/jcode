@@ -22,7 +22,7 @@ pub fn load_openai_compatible_profile_api_key(
 }
 
 /// Resolve the shared compatible-transport key from its configured env name and
-/// file. The Muse subscription route stores its minted key in a Jcode-managed
+/// file. The Muse subscription route stores its minted key in a Lupus-managed
 /// credential file rather than an env file, so credential presence checks must
 /// consult that store too or a signed-in Muse account looks unconfigured.
 pub fn load_runtime_api_key(key_name: &str, env_file: &str) -> Option<String> {

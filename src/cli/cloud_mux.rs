@@ -1,7 +1,7 @@
 //! One shared, authenticated SSH connection to the managed cloud machine.
 //!
 //! A new SSH connection costs a control-plane authorization plus a full key
-//! exchange through `jcode cloud proxy`: several seconds, and far longer when
+//! exchange through `lupus cloud proxy`: several seconds, and far longer when
 //! many clients do it at once, because the API slows down and sshd starts
 //! dropping unauthenticated connections (`MaxStartups`). A session opened on
 //! an existing master takes a few hundred milliseconds and touches neither.

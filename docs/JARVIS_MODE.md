@@ -25,7 +25,7 @@ A partial transcript or background speech is not a request to execute anything.
 
 ## External speech service
 
-Jcode ships neither a speech model nor voice weights. Install and run your
+Lupus ships neither a speech model nor voice weights. Install and run your
 chosen synthesis service separately, then configure `~/.jcode/config.toml`:
 
 ```toml
@@ -38,7 +38,7 @@ voice = "jarvis"
 
 The endpoint is the full URL, not a base URL. `JCODE_JARVIS_SPEECH_ENDPOINT`
 overrides it. An explicitly empty or invalid endpoint is an error, not an
-instruction to switch voices. If no endpoint is configured, Jcode uses an
+instruction to switch voices. If no endpoint is configured, Lupus uses an
 installed `espeak-ng` or `espeak` executable as a free placeholder.
 
 The client sends an OpenAI-compatible request:
@@ -51,12 +51,12 @@ The service must respond with HTTP 200, `Content-Type: audio/wav`, and RIFF/WAVE
 audio, at most 16 MiB. Redirects are disabled and requests time out after 45
 seconds. A configured service does not silently fall back to another voice.
 If `api_key_env` is set, that environment variable must contain a nonempty key.
-Jcode sends it as a sensitive Bearer authorization header, never in the URL or
+Lupus sends it as a sensitive Bearer authorization header, never in the URL or
 model context. Credentials require HTTPS except for localhost/loopback services.
 
 For the selected community Piper JARVIS High voice, the ONNX model, JSON config,
 Piper runtime, and local HTTP wrapper belong in a separate installation, such as
-`~/.local/share/jcode/jarvis-service/`, not in this repository or the Jcode binary.
+`~/.local/share/jcode/jarvis-service/`, not in this repository or the Lupus binary.
 Community voice licensing and permission to use the underlying voice must be
 assessed separately from the software license.
 

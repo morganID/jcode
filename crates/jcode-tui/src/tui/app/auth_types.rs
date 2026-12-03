@@ -73,7 +73,7 @@ pub(crate) enum PendingLogin {
         cancelled: std::sync::Arc<std::sync::atomic::AtomicBool>,
         approved: std::sync::Arc<std::sync::Mutex<Option<crate::auth::muse::MuseCredentials>>>,
     },
-    /// Grok Build device/browser flow in progress via Jcode's managed backend.
+    /// Grok Build device/browser flow in progress via Lupus's managed backend.
     GrokBuild,
     /// Waiting for the user to choose which external auth sources to import.
     AutoImportSelection {

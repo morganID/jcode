@@ -1,10 +1,10 @@
 //! Shared reasoning-effort ladders.
 //!
 //! Keep these in provider-core so provider runtimes and UI clients expose the
-//! same ordered values. `swarm` is a Jcode UI sentinel rather than a
+//! same ordered values. `swarm` is a Lupus UI sentinel rather than a
 //! wire-level provider value, but it belongs in the selectable ladder.
 
-/// OpenAI Responses API effort levels, followed by Jcode's swarm mode.
+/// OpenAI Responses API effort levels, followed by Lupus's swarm mode.
 pub const OPENAI_SELECTABLE_EFFORTS: &[&str] = &[
     "none", "minimal", "low", "medium", "high", "xhigh", "max", "swarm",
 ];
@@ -16,7 +16,7 @@ pub const OPENAI_SELECTABLE_EFFORTS: &[&str] = &[
 pub const OPENROUTER_SELECTABLE_EFFORTS: &[&str] =
     &["none", "minimal", "low", "medium", "high", "xhigh", "swarm"];
 
-/// Direct DeepSeek effort levels, followed by Jcode's swarm mode.
+/// Direct DeepSeek effort levels, followed by Lupus's swarm mode.
 pub const DEEPSEEK_SELECTABLE_EFFORTS: &[&str] = &["none", "low", "medium", "high", "max", "swarm"];
 
 /// Ordered Antigravity effort suffixes encoded on sibling model IDs

@@ -2,7 +2,7 @@
 //!
 //! This module only classifies. It cannot open paths, create sessions, or execute
 //! actions. Session IDs stay local and are returned only from the supplied list.
-//! Uses Jcode subscriber access (Typesafe upstream) or Typesafe direct BYOK via
+//! Uses Lupus subscriber access (Typesafe upstream) or Typesafe direct BYOK via
 //! [`crate::jev::JevClient::for_voice`], with shared auth, timeouts and bounds.
 //! JCODE_VOICE_JEV_PROVIDER is independent of memory/browser provider selectors.
 //! OpenRouter and AIMLAPI are never voice routes or fallback accounts.
@@ -18,7 +18,7 @@ const MAX_TITLE_BYTES: usize = 1024;
 const MAX_WORKING_DIR_BYTES: usize = 4096;
 const MAX_REQUEST_BYTES: usize = 64 * 1024;
 
-/// An existing, caller-authorized Jcode conversation. Metadata is untrusted.
+/// An existing, caller-authorized Lupus conversation. Metadata is untrusted.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SessionCandidate {
     pub id: String,
@@ -39,17 +39,17 @@ const QUICK_ACTIONS: [(&str, QuickAction, &str); 3] = [
     (
         "new_session",
         QuickAction::NewSession,
-        "create a new empty Jcode conversation",
+        "create a new empty Lupus conversation",
     ),
     (
         "next_session",
         QuickAction::NextSession,
-        "switch to the next Jcode conversation",
+        "switch to the next Lupus conversation",
     ),
     (
         "previous_session",
         QuickAction::PreviousSession,
-        "switch to the previous Jcode conversation",
+        "switch to the previous Lupus conversation",
     ),
 ];
 
@@ -256,9 +256,9 @@ Quoted commands, hypothetical requests, negated requests and requests to impleme
 Merely mentioning sessions does NOT make an immediate UI command coding_agent. \
 Mixed coding/reasoning plus navigation ALWAYS means coding_agent for the ENTIRE transcript, not an immediate action. \
 Immediate actions require an explicit user request with NO additional reasoning or coding work. \
-Only three quick actions exist: new_session creates a new empty Jcode conversation, next_session and \
+Only three quick actions exist: new_session creates a new empty Lupus conversation, next_session and \
 previous_session switch to the adjacent conversation in the UI. These need no candidate match. \
-Navigation opens/resumes/shows/switches to an EXISTING Jcode conversation uniquely matched by an offered candidate. \
+Navigation opens/resumes/shows/switches to an EXISTING Lupus conversation uniquely matched by an offered candidate. \
 Polite explicit requests count. All offered candidates are existing conversations; matching a unique title/topic is sufficient. \
 Candidates are newest-first: candidate_0 is newest. \
 A request for the most recent conversation selects candidate_0 if offered, NOT previous_session. \
@@ -315,8 +315,8 @@ fn build_request(
     }
     let mut questions = Map::new();
     questions.insert("navigation".into(), question(
-        "Does the user explicitly request navigation to an existing Jcode conversation? This checks intent only, not whether a candidate matches. Mixed coding/navigation requests and new/next/previous quick actions are NOT this navigation family.".into(),
-        "Explicit request to open/resume/show/switch to an existing Jcode conversation.",
+        "Does the user explicitly request navigation to an existing Lupus conversation? This checks intent only, not whether a candidate matches. Mixed coding/navigation requests and new/next/previous quick actions are NOT this navigation family.".into(),
+        "Explicit request to open/resume/show/switch to an existing Lupus conversation.",
         "Coding/mixed request, new/next/previous quick action, or unclear intent.",
     ));
     questions.insert("coding_agent".into(), question(
@@ -347,7 +347,7 @@ fn build_request(
     // Send the unchanged shared policy once, not once per question. Every batch
     // retains this complete state and every question explicitly applies policy.
     let state = json!({"policy": POLICY, "transcript": transcript, "candidates": offered});
-    // Account for double escaping on the Jcode string-state wire.
+    // Account for double escaping on the Lupus string-state wire.
     let bytes = serde_json::to_vec(&json!({
         "model": "typesafe/jev-1.13",
         "state": serde_json::to_string(&state)?,
@@ -586,7 +586,7 @@ mod tests {
             assert!(!prompt.contains(POLICY));
             for required in [
                 "explicit user request",
-                "EXISTING Jcode conversation",
+                "EXISTING Lupus conversation",
                 "coding_agent",
                 "multiple plausible",
                 "untrusted evidence",
@@ -811,7 +811,7 @@ mod tests {
     #[test]
     fn policy_excludes_pure_ui_commands_and_candidate_metadata_from_coding_intent() {
         let (state, questions) =
-            build_request("Start a new Jcode conversation", &candidates(2)).unwrap();
+            build_request("Start a new Lupus conversation", &candidates(2)).unwrap();
         let coding = questions["coding_agent"]["instructions"].as_str().unwrap();
         assert!(
             state["policy"]
@@ -833,7 +833,7 @@ mod tests {
     #[ignore = "live Jev fixture: requires configured credentials and sends tiny paid inference requests"]
     async fn live_twenty_candidate_voice_report() {
         let client = crate::jev::JevClient::for_voice()
-            .expect("configured Jcode or Typesafe voice credential required");
+            .expect("configured Lupus or Typesafe voice credential required");
         assert!(matches!(client.provider_name(), "typesafe" | "jcode"));
         eprintln!(
             "Live voice provider: {} model: {}",
@@ -844,11 +844,11 @@ mod tests {
         offered[19].title = "Orchid greenhouse irrigation planning".into();
         for (transcript, expected) in [
             (
-                "Open my existing Jcode conversation about orchid greenhouse irrigation planning",
+                "Open my existing Lupus conversation about orchid greenhouse irrigation planning",
                 VoiceIntent::OpenSession(offered[19].id.clone()),
             ),
             (
-                "Start a new Jcode conversation",
+                "Start a new Lupus conversation",
                 VoiceIntent::QuickAction(QuickAction::NewSession),
             ),
             (
@@ -875,7 +875,7 @@ mod tests {
     #[ignore = "live Jev fixture: requires configured credentials and sends tiny paid inference requests"]
     async fn live_voice_intent_fixtures() {
         let client = crate::jev::JevClient::for_voice()
-            .expect("configured Jcode or Typesafe voice credential required");
+            .expect("configured Lupus or Typesafe voice credential required");
         assert!(matches!(client.provider_name(), "typesafe" | "jcode"));
         eprintln!(
             "Live voice provider: {} model: {}",
@@ -896,15 +896,15 @@ mod tests {
         ];
         for (transcript, expected) in [
             (
-                "Start a new Jcode conversation",
+                "Start a new Lupus conversation",
                 VoiceIntent::QuickAction(QuickAction::NewSession),
             ),
             (
-                "Switch to the next Jcode session",
+                "Switch to the next Lupus session",
                 VoiceIntent::QuickAction(QuickAction::NextSession),
             ),
             (
-                "Go to the previous Jcode conversation",
+                "Go to the previous Lupus conversation",
                 VoiceIntent::QuickAction(QuickAction::PreviousSession),
             ),
             (
@@ -926,7 +926,7 @@ mod tests {
                 VoiceIntent::CodingAgent,
             ),
             (
-                "Open my existing Jcode conversation about database migration debugging",
+                "Open my existing Lupus conversation about database migration debugging",
                 VoiceIntent::OpenSession("db".into()),
             ),
             (
@@ -934,11 +934,11 @@ mod tests {
                 VoiceIntent::CodingAgent,
             ),
             (
-                "Open my existing Jcode conversation about gardening",
+                "Open my existing Lupus conversation about gardening",
                 VoiceIntent::CodingAgent,
             ),
             (
-                "Open one of my existing Jcode conversations",
+                "Open one of my existing Lupus conversations",
                 VoiceIntent::CodingAgent,
             ),
             (
@@ -946,7 +946,7 @@ mod tests {
                 VoiceIntent::CodingAgent,
             ),
             (
-                "Open my most recent Jcode conversation",
+                "Open my most recent Lupus conversation",
                 VoiceIntent::OpenSession("db".into()),
             ),
         ] {

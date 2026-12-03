@@ -916,7 +916,7 @@ pub fn validate_load_code_assist_response(res: &LoadCodeAssistResponse) -> Resul
 
 /// Message shown when Google refuses Code Assist for individuals and points the
 /// user at Antigravity instead.
-pub const CODE_ASSIST_INDIVIDUALS_RETIRED_HINT: &str = "Google no longer serves Gemini Code Assist for individuals to third-party clients. Personal Google accounts (including Google AI Pro/Ultra) should run `jcode login --provider antigravity`. For Gemini API access, run `jcode login --provider gemini` and choose the API key option. Paid Code Assist (Standard/Enterprise) users can set GOOGLE_CLOUD_PROJECT.";
+pub const CODE_ASSIST_INDIVIDUALS_RETIRED_HINT: &str = "Google no longer serves Gemini Code Assist for individuals to third-party clients. Personal Google accounts (including Google AI Pro/Ultra) should run `lupus login --provider antigravity`. For Gemini API access, run `lupus login --provider gemini` and choose the API key option. Paid Code Assist (Standard/Enterprise) users can set GOOGLE_CLOUD_PROJECT.";
 
 /// Detects the `UNSUPPORTED_CLIENT` rejection of the individuals free tier.
 /// Without an explicit Cloud project, the remaining paid tier cannot be

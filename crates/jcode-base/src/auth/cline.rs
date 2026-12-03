@@ -377,11 +377,11 @@ pub fn active_account() -> Result<Account> {
     let label = file
         .active_label
         .or_else(|| file.accounts.first().map(|account| account.label.clone()))
-        .context("No Cline account is configured. Run `jcode login cline`.")?;
+        .context("No Cline account is configured. Run `lupus login cline`.")?;
     file.accounts
         .into_iter()
         .find(|account| account.label == label)
-        .context("The active Cline account is missing. Run `jcode login cline` again.")
+        .context("The active Cline account is missing. Run `lupus login cline` again.")
 }
 
 pub fn accounts() -> Result<Vec<Account>> {

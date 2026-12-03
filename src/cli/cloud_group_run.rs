@@ -380,7 +380,7 @@ fn report(group: &Group, dry_run: bool) -> Result<MoveReport> {
         repo_root: manifest.repo.as_ref().map(|r| r.root.clone()),
         snapshot: manifest.repo.as_ref().map(|r| r.snapshot.clone()),
         dry_run,
-        attach_command: format!("jcode cloud attach --session {}", group.coordinator),
+        attach_command: format!("lupus cloud attach --session {}", group.coordinator),
         return_command: "Group return is not implemented; do not return individual members".into(),
     })
 }

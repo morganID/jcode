@@ -842,7 +842,7 @@ impl Registry {
             }
             if desktop && matches!(resolved_name, "selfdev" | "debug_socket") {
                 anyhow::bail!(
-                    "Tool '{}' targets Jcode CLI, not Desktop. Use 'desktop_selfdev'.",
+                    "Tool '{}' targets Lupus CLI, not Desktop. Use 'desktop_selfdev'.",
                     resolved_name
                 );
             }

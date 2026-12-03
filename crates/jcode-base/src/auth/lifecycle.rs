@@ -312,7 +312,7 @@ pub fn ranked_flagship_for_provider(provider_id: &str, models: &[&str]) -> Optio
 }
 
 /// The model a fresh session starts on for one provider login, before any
-/// live catalog is fetched. `None` for providers Jcode cannot run (or that
+/// live catalog is fetched. `None` for providers Lupus cannot run (or that
 /// need a catalog to name a model, such as OpenRouter).
 pub fn default_model_for_provider(provider_id: &str) -> Option<&'static str> {
     match provider_id.trim().to_ascii_lowercase().as_str() {
@@ -979,7 +979,7 @@ fn route_matches_activation(route: &ModelRoute, activation: &AuthActivationResul
             ) || route.provider.eq_ignore_ascii_case("Antigravity");
         }
         "jcode" => {
-            // Jcode subscription routes deliberately keep their managed public
+            // Lupus subscription routes deliberately keep their managed public
             // identity even though the runtime reuses OpenRouter transport code.
             return matches!(
                 api_method,

@@ -1,4 +1,4 @@
-//! Authenticated multi-tenant HTTP gateway for Serverless Jcode.
+//! Authenticated multi-tenant HTTP gateway for Serverless Lupus.
 //!
 //! Verifies `X-Jcode-Tenant-Grant` on every request, constructs a scoped
 //! [`TenantContext`] + [`TenantStore`], and serves strictly tenant-isolated
@@ -500,7 +500,7 @@ pub struct AuthExchangeRequest {
 pub struct GatewayHandlers {
     pub turn_executor: Option<TurnExecutor>,
     pub worker_attach: Option<WorkerAttachHandler>,
-    /// Verifies a Jcode account token and returns the canonical `TenantId` for `POST /v1/auth/exchange`.
+    /// Verifies a Lupus account token and returns the canonical `TenantId` for `POST /v1/auth/exchange`.
     pub account_verifier: Option<AccountVerifier>,
     /// Triggered by authenticated `POST /v1/admin/reload` (e.g. from a GitHub Release webhook).
     pub reload_handler: Option<ReloadHandler>,
@@ -578,7 +578,7 @@ impl ServerlessGateway {
         initial_metrics.resumed_on_boot = recovered.len();
         let metrics = Arc::new(StdMutex::new(initial_metrics));
 
-        // Like local Jcode reload, automatically resume any in-flight turns left
+        // Like local Lupus reload, automatically resume any in-flight turns left
         // behind by the previous binary generation.
         if !recovered.is_empty()
             && let Some(executor) = handlers.turn_executor.clone()
@@ -1171,7 +1171,7 @@ async fn handle_live_turn(
     }
 
     // Persist an in-flight checkpoint before executing so a binary reload or
-    // crash can auto-resume this turn on startup (matching local Jcode reload).
+    // crash can auto-resume this turn on startup (matching local Lupus reload).
     let cp_rel = format!("sessions/{session_id}.checkpoint.json");
     let inflight_cp = TurnCheckpoint {
         tenant_id: ctx.tenant_id.as_key().to_string(),
@@ -1636,7 +1636,7 @@ mod tests {
         .await
         .unwrap();
 
-        // Invalid Jcode account token rejected with 401.
+        // Invalid Lupus account token rejected with 401.
         let bad = http_call(
             gw.addr(),
             "POST",
@@ -1647,7 +1647,7 @@ mod tests {
         .await;
         assert!(bad.contains("401 Unauthorized"), "{bad}");
 
-        // Valid Jcode account token exchanges for a grant AND imports Alice's BYOK key into AuthProxy.
+        // Valid Lupus account token exchanges for a grant AND imports Alice's BYOK key into AuthProxy.
         let exch = http_call(
             gw.addr(),
             "POST",

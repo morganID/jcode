@@ -21,22 +21,22 @@ runtime, so Desktop and the TUI use the same controller.
 ## Setup
 
 Check `browser` with `action: "status"` first and run setup only if not ready.
-Sign in with `jcode account login` for subscription access. The browser client
-prefers the Jcode subscription credential, verifies the live `/v1/me`
+Sign in with `lupus account login` for subscription access. The browser client
+prefers the Lupus subscription credential, verifies the live `/v1/me`
 `browser_jev` capability, then sends bounded choice requests to `/v1/decisions`.
 This requires the gateway browser rollout and its upstream service configuration.
 A saved login alone is not proof of entitlement or deployed support.
 
 `JCODE_BROWSER_JEV_PROVIDER` can explicitly select `jcode`, `openrouter`,
-`typesafe`, or `aimlapi`. Its default is `auto`: Jcode, then OpenRouter, TypeSafe,
+`typesafe`, or `aimlapi`. Its default is `auto`: Lupus, then OpenRouter, TypeSafe,
 and AI/ML API, choosing the first configured credential. This setting is separate
 from memory's Jev provider. An entitlement, billing, or network error never
 silently switches to a personal paid key. Direct browser actions remain available.
 
-For OpenRouter BYOK, connect using `jcode login openrouter`. Credentials remain
+For OpenRouter BYOK, connect using `lupus login openrouter`. Credentials remain
 bound to the selected provider, never the shared OpenAI-compatible credential.
 The OpenRouter route uses `POST https://openrouter.ai/api/alpha/decisions`, not
-chat completions, and uses that key's credits and cap. Jcode does not buy credits
+chat completions, and uses that key's credits and cap. Lupus does not buy credits
 or switch your main coding model.
 
 ## Interface and control boundary
@@ -105,7 +105,7 @@ does not receive screenshot pixels or arbitrary action-result payloads. Known
 credential patterns are redacted, but this is not a complete secret detector.
 Do not delegate confidential page content you do not want sent to the selected
 provider and its upstream Jev service. Subscription requests also pass through
-the Jcode gateway. A screenshot returned to the parent cannot be text-redacted.
+the Lupus gateway. A screenshot returned to the parent cannot be text-redacted.
 
 An uncertain in-flight action must not be blindly retried: cancellation
 or a timeout cannot undo an action already delivered to Firefox.
@@ -183,7 +183,7 @@ JCODE_BROWSER_JEV_PROVIDER=jcode cargo test -p jcode-app-core \
   live_subscription_jev_decision_smoke -- --ignored --nocapture
 ```
 
-This test refuses any non-Jcode route and requires a real typed decision. For
+This test refuses any non-Lupus route and requires a real typed decision. For
 fresh-session default selection and paired latency measurement, see
 `scripts/benchmark_browser_handoff.md`. Use the newly built binary and validate
 both completion and the recorded provider before attributing timings to the
@@ -197,7 +197,7 @@ navigation test. Use `/blocked` for the authentication handback test.
 The reproducible runner owns a local HTTP fixture for the entire test sequence,
 resets its designated disposable tab before each case, and clears that tab on
 exit. It refuses a non-fixture tab. Prepare an `about:blank` disposable tab or
-reuse a prior local Jcode fixture, and use an existing browser session:
+reuse a prior local Lupus fixture, and use an existing browser session:
 
 ```bash
 BROWSER_SESSION=<existing-session-name> \
@@ -239,11 +239,11 @@ Inspect only while other work is active:
 
 ```bash
 SHARED="/run/user/$(id -u)/jcode.sock"
-jcode debug --socket "$SHARED" sessions
-jcode debug --socket "$SHARED" clients:map
-jcode debug --socket "$SHARED" background:tasks
-jcode debug --socket "$SHARED" jobs
-jcode debug --socket "$SHARED" server:info
+lupus debug --socket "$SHARED" sessions
+lupus debug --socket "$SHARED" clients:map
+lupus debug --socket "$SHARED" background:tasks
+lupus debug --socket "$SHARED" jobs
+lupus debug --socket "$SHARED" server:info
 ```
 
 `sessions` exposes `is_processing` and `status`. Defer activation while any
@@ -256,8 +256,8 @@ Only after validation, explicit activation authorization, installation of the
 immutable tested version, and an agreed idle window:
 
 ```bash
-jcode server promote <installed-version> --json
-jcode server reload --json
+lupus server promote <installed-version> --json
+lupus server reload --json
 ```
 
 Promotion selects the daemon binary but does not replace the running process.

@@ -1044,7 +1044,7 @@ impl Server {
 
         // Upload transcripts for the iOS app when the user enabled mobile sync.
         crate::mobile_sync::spawn_background_sync();
-        // On Jcode Cloud machines, run sessions the phone starts or continues.
+        // On Lupus Cloud machines, run sessions the phone starts or continues.
         crate::mobile_runner::spawn_cloud_runner();
         // On the user's own computer, take messages the phone sends to
         // sessions running here (only while mobile sync is enabled).
@@ -1583,7 +1583,7 @@ impl Server {
         });
     }
 
-    /// On Jcode Cloud the host powers off after 30 minutes without an SSH
+    /// On Lupus Cloud the host powers off after 30 minutes without an SSH
     /// client unless the busy marker is fresh. Turns keep running after the
     /// client disconnects, so mark the host busy while any session runs.
     fn spawn_cloud_activity_keepalive(swarm_members: Arc<RwLock<HashMap<String, SwarmMember>>>) {

@@ -10,7 +10,7 @@ fallback_engines = []
 kagi_api_key_env = "KAGI_API_KEY"
 ```
 
-Set `KAGI_API_KEY` in the environment of the Jcode server process to your Kagi API
+Set `KAGI_API_KEY` in the environment of the Lupus server process to your Kagi API
 key, without an authentication prefix. You can change `kagi_api_key_env` to name
 another variable. Keep the key out of the config file and chat. An already-running
 server needs to be restarted from an environment containing the key.
@@ -27,7 +27,7 @@ as a fallback, where each attempted Kagi search may incur a charge.
 
 ## API behavior
 
-Jcode sends `POST https://kagi.com/api/v1/search` with a sensitive
+Lupus sends `POST https://kagi.com/api/v1/search` with a sensitive
 `Authorization: Bearer` header and a JSON body containing `query`,
 `workflow = "search"`, and `limit`. It reads web results from `data.search`,
 returning each result's title, URL, and snippet in the usual search output.

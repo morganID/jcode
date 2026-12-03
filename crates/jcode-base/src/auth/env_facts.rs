@@ -177,7 +177,7 @@ impl AuthMethodChoice {
                 "jcode cannot write its config directory, so a login could not be saved. Fix directory permissions (or set JCODE_HOME) and try again.",
             ),
             AuthMethodChoice::ApiKeyNonInteractive => Some(
-                "This terminal is not interactive. Provide an API key via the provider's environment variable or `jcode provider add --api-key-stdin`.",
+                "This terminal is not interactive. Provide an API key via the provider's environment variable or `lupus provider add --api-key-stdin`.",
             ),
             _ => None,
         }

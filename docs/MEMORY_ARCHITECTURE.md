@@ -4,7 +4,7 @@ Updated: 2026-09-19
 
 ## Recall: Jev Decisions, not embeddings or a sidecar LLM
 
-Jcode keeps persistent memories locally and sends bounded batches directly to
+Lupus keeps persistent memories locally and sends bounded batches directly to
 [Jev](https://docs.typesafe.ai/introduction) for typed relevance decisions. Jev
 returns a probability for each candidate. It is neither a vector database nor a
 text generator.
@@ -35,10 +35,10 @@ Startup warmup and automatic embedding backfill have been removed.
 | OpenRouter | `OPENROUTER_API_KEY` or `openrouter.env` | `https://openrouter.ai/api/alpha/decisions` |
 | TypeSafe | `TYPESAFE_API_KEY` or `typesafe.env` | `https://api.typesafe.ai/v1/systemone` |
 | AI/ML API | `AIMLAPI_API_KEY` or `aimlapi.env` | `https://api.aimlapi.com/v1/decisions` |
-| Jcode subscription | Existing Jcode login | Trusted Jcode gateway `/v1/decisions` |
+| Lupus subscription | Existing Lupus login | Trusted Lupus gateway `/v1/decisions` |
 
-Environment files use the existing Jcode provider-config directory and
-`KEY=value` format. OpenRouter can also be connected using `jcode login openrouter`.
+Environment files use the existing Lupus provider-config directory and
+`KEY=value` format. OpenRouter can also be connected using `lupus login openrouter`.
 No provider's credential is borrowed from a generic OpenAI-compatible key slot.
 
 ```toml
@@ -50,7 +50,7 @@ memory_jev_threshold = 0.8
 memory_sidecar_enabled = false
 ```
 
-`auto` chooses the first configured credential route in this order: Jcode,
+`auto` chooses the first configured credential route in this order: Lupus,
 OpenRouter, TypeSafe, then AI/ML API. Set `memory_jev_provider` (or
 `JCODE_MEMORY_JEV_PROVIDER`) explicitly to choose the account to use. Neither
 `auto` nor an explicit provider falls back to another account after an
@@ -69,8 +69,8 @@ rate limits on the Decisions endpoint itself.
 The server route is an included subscription feature, not a client-side paywall
 or a separate charge. **The companion gateway change must be deployed and its
 upstream Jev credential configured before this route works.** Older gateways
-without the capability fail closed. With a Jcode login configured, `auto` still
-selects Jcode on an older gateway. To use BYOK in that situation, explicitly set
+without the capability fail closed. With a Lupus login configured, `auto` still
+selects Lupus on an older gateway. To use BYOK in that situation, explicitly set
 `memory_jev_provider` to `openrouter`, `typesafe`, or `aimlapi` (or use
 `JCODE_MEMORY_JEV_PROVIDER`). There is no automatic fallback. BYOK does not depend
 on the gateway rollout.
@@ -136,7 +136,7 @@ Storage remains local, but Jev recall is remote inference: the focused query and
 candidate memories in the selected scope are sent to the selected provider.
 Scanning memories directly means more stored content may leave the machine than
 with the old embedding shortlist. The subscription route forwards this content
-through Jcode's gateway to its configured Jev upstream. Do not store secrets in
+through Lupus's gateway to its configured Jev upstream. Do not store secrets in
 memory. Disabling the memory feature stops automatic recall. Local list/search
 remain useful without making remote requests.
 

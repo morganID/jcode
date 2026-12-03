@@ -166,7 +166,7 @@ fn git_managed_auto_update_skip_logs_actionable_explanation() {
     assert_eq!(logged.len(), 1, "the skip reason should be logged once");
     assert!(logged[0].contains("Automatic update check skipped"));
     assert!(logged[0].contains("Rebuild this checkout executable"));
-    assert!(logged[0].contains("run `jcode update` and relaunch with the installed"));
+    assert!(logged[0].contains("run `lupus update` and relaunch with the installed"));
 
     let standalone = temp.path().join("standalone/jcode");
     let mut unexpected_logs = Vec::new();

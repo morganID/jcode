@@ -194,7 +194,7 @@ impl BedrockProvider {
         if let Some(profile) = profile {
             // Pin the credential provider itself, not just the profile name.
             // The default AWS chain checks process-wide AWS_ACCESS_KEY_ID first,
-            // which could otherwise override an explicit Jcode Bedrock profile.
+            // which could otherwise override an explicit Lupus Bedrock profile.
             // The SDK profile provider resolves `aws login` sessions
             // (`login_session`), SSO, and static keys natively, so no `aws` CLI
             // subprocess is needed.

@@ -46,7 +46,7 @@ pub struct AntigravityProvider {
     /// Backend-advertised default agent model id (from `fetchAvailableModels`).
     /// Used to resolve the `"default"` alias to a real model for inference.
     backend_default_model: Arc<RwLock<Option<String>>>,
-    /// Whether Jcode's `swarm` orchestration sentinel is active. Antigravity
+    /// Whether Lupus's `swarm` orchestration sentinel is active. Antigravity
     /// encodes real reasoning effort in sibling model IDs (`-low`, `-medium`,
     /// `-high`, `-xhigh`), while `swarm` retains the sentinel in UI/session
     /// state and routes requests to the configured swarm root effort sibling.
@@ -185,7 +185,7 @@ impl AntigravityProvider {
     /// provider-doctor's native Antigravity driver.
     ///
     /// Antigravity authenticates exclusively via the Google OAuth tokens minted
-    /// by `jcode login --provider antigravity`; there is no API-key path. This
+    /// by `lupus login --provider antigravity`; there is no API-key path. This
     /// loads (and refreshes if needed) those tokens through the exact same code
     /// path inference uses, returning only the resolved Google account email so
     /// the doctor can confirm the credential without ever surfacing the token
@@ -309,7 +309,7 @@ impl AntigravityProvider {
     /// explicit model id from the user is honoured verbatim, except for ids
     /// the backend advertises but cannot actually service, which are remapped
     /// to an equivalent working id via [`remap_unsupported_model`], and when
-    /// Jcode's `swarm` sentinel is active, which routes requests to the
+    /// Lupus's `swarm` sentinel is active, which routes requests to the
     /// configured swarm root effort sibling.
     fn resolve_model_for_request(&self, model: &str) -> String {
         let effective = self.effective_selected_model_for(model);

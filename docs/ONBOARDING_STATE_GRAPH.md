@@ -231,7 +231,7 @@ closed enum) but is derived by string-matching an error message we do also log.
 6. **k-anonymity on the aggregation side.** Any (env, trace-shape) cohort with fewer
    than k=20 installs is reported only as "rare". Rare-but-fatal shapes still surface
    as a count, without the env vector.
-7. **Local-first and inspectable.** `jcode telemetry show-last-trace` prints the exact
+7. **Local-first and inspectable.** `lupus telemetry show-last-trace` prints the exact
    bytes we would send. `--dry-run` mode writes them to disk and sends nothing. If a
    user can read the whole payload in 20 lines, trust is cheap.
 8. **Cap and drop.** Traces are bounded (say 64 steps); overflow reports

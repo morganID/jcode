@@ -1,4 +1,4 @@
-//! `jcode login google`: guided bring-your-own OAuth app setup and login.
+//! `lupus login google`: guided bring-your-own OAuth app setup and login.
 //!
 //! The setup mirrors (and goes beyond) `gog auth setup`: it automates project
 //! creation and API enabling through `gcloud` when available, opens console
@@ -212,7 +212,7 @@ fn guided_setup(services: &[GoogleService], no_browser: bool) -> Result<()> {
     eprintln!("  - Application type: Desktop app. Name: jcode. Click Create.");
     eprintln!("  - In the dialog, click \"Download JSON\".");
     eprintln!("\n  Waiting for client_secret_*.json in your Downloads folder...");
-    eprintln!("  (Press Ctrl+C to stop and use `jcode login google --setup` again later.)");
+    eprintln!("  (Press Ctrl+C to stop and use `lupus login google --setup` again later.)");
 
     let dirs = setup::default_download_dirs();
     let mut ticks = 0u32;
@@ -337,7 +337,7 @@ fn import_client(parsed: &setup::ClientJson, services: &[GoogleService]) -> Resu
             .starts_with('y')
         {
             anyhow::bail!(
-                "Create a Desktop app OAuth client and run `jcode login google --setup`."
+                "Create a Desktop app OAuth client and run `lupus login google --setup`."
             );
         }
     }

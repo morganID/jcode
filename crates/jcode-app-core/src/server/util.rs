@@ -71,7 +71,7 @@ pub(crate) async fn get_shared_mcp_pool(
 mod reload_exec_target;
 pub(crate) use reload_exec_target::{reload_exec_target, server_update_candidate};
 
-/// Capability marker. `jcode cloud runtime reload` greps the running daemon's
+/// Capability marker. `lupus cloud runtime reload` greps the running daemon's
 /// executable for it to decide whether an in-place session-preserving handoff
 /// will land on the managed selection, or whether only a restart can.
 pub const MANAGED_CLOUD_LIVE_RELOAD_MARKER: &str = "jcode-managed-cloud-live-reload-v1";
@@ -231,7 +231,7 @@ fn strip_deleted_suffix(path: PathBuf) -> PathBuf {
 /// symlinks included. The shared server is started through a channel link
 /// (`builds/stable/jcode`), and installing a new build repoints that link. From
 /// then on `current_exe()` resolves to the *new* binary, so every reload check
-/// concluded the server already ran the newest build and `jcode server reload`
+/// concluded the server already ran the newest build and `lupus server reload`
 /// was skipped forever. Resolve the path once, at first use (server startup),
 /// before any later install can move the link.
 pub(crate) fn running_server_binary() -> Option<PathBuf> {

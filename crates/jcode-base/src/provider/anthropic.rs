@@ -39,12 +39,12 @@ pub fn is_cache_ttl_1h() -> bool {
 
 /// User-Agent for Claude subscription (OAuth) requests.
 ///
-/// This identifies Jcode honestly. It used to mimic the official Claude Code
+/// This identifies Lupus honestly. It used to mimic the official Claude Code
 /// CLI (`claude-cli/x.y.z (external, sdk-cli)`) along with `x-app: cli`,
 /// `X-Stainless-*`, `X-Claude-Code-Session-Id` and
 /// `anthropic-dangerous-direct-browser-access`. Live probes on 2026-11-05
 /// showed none of those are needed: Opus and Sonnet accept OAuth requests with
-/// a plain Jcode User-Agent, bill them to the same subscription bucket
+/// a plain Lupus User-Agent, bill them to the same subscription bucket
 /// (identical `anthropic-ratelimit-unified-*` headers), and cache prompts
 /// normally. The only required piece is the billing attribution system block,
 /// see `jcode_provider_anthropic::OAUTH_BILLING_HEADER` and

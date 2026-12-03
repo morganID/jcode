@@ -1,6 +1,6 @@
 //! Google Calendar API client.
 //!
-//! Uses the shared Google OAuth login (`jcode login google --google-services
+//! Uses the shared Google OAuth login (`lupus login google --google-services
 //! calendar`). Requests go to the Calendar v3 REST API with the user's access
 //! token; token refresh is handled by [`crate::auth::google::get_valid_token`].
 
@@ -110,7 +110,7 @@ impl CalendarClient {
             format!(
                 "Google Calendar is not configured. Offer to set it up: follow jcode_docs \
                  docs/GOOGLE_GUIDED_SETUP.md (you can drive the Google Cloud Console in the \
-                 user's browser), or have the user run `jcode login google --google-services \
+                 user's browser), or have the user run `lupus login google --google-services \
                  calendar`. The Calendar API must be enabled: {}",
                 GoogleService::Calendar.api_library_url()
             )

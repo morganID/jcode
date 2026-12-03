@@ -98,7 +98,7 @@ fn clear_renderer_caches() {
     jcode_tui_markdown::clear_highlight_cache();
     // Assistant auxiliary cache is private to ui_prepare. Distinct transcript
     // IDs/content per sample below prevent its message-key reuse. These are
-    // cold Jcode renderer caches, NOT cold disk/OS caches.
+    // cold Lupus renderer caches, NOT cold disk/OS caches.
 }
 
 fn unique_transcript(picker: &mut SessionPicker, sample: usize) {

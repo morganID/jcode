@@ -43,10 +43,10 @@ The bridge ships in the runtime package, so no Rust toolchain is needed. To use
 `connect()` with the user's global jcode, start its bridge:
 
 ```bash
-jcode api-bridge
+lupus api-bridge
 ```
 
-It starts the jcode server if one is not already up, then exposes the API
+It starts the lupus server if one is not already up, then exposes the API
 socket (`$XDG_RUNTIME_DIR/jcode-api.sock`) and translates onto the internal
 daemon socket. The socket is owner-only, matching the daemon socket it fronts.
 
@@ -62,7 +62,7 @@ user runs in their terminal, and `close()` shuts it down. This is the default
 for applications. Private instances never auto-update: they run the jcode binary that launched them.
 
 ```ts
-const client = await JcodeClient.launch({ workingDir: process.cwd() });
+const client = await LupusClient.launch({ workingDir: process.cwd() });
 const session = await client.createSession();
 console.log((await client.run(session.session_id, "hello")).text);
 await client.close();  // stops the instance
@@ -84,7 +84,7 @@ when running untrusted application code (`inheritLogins: false`).
 **Automate the user's own jcode** (`connect`). Attaches to the jcode already
 running on the machine, sharing its live sessions. This is what an editor
 plugin or a status dashboard wants. Anything it does is visible in the user's
-terminal, and it needs a bridge already running (`jcode api-bridge`).
+terminal, and it needs a bridge already running (`lupus api-bridge`).
 
 ## Quick start
 
@@ -95,9 +95,9 @@ A complete runnable application is available in
 [`examples/demo-app`](https://github.com/1jehuang/jcode/tree/master/sdk/typescript/examples/demo-app).
 
 ```ts
-import { JcodeClient } from "@1jehuang/jcode-sdk";
+import { LupusClient } from "@1jehuang/jcode-sdk";
 
-const client = await JcodeClient.launch({ workingDir: process.cwd() });
+const client = await LupusClient.launch({ workingDir: process.cwd() });
 
 const session = await client.createSession(process.cwd());
 const turn = await client.run(session.session_id, "What files are in src/?", {
@@ -121,7 +121,7 @@ If your host does not implement an applet renderer, disable the tool when
 starting the instance so the agent can use text or Markdown instead:
 
 ```ts
-const client = await JcodeClient.launch({
+const client = await LupusClient.launch({
   workingDir: process.cwd(),
   env: { JCODE_DISABLED_TOOLS: "applet" },
 });
@@ -212,7 +212,7 @@ await client.configureTools(session.session_id, {});
   an enabled shell or application callback can still perform arbitrary work.
   Automatic recovery after a daemon restart uses the daemon's default policy,
   not the previous SDK selection. Do not treat these live-session controls as
-  a persistent security boundary. Prefer a private ephemeral `JcodeClient.launch()`
+  a persistent security boundary. Prefer a private ephemeral `LupusClient.launch()`
   instance for embedding rather than a shared or automatically resumed session.
 - If a configuration acknowledgement times out, the SDK closes its connection
   rather than risk executing old callbacks against an uncertain new policy.
@@ -369,8 +369,8 @@ discovery pass only.
 
 | Method | Purpose |
 | --- | --- |
-| `JcodeClient.launch(options)` | Start a private instance and connect to it |
-| `JcodeClient.connect(options)` | Attach to the jcode already running on this machine |
+| `LupusClient.launch(options)` | Start a private instance and connect to it |
+| `LupusClient.connect(options)` | Attach to the jcode already running on this machine |
 | `listSessions({ includeArchived? })` | Every persisted session, optionally including archived sessions |
 | `archiveSession(id)` / `restoreSession(id)` | Reversibly hide or restore a session |
 | `setRetentionPolicy(days?)` | Auto-archive inactive sessions, or disable retention |
@@ -581,7 +581,7 @@ try {
 | `startup_failed` | The private instance exited before opening its API socket. Its stderr is included in the message. | Display/log the message; fix the reported configuration, credential, or binary error before retrying. |
 | `startup_timeout` | The private instance did not open its API socket within `startupTimeoutMs`. | Increase the timeout on a slow machine; otherwise inspect stderr and ensure the runtime directory is writable. |
 | `invalid_instance_home` | `jcodeHome`, its credential paths, or the source login home is unsafe (same directory, symlink, file, or traversal). | Choose a separate real directory. Do not point a private instance at the user's live jcode home. |
-| `connect_failed` | The bridge is absent, dead, or listening at another socket path. | Run `jcode api-bridge`; verify `socketPath` or `JCODE_API_SOCKET`. The message names the attempted path. |
+| `connect_failed` | The bridge is absent, dead, or listening at another socket path. | Run `lupus api-bridge`; verify `socketPath` or `JCODE_API_SOCKET`. The message names the attempted path. |
 | `handshake_failed` | The peer replied with an invalid frame during protocol negotiation. | Confirm the socket is a jcode harness socket and upgrade jcode/SDK together. |
 | `unsupported_version` | Client and bridge do not share a protocol major version. | Upgrade the older side. Do not retry unchanged versions. |
 

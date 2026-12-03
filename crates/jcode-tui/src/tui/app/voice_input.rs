@@ -279,7 +279,7 @@ impl App {
         }
     }
 
-    /// Record push-to-talk state reported by `jcode companion`.
+    /// Record push-to-talk state reported by `lupus companion`.
     pub(crate) fn apply_external_voice_activity(
         &mut self,
         activity: crate::protocol::VoiceActivity,

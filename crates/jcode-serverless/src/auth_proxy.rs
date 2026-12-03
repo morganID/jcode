@@ -1,4 +1,4 @@
-//! Out-of-process Auth Proxy for multi-tenant serverless Jcode.
+//! Out-of-process Auth Proxy for multi-tenant serverless Lupus.
 //!
 //! The shared runtime never holds raw user API keys or OAuth tokens. Instead,
 //! it attaches a short-lived signed `X-Jcode-Tenant-Grant` header and sends

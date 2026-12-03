@@ -12,12 +12,12 @@ from the optional natural-default trigger experiment.
    binary path, not the launcher symlink. The harness records its resolved path
    and SHA-256 and explicitly launches that binary's isolated daemon.
 2. Check browser readiness and set up only if necessary. Create one disposable
-   tab showing a loopback fixture with title `Jcode isolated browser fixture`
+   tab showing a loopback fixture with title `Lupus isolated browser fixture`
    or `Jev hybrid verified`, and record its numeric ID. The harness refuses
    non-loopback and non-fixture initial tabs and never opens tabs/windows. Do not use a personal/work tab. Reserve the tab
    exclusively for this serial benchmark. The browser must be on this machine
    and able to reach `127.0.0.1`.
-3. Prepare an isolated Jcode home outside the repository with the required
+3. Prepare an isolated Lupus home outside the repository with the required
    auth/config and `browser/browser` bridge. The runner does not copy credentials
    or modify the normal home. Export the existing `BROWSER_SESSION` matching the
    dedicated tab. Keep credentials private.
@@ -45,8 +45,8 @@ are fixed regression holdouts, not secret/unseen tasks or a generalization proof
 Use `--tasks navigation` for the old six-session scale with `--phase discovery`.
 Fewer than three pairs are permitted for smoke checks but cannot meet the target.
 The output directory must not already exist. Each trial starts a new daemon on
-its own private `--socket`, runs a fresh `jcode run --ndjson` in a new workspace,
-and terminates only that daemon/process group. Shared Jcode daemons are not
+its own private `--socket`, runs a fresh `lupus run --ndjson` in a new workspace,
+and terminates only that daemon/process group. Shared Lupus daemons are not
 restarted or repointed. The caller-prepared isolated home is used without copying credentials into
 reports. Browser-session and provider environment settings are inherited. Startup probing and daemon shutdown are excluded from elapsed time.
 Browser setup is a coordinator prerequisite, not a measured step. The harness
@@ -162,6 +162,6 @@ telemetry availability, recursive timing extraction, strict arm environment,
 failure/timeout retention, target minimums, all six task/phase fixtures, wrong
 search/form values, route ordering, premature receipt rejection, pagehide reset
 and DOM beacon requirements through local HTTP requests. It launches neither
-Jcode nor a browser. Live correctness and speed remain the coordinator's
+Lupus nor a browser. Live correctness and speed remain the coordinator's
 responsibility after building and preparing the tab. No live speedup is implied
 by passing these self-tests.

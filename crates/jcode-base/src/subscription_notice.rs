@@ -1,4 +1,4 @@
-//! Plan-limit notices from the Jcode subscription gateway.
+//! Plan-limit notices from the Lupus subscription gateway.
 //!
 //! When an included feature (memory recall, browser handoff) exhausts its
 //! daily plan allowance, the gateway says which plan would help. This module
@@ -133,8 +133,8 @@ pub fn upgrade_card(notice: &QuotaExceeded, session_id: &str) -> jcode_applet_ty
     children.push(serde_json::json!({"type": "stack", "direction": "horizontal", "gap": "sm", "children": buttons}));
     let document = serde_json::from_value(serde_json::json!({
         "revision": 1,
-        "title": "Jcode plan limit",
-        "view": {"type": "card", "title": "Jcode subscription", "children": [
+        "title": "Lupus plan limit",
+        "view": {"type": "card", "title": "Lupus subscription", "children": [
             {"type": "stack", "gap": "sm", "children": children}
         ]}
     }))

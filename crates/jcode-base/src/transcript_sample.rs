@@ -63,7 +63,7 @@ impl Format {
             Format::Codex => "Codex",
             Format::Cursor => "Cursor",
             Format::Pi => "Pi",
-            Format::Jcode => "Jcode",
+            Format::Jcode => "Lupus",
         }
     }
 }
@@ -77,7 +77,7 @@ struct Parsed {
 }
 
 /// The longest recent transcript from any harness on this machine, including
-/// Jcode's own sessions. Nothing is written or sent.
+/// Lupus's own sessions. Nothing is written or sent.
 pub fn recent_external_transcript() -> Option<TranscriptSample> {
     recent_external_transcripts(1).into_iter().next()
 }
@@ -128,7 +128,7 @@ pub fn recent_external_transcripts_in(home: &Path, limit: usize) -> Vec<Transcri
             let modified = meta.modified().unwrap_or(std::time::UNIX_EPOCH);
             candidates.push((meta.len(), modified, path));
         }
-        // Largest first per harness, so a huge Jcode history cannot crowd
+        // Largest first per harness, so a huge Lupus history cannot crowd
         // every other tool out before parsing.
         candidates.sort_by(|a, b| b.0.cmp(&a.0).then(b.1.cmp(&a.1)));
         parsed.extend(candidates.into_iter().take(PARSE_FILES).filter_map(
@@ -276,7 +276,7 @@ fn tool_args(value: Option<&serde_json::Value>) -> String {
     }
 }
 
-/// Anthropic-style content blocks, shared by Cursor and Jcode sessions.
+/// Anthropic-style content blocks, shared by Cursor and Lupus sessions.
 fn anthropic_blocks(
     parsed: &mut Parsed,
     pending: &mut Pending,
@@ -293,7 +293,7 @@ fn anthropic_blocks(
         Some(serde_json::Value::Array(blocks)) => blocks,
         _ => return,
     };
-    // Jcode persists a message's text before its reasoning trace even though
+    // Lupus persists a message's text before its reasoning trace even though
     // the model thought first. Move each reasoning block ahead of the text
     // blocks directly before it (never past a tool call) so replays think
     // before they answer.
@@ -507,7 +507,7 @@ fn pi_turns(path: &Path) -> Option<Parsed> {
     Some(parsed)
 }
 
-/// Jcode's own saved sessions. Debug, canary and child (subagent) sessions
+/// Lupus's own saved sessions. Debug, canary and child (subagent) sessions
 /// are skipped, as are system-display messages such as session context.
 fn jcode_turns(path: &Path) -> Option<Parsed> {
     let file = std::fs::File::open(path).ok()?;
@@ -828,7 +828,7 @@ mod tests {
         );
         std::fs::write(dir.join("notes.json"), "{}").unwrap();
         let sample = recent_external_transcript_in(home.path()).expect("sample");
-        assert_eq!(sample.source, "Jcode");
+        assert_eq!(sample.source, "Lupus");
         assert_eq!(sample.turns[0], SampleTurn::User("jcode task 0".into()));
         assert_eq!(sample.turns[1], SampleTurn::Reasoning("think".into()));
         assert_eq!(
@@ -867,7 +867,7 @@ mod tests {
         }
         write(&home.path().join(".codex/sessions/new.jsonl"), &lines);
         let sample = recent_external_transcript_in(home.path()).expect("sample");
-        assert_eq!(sample.source, "Jcode");
+        assert_eq!(sample.source, "Lupus");
         // The replay is capped, the ranking is not.
         assert_eq!(sample.turns.len(), MAX_TURNS);
     }
@@ -898,13 +898,13 @@ mod tests {
                 .map(|sample| sample.source)
                 .collect::<Vec<_>>()
         };
-        // The longest leads, a shorter Codex session beats a second Jcode one.
-        assert_eq!(sources(3), ["Jcode", "Codex", "Jcode"]);
-        assert_eq!(sources(2), ["Jcode", "Codex"]);
+        // The longest leads, a shorter Codex session beats a second Lupus one.
+        assert_eq!(sources(3), ["Lupus", "Codex", "Lupus"]);
+        assert_eq!(sources(2), ["Lupus", "Codex"]);
         assert!(sources(0).is_empty());
         assert_eq!(
             recent_external_transcript_in(home.path()).map(|sample| sample.source),
-            Some("Jcode")
+            Some("Lupus")
         );
     }
 

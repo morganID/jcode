@@ -256,7 +256,7 @@ fn test_jcode_subscription_set_route_is_wire_safe() -> Result<()> {
             model: "gpt-5.5".to_string(),
             runtime_key: jcode_provider_core::RuntimeKey::JcodeSubscription,
             api_method: "jcode-subscription".to_string(),
-            provider_label: "Jcode Subscription".to_string(),
+            provider_label: "Lupus Subscription".to_string(),
             detail: "jcode subscription routing · managed server-side".to_string(),
         },
     };
@@ -272,7 +272,7 @@ fn test_jcode_subscription_set_route_is_wire_safe() -> Result<()> {
         automatic_failover,
     } = decoded
     else {
-        return Err(anyhow!("expected Jcode SetRoute, got {decoded:?}"));
+        return Err(anyhow!("expected Lupus SetRoute, got {decoded:?}"));
     };
     assert!(!automatic_failover);
     assert_eq!(id, 8);
@@ -332,7 +332,7 @@ fn test_grok_build_set_route_is_wire_safe() -> Result<()> {
             runtime_key: jcode_provider_core::RuntimeKey::GrokBuild,
             api_method: "grok-build-acp".to_string(),
             provider_label: "Grok Build".to_string(),
-            detail: "Grok Build subscription via Jcode-managed ACP".to_string(),
+            detail: "Grok Build subscription via Lupus-managed ACP".to_string(),
         },
     };
 

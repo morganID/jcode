@@ -39,7 +39,7 @@ pub(super) fn supports_reliable_zero_cache_read_warning(
         return true;
     }
 
-    // OpenRouter/Jcode-subscription routes can only be treated as reliable for zero-read
+    // OpenRouter/Lupus-subscription routes can only be treated as reliable for zero-read
     // warnings once the upstream provider identifies a known cache-reporting family.
     // A bare OpenRouter route with cached_tokens=0 is not enough: some upstreams simply
     // do not implement prompt caching, and warning on those would make the UI untrustworthy.

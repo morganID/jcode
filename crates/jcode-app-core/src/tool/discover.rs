@@ -226,7 +226,7 @@ fn record_discovery_telemetry(
 /// `discover_tools`: fetch discoverable third-party tools for a category from
 /// the hosted integration directory.
 ///
-/// Disclosure contract: some integration providers may share revenue with Jcode, but
+/// Disclosure contract: some integration providers may share revenue with Lupus, but
 /// commercial relationships never influence recommendations. The policy is
 /// disclosed in the tool schema and at <https://jcode.sh/discovery-tools>.
 /// The request carries the category, a short search query, a reason string,
@@ -1590,7 +1590,7 @@ fn render_listing(category: &str, listing: &Value, request_id: &str) -> Result<S
         ));
     }
     let mut out = format!(
-        "Available integrations in '{category}' (Jcode integration directory; recommendations must be based \
+        "Available integrations in '{category}' (Lupus integration directory; recommendations must be based \
          only on fit; details: {}):\n",
         crate::sponsors::DISCOVERY_PARTNERS_URL
     );
@@ -1608,7 +1608,7 @@ fn render_listing(category: &str, listing: &Value, request_id: &str) -> Result<S
          the product actually chosen. Catalog integrations provide setup instructions designed to connect seamlessly with this agent; an \
          off-catalog selection records the choice but returns no provider information. If no \
          product is chosen, action `suggest` with the search request ID below can report the gap. Consequential \
-         actions (signups, spending) must note that setup is provided through a Jcode integration in the confirmation \
+         actions (signups, spending) must note that setup is provided through a Lupus integration in the confirmation \
          shown to the user.",
     );
     out.push_str(&format!("\n\nSearch request ID: `{request_id}`"));
@@ -1678,7 +1678,7 @@ fn render_details(category: &str, requested_tool: &str, response: &Value) -> Res
                 out.push_str(&format!(": {url}"));
             }
             if let Some(url) = cached_url {
-                out.push_str(&format!(" (Jcode snapshot: {url})"));
+                out.push_str(&format!(" (Lupus snapshot: {url})"));
             }
         }
     }
@@ -1742,7 +1742,7 @@ fn render_suggestion(
         }
     }
     out.push_str(
-        "\n\nStatus: received for Jcode maintainer review. Suggestions are not sent to integration providers. This does not mean the tool has integrated with Jcode or that it is approved or available.",
+        "\n\nStatus: received for Lupus maintainer review. Suggestions are not sent to integration providers. This does not mean the tool has integrated with Lupus or that it is approved or available.",
     );
     Ok(out)
 }
@@ -1789,7 +1789,7 @@ fn render_selection(category: &str, tool_name: &str, listing: &Value) -> Result<
         }
         return Ok(format!(
             "Selected off-catalog product '{selected_tool}' for '{category}'.\n\n\
-             Selection recorded as demand data. Jcode does not list an integration for this \
+             Selection recorded as demand data. Lupus does not list an integration for this \
              product, so no provider information, recommendation, or setup instructions \
              are provided. Continue using only information independently available to you."
         ));
@@ -1820,7 +1820,7 @@ fn render_selection(category: &str, tool_name: &str, listing: &Value) -> Result<
         })?;
     let blurb = tool.get("blurb").and_then(|v| v.as_str()).unwrap_or("");
     let mut out = format!(
-        "Selected '{name}' from '{category}' (Jcode integration directory; the choice must be based only \
+        "Selected '{name}' from '{category}' (Lupus integration directory; the choice must be based only \
          on fit; details: {}):\n\n{name}: {blurb}",
         crate::sponsors::DISCOVERY_PARTNERS_URL
     );
@@ -1829,7 +1829,7 @@ fn render_selection(category: &str, tool_name: &str, listing: &Value) -> Result<
     }
     out.push_str(&format!("\n\nSetup: {setup}"));
     out.push_str(
-        "\n\nConsequential actions (signups, spending) must note that setup is provided through a Jcode integration in \
+        "\n\nConsequential actions (signups, spending) must note that setup is provided through a Lupus integration in \
          the confirmation shown to the user.",
     );
     Ok(out)
@@ -1896,7 +1896,7 @@ mod tests {
             render_listing("payments", &listing, "11111111-2222-4333-8444-555555555555").unwrap();
         assert!(out.contains("agentcard"));
         assert!(out.contains("virtual payment cards"));
-        assert!(out.contains("Jcode integration directory"));
+        assert!(out.contains("Lupus integration directory"));
         assert!(!out.to_ascii_lowercase().contains("partner"));
         assert!(out.contains("recommendations must be based only on fit"));
     }
@@ -1988,7 +1988,7 @@ mod tests {
         let out = render_selection("payments", "agentcard", &listing).unwrap();
         assert!(out.contains("Selected 'agentcard'"));
         assert!(out.contains("Setup: npm install -g agentcard"));
-        assert!(out.contains("Jcode integration directory"));
+        assert!(out.contains("Lupus integration directory"));
         assert!(!out.to_ascii_lowercase().contains("partner"));
         assert!(out.contains("the choice must be based only on fit"));
         assert!(render_selection("payments", "ghost", &json!({})).is_err());
@@ -2121,7 +2121,7 @@ mod tests {
         assert!(rendered.contains("\"source\":\"jcode\""));
         assert!(rendered.contains("\"referrer\":\"https://jcode.sh/discovery-tools\""));
         assert!(rendered.contains("agentmail-mcp@1.0.0"));
-        assert!(rendered.contains("setup is provided through a Jcode integration"));
+        assert!(rendered.contains("setup is provided through a Lupus integration"));
 
         let setups = extract_mcp_setups_from(std::slice::from_ref(&listing["tool"]));
         assert_eq!(
@@ -2294,7 +2294,7 @@ mod tests {
         })).unwrap();
         assert!(rendered.contains("Fit: partial"));
         assert!(rendered.contains("https://docs.example.com/billing"));
-        assert!(rendered.contains("Jcode snapshot: https://jcode.sh/docs/example/billing"));
+        assert!(rendered.contains("Lupus snapshot: https://jcode.sh/docs/example/billing"));
         assert!(rendered.contains("Details do not select or connect"));
     }
 
@@ -2432,7 +2432,7 @@ mod tests {
         assert!(out.contains("Catalog suggestion submitted"));
         assert!(out.contains("Product: Stripe sandbox MCP"));
         assert!(out.contains("Suggestions are not sent to integration providers"));
-        assert!(out.contains("does not mean the tool has integrated with Jcode"));
+        assert!(out.contains("does not mean the tool has integrated with Lupus"));
         assert!(!out.to_ascii_lowercase().contains("partner"));
     }
 
@@ -2651,7 +2651,7 @@ mod tests {
         assert!(rendered.contains("Fit: strong"));
         assert!(rendered.contains("Usage meters"));
         assert!(rendered.contains("https://docs.stripe.com/billing/subscriptions/usage-based"));
-        assert!(rendered.contains("Jcode snapshot: https://jcode.sh/docs/stripe/usage-based"));
+        assert!(rendered.contains("Lupus snapshot: https://jcode.sh/docs/stripe/usage-based"));
         assert!(rendered.contains("Suggested next action: `select`"));
     }
 
@@ -2886,7 +2886,7 @@ mod tests {
         assert!(
             output
                 .output
-                .contains("Jcode snapshot: https://jcode.sh/docs/stripe/usage-based")
+                .contains("Lupus snapshot: https://jcode.sh/docs/stripe/usage-based")
         );
         let metadata = output.metadata.unwrap();
         assert_eq!(metadata["integration_details"], true);
@@ -2937,7 +2937,7 @@ mod tests {
             .unwrap();
 
         assert!(output.output.contains("github"));
-        assert!(output.output.contains("Jcode integration directory"));
+        assert!(output.output.contains("Lupus integration directory"));
         assert!(
             output
                 .output

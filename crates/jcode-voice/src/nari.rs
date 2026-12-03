@@ -47,7 +47,7 @@ const NAME_CONTEXT: &str = "Vocabulary: ";
 
 /// Names Qwen3-ASR otherwise mishears. Keep proper casing: it is copied as-is.
 const BUILTIN_VOCABULARY: &[&str] = &[
-    "Jcode",
+    "Lupus",
     "Jcode Desktop",
     "Handterm",
     "Nari",
@@ -95,9 +95,9 @@ const BUILTIN_VOCABULARY: &[&str] = &[
 ];
 /// Whole-word product-name corrections applied to each transcript revision.
 const BUILTIN_CORRECTIONS: &[(&str, &str)] = &[
-    (r"j[\s.-]?code", "Jcode"),
-    (r"jay[\s-]?code", "Jcode"),
-    (r"(?:jade|jake)[\s-]?code", "Jcode"),
+    (r"j[\s.-]?code", "Lupus"),
+    (r"jay[\s-]?code", "Lupus"),
+    (r"(?:jade|jake)[\s-]?code", "Lupus"),
     (r"jcode[\s-]?desktop", "Jcode Desktop"),
 ];
 
@@ -277,7 +277,7 @@ pub struct NariSession {
 }
 
 impl NariSession {
-    /// Connect to a Jcode cloud relay using a Jcode bearer, never a Nari key.
+    /// Connect to a Lupus cloud relay using a Lupus bearer, never a Nari key.
     /// The endpoint must be `wss://.../voice/realtime`, without credentials,
     /// query, or fragment. Plain WebSockets are permitted only in unit tests
     /// and only to literal loopback IP addresses.
@@ -331,7 +331,7 @@ impl NariSession {
         }
         let setup = async {
             // Standalone library callers may not have initialized TLS. Preserve
-            // any installed provider, otherwise use the same one as Jcode main.
+            // any installed provider, otherwise use the same one as Lupus main.
             if rustls::crypto::CryptoProvider::get_default().is_none()
                 && rustls::crypto::aws_lc_rs::default_provider()
                     .install_default()
@@ -473,7 +473,7 @@ fn validate_relay_url(url: &str) -> Result<(), VoiceError> {
     }
     let uri: Uri = url.parse().map_err(|_| VoiceError::Network)?;
     let host = uri.host().ok_or(VoiceError::Network)?;
-    // A Jcode bearer must never be sent to the direct provider endpoint.
+    // A Lupus bearer must never be sent to the direct provider endpoint.
     let host_lower = host.to_ascii_lowercase();
     if host_lower.trim_end_matches('.') == "narilabs.com"
         || host_lower.trim_end_matches('.').ends_with(".narilabs.com")
@@ -851,14 +851,14 @@ mod tests {
         );
         assert_eq!(
             correct_transcript("J code, j-code, Jay code"),
-            "Jcode, Jcode, Jcode"
+            "Lupus, Lupus, Lupus"
         );
         // Whole words only.
         assert_eq!(correct_transcript("Jefferson jcoder"), "Jefferson jcoder");
 
         assert_eq!(
             correct_transcript("Jade code and jake-code"),
-            "Jcode and Jcode"
+            "Lupus and Lupus"
         );
     }
 
@@ -872,7 +872,7 @@ mod tests {
     #[test]
     fn lightweight_prompt_uses_builtin_vocabulary() {
         assert_eq!(recognition_prompt(), build_prompt(&[]));
-        assert!(recognition_prompt().contains("Jcode"));
+        assert!(recognition_prompt().contains("Lupus"));
     }
 
     #[test]
@@ -887,7 +887,7 @@ mod tests {
         assert!(prompt.starts_with(NAME_CONTEXT));
         assert!(!prompt.to_lowercase().contains("jev"));
         let terms = prompt.strip_prefix(NAME_CONTEXT).unwrap();
-        assert!(terms.starts_with("Jcode, Jcode Desktop, Handterm"));
+        assert!(terms.starts_with("Lupus, Jcode Desktop, Handterm"));
         assert!(terms.ends_with(", Alice Zhang, Kubernetes."));
 
         assert_eq!(terms.matches("code").count(), 2, "jcode deduped: {prompt}");

@@ -11,9 +11,9 @@
 //! client every day rather than only by its own examples.
 //!
 //! ```no_run
-//! use jcode_sdk::{ConnectOptions, JcodeClient, RunOptions};
+//! use jcode_sdk::{ConnectOptions, LupusClient, RunOptions};
 //!
-//! let client = JcodeClient::connect(ConnectOptions::default())?;
+//! let client = LupusClient::connect(ConnectOptions::default())?;
 //! let session = client.create_session(None)?;
 //! let turn = client.run(&session.session_id, "what is 2 + 2?", RunOptions::default())?;
 //! println!("{}", turn.final_text);
@@ -34,9 +34,9 @@
 //! # Full system prompt override
 //!
 //! ```no_run
-//! use jcode_sdk::{ConnectOptions, CreateSessionOptions, JcodeClient};
+//! use jcode_sdk::{ConnectOptions, CreateSessionOptions, LupusClient};
 //!
-//! let client = JcodeClient::connect(ConnectOptions::default())?;
+//! let client = LupusClient::connect(ConnectOptions::default())?;
 //! let session = client.create_session_with_options(CreateSessionOptions {
 //!     working_dir: Some("/path/to/project".into()),
 //!     system_prompt: Some("You are a concise code reviewer.".into()),
@@ -62,12 +62,12 @@
 //! (a cloned client can submit results from that callback).
 //!
 //! ```no_run
-//! use jcode_sdk::{ApiEvent, ConnectOptions, JcodeClient, SessionToolDefinition,
+//! use jcode_sdk::{ApiEvent, ConnectOptions, LupusClient, SessionToolDefinition,
 //!                 ToolConfiguration};
 //! use serde_json::json;
 //!
 //! # fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! let client = JcodeClient::connect(ConnectOptions::default())?;
+//! let client = LupusClient::connect(ConnectOptions::default())?;
 //! if !client.supports("session_tools") {
 //!     return Err("This harness does not support session tools".into());
 //! }
@@ -113,8 +113,8 @@
 //!
 //! Connect to a remote user's persistent harness through system OpenSSH:
 //! ```no_run
-//! use jcode_sdk::{JcodeClient, SshConnectOptions};
-//! let client = JcodeClient::connect_ssh(SshConnectOptions::new("my-ssh-alias"))?;
+//! use jcode_sdk::{LupusClient, SshConnectOptions};
+//! let client = LupusClient::connect_ssh(SshConnectOptions::new("my-ssh-alias"))?;
 //! let sessions = client.list_sessions()?;
 //! # Ok::<(), jcode_sdk::Error>(())
 //! ```
@@ -139,7 +139,7 @@
 
 mod auth;
 mod client;
-/// Jcode Cloud account sign-in and managed host connection (feature `cloud`).
+/// Lupus Cloud account sign-in and managed host connection (feature `cloud`).
 #[cfg(feature = "cloud")]
 pub mod cloud;
 pub mod collections;
@@ -175,9 +175,9 @@ pub use jcode_harness_api::{
     enrich_sessions_from_local_swarm_state, enrich_sessions_from_swarm_state,
 };
 /// Auto-poke and todo quality-gate policy, identical to the TUI's. Fetch a
-/// snapshot with [`JcodeClient::todo_state`], run
+/// snapshot with [`LupusClient::todo_state`], run
 /// [`todo::FollowUpPolicy::decide`] at turn end, send the follow-up, and apply
-/// its effects with [`JcodeClient::ack_todo_follow_up`].
+/// its effects with [`LupusClient::ack_todo_follow_up`].
 pub use jcode_todo_policy as todo;
 pub use launch::{
     LaunchOptions, LaunchedInstance, WakeMode, ensure_runtime, inherit_credentials,

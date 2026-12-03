@@ -3,13 +3,13 @@
 ## Outcome
 
 The browser description and action schema explicitly default browser tasks to
-Jev handoff. Three independently launched fresh Jcode sessions selected handoff
+Jev handoff. Three independently launched fresh Lupus sessions selected handoff
 from ordinary navigation prompts that never mentioned handoff. All three
 completed four navigation clicks through Jev and returned the fresh receipt.
 Three paired direct-action sessions also completed correctly.
 
 **This establishes the new CLI's default selection, browser correctness, and a
-measured BYOK speed advantage on this workload. It does not establish live Jcode
+measured BYOK speed advantage on this workload. It does not establish live Lupus
 subscription availability.**
 
 Additional acceptance on the real Rust and Python documentation sites confirmed
@@ -32,7 +32,7 @@ instruction and are excluded from speed comparisons, not silently discarded.
   has since replaced `target/selfdev/jcode`, so use the immutable artifact when
   reproducing these particular measurements.
 - Each trial launched that exact binary as its own daemon with private socket
-  and runtime directory, then a fresh `jcode run --ndjson` session in an empty
+  and runtime directory, then a fresh `lupus run --ndjson` session in an empty
   workspace. It did not use the old shared daemon.
 - Dedicated tab, fresh loopback URL and receipt per trial. Normal and direct
   order alternated. No measured trials were dropped or retried.
@@ -146,7 +146,7 @@ below. No BYOK result is presented as subscriber acceptance.
 ## Subscription implementation and blockers
 
 The browser uses the shared Jev client with a separate browser purpose and
-`JCODE_BROWSER_JEV_PROVIDER`. Auto selection prefers Jcode credentials, checks
+`JCODE_BROWSER_JEV_PROVIDER`. Auto selection prefers Lupus credentials, checks
 live `/v1/me` capability `browser_jev`, then uses bounded typed choice requests at
 `/v1/decisions`. It never silently spends a BYOK balance after an entitlement or
 billing failure. Memory provider selection and `memory_jev` gating remain separate.
@@ -158,7 +158,7 @@ Memory and browser calls cannot bypass that quota by switching purpose.
 
 Live subscription verification was attempted with
 `JCODE_BROWSER_JEV_PROVIDER=jcode` and the ignored
-`live_subscription_jev_decision_smoke` test. It stopped at missing Jcode credentials,
+`live_subscription_jev_decision_smoke` test. It stopped at missing Lupus credentials,
 without falling back or transmitting fixture data. A read-only deployed secret
 name check separately confirmed that the gateway has no `OPENROUTER_API_KEY`.
 No personal key was copied to the gateway, no subscription was created, and no
@@ -166,7 +166,7 @@ billing settings were altered. The backend change has **not been deployed**.
 
 To finish subscription acceptance:
 
-1. Sign in to an eligible account with `jcode account login`.
+1. Sign in to an eligible account with `lupus account login`.
 2. Provision an explicitly approved dedicated, hard-spend-capped gateway key.
 3. Deploy the reviewed backend change and verify `browser_jev: true` for the
    entitled account, while denied accounts remain denied.

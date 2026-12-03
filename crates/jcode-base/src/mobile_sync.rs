@@ -1,8 +1,8 @@
 //! Mobile transcript sync.
 //!
-//! When the user turns mobile sync on (`jcode mobile enable`), jcode uploads
-//! session transcripts to the Jcode account API so the iOS app can show them.
-//! Local sessions and sessions running on Jcode Cloud machines both upload with
+//! When the user turns mobile sync on (`lupus mobile enable`), jcode uploads
+//! session transcripts to the Lupus account API so the iOS app can show them.
+//! Local sessions and sessions running on Lupus Cloud machines both upload with
 //! the account API key. Uploads are incremental: per-session high-water marks
 //! (message count + snapshot/journal revisions) live in `~/.jcode/mobile_sync.json`.
 //! Successful session persistence wakes a debounced incremental pass. A 20s
@@ -174,7 +174,7 @@ pub struct MobileSyncState {
     #[serde(default)]
     pub generation: u64,
     /// The user turned off messages from the phone to sessions running here
-    /// (`jcode mobile messages off`). Transcript sync is unaffected.
+    /// (`lupus mobile messages off`). Transcript sync is unaffected.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub phone_messages_off: bool,
     /// session id -> progress
@@ -259,10 +259,10 @@ pub async fn discover_cloud_sessions() -> Result<Vec<SyncedSession>> {
         .context("mobile session discovery timed out")?
 }
 
-/// List cloud sessions synced to the configured Jcode account.
+/// List cloud sessions synced to the configured Lupus account.
 pub async fn list_cloud_sessions(client: &reqwest::Client) -> Result<Vec<SyncedSession>> {
     let api_key = crate::subscription_catalog::configured_api_key()
-        .context("no Jcode account credential is configured")?;
+        .context("no Lupus account credential is configured")?;
     list_cloud_sessions_with_endpoint(client, &subscription_api::configured_api_base(), &api_key)
         .await
 }
@@ -438,7 +438,7 @@ fn sync_still_enabled(generation: u64) -> bool {
     state.enabled && state.generation == generation
 }
 
-/// `cloud` when running on a Jcode Cloud machine, `local` otherwise.
+/// `cloud` when running on a Lupus Cloud machine, `local` otherwise.
 pub fn session_source() -> &'static str {
     if std::env::var_os("JCODE_CLOUD_ENV_SESSION").is_some()
         || std::env::var_os("JCODE_CLOUD_MACHINE").is_some()
@@ -930,7 +930,7 @@ async fn sync_pass(client: &reqwest::Client, reconcile: bool) -> Result<SyncRepo
     }
     let api_key = crate::subscription_catalog::configured_api_key().with_context(|| {
         timing.outcome = "missing_account";
-        "mobile sync needs a Jcode account: run `jcode account login`"
+        "mobile sync needs a Lupus account: run `lupus account login`"
     })?;
     let api_base = subscription_api::configured_api_base();
     let mut credential_hash = std::collections::hash_map::DefaultHasher::new();
@@ -1137,7 +1137,7 @@ pub async fn wipe_remote(client: &reqwest::Client) -> Result<()> {
     let mut timing = SyncTiming::new("http_wipe");
     timing.outcome = "error";
     let api_key = crate::subscription_catalog::configured_api_key()
-        .context("no Jcode account credential is configured")?;
+        .context("no Lupus account credential is configured")?;
     let url = format!(
         "{}/mobile/sessions",
         subscription_api::configured_api_base().trim_end_matches('/')
@@ -1156,7 +1156,7 @@ pub async fn wipe_remote(client: &reqwest::Client) -> Result<()> {
     Ok(())
 }
 
-/// Background loop used by the jcode server daemon.
+/// Background loop used by the lupus server daemon.
 /// Match `RecentSessionMetadata::display_title` precedence:
 /// custom_title -> saved save_label -> todo plan title -> generated/prompt title.
 fn synced_session_title<'a>(session: &'a Session, todo_title: Option<&'a str>) -> Option<&'a str> {

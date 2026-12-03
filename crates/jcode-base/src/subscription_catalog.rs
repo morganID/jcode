@@ -12,34 +12,34 @@ pub const DEFAULT_JCODE_API_BASE: &str = "https://api.jcode.sh/v1";
 pub const JCODE_PRICING_URL: &str = "https://jcode.sh/pricing";
 pub const JCODE_ACCOUNT_URL: &str = "https://jcode.sh/account";
 
-/// Opening sentences of the Jcode Cloud account failures. The cloud CLI prints
+/// Opening sentences of the Lupus Cloud account failures. The cloud CLI prints
 /// them and the TUI recognizes them to show onboarding steps instead of a
 /// generic failure, so keep each one a stable prefix of its full message.
-pub const CLOUD_ACCOUNT_REQUIRED: &str = "Jcode Cloud needs a Jcode account.";
-pub const CLOUD_SIGN_IN_EXPIRED: &str = "Your Jcode sign-in expired.";
-pub const CLOUD_NOT_ENTITLED: &str = "Jcode Cloud requires an active paid Jcode subscription.";
+pub const CLOUD_ACCOUNT_REQUIRED: &str = "Lupus Cloud needs a Lupus account.";
+pub const CLOUD_SIGN_IN_EXPIRED: &str = "Your Lupus sign-in expired.";
+pub const CLOUD_NOT_ENTITLED: &str = "Lupus Cloud requires an active paid Lupus subscription.";
 
 /// Signed out: how to get an account from a shell.
 pub fn cloud_account_required_message() -> String {
     format!(
-        "{CLOUD_ACCOUNT_REQUIRED} Run `jcode account login` to sign in or create one. A paid plan includes your Jcode Cloud machine: {JCODE_PRICING_URL}"
+        "{CLOUD_ACCOUNT_REQUIRED} Run `lupus account login` to sign in or create one. A paid plan includes your Lupus Cloud machine: {JCODE_PRICING_URL}"
     )
 }
 
 /// The saved account key was rejected.
 pub fn cloud_sign_in_expired_message() -> String {
-    format!("{CLOUD_SIGN_IN_EXPIRED} Run `jcode account login` again.")
+    format!("{CLOUD_SIGN_IN_EXPIRED} Run `lupus account login` again.")
 }
 
 /// Signed in, but the plan does not include the managed machine.
 pub fn cloud_not_entitled_message() -> String {
     format!(
-        "{CLOUD_NOT_ENTITLED} See plans at {JCODE_PRICING_URL} or change yours with `jcode account manage`."
+        "{CLOUD_NOT_ENTITLED} See plans at {JCODE_PRICING_URL} or change yours with `lupus account manage`."
     )
 }
 /// User-facing runtime identity. Keep "Subscription" in the name so picker,
 /// header, status, and diagnostics never resemble a generic model host.
-pub const JCODE_PROVIDER_DISPLAY_NAME: &str = "Jcode Subscription";
+pub const JCODE_PROVIDER_DISPLAY_NAME: &str = "Lupus Subscription";
 pub const JCODE_ROUTE_API_METHOD: &str = "jcode-subscription";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -287,7 +287,7 @@ pub fn is_model_allowed_for_current_tier(model: &str) -> bool {
 pub fn routing_policy_detail(model: &CuratedModel) -> String {
     match model.routing_policy {
         UpstreamRoutingPolicy::ServerManaged => {
-            "Jcode hosted routing · managed server-side".to_string()
+            "Lupus hosted routing · managed server-side".to_string()
         }
     }
 }
@@ -314,7 +314,7 @@ pub fn persist_account_credentials(
 ) -> anyhow::Result<()> {
     let api_key = api_key.trim();
     if api_key.is_empty() {
-        anyhow::bail!("refusing to persist an empty jcode account API key");
+        anyhow::bail!("refusing to persist an empty lupus account API key");
     }
 
     provider_catalog::save_named_api_key(JCODE_ENV_FILE, JCODE_API_KEY_ENV, api_key)?;
@@ -368,7 +368,7 @@ pub fn ensure_account_credential_permissions() -> anyhow::Result<()> {
         let mode = std::fs::metadata(&path)?.permissions().mode() & 0o777;
         if mode & 0o077 != 0 {
             anyhow::bail!(
-                "jcode account credential file has unsafe permissions {:03o}; expected owner-only access",
+                "lupus account credential file has unsafe permissions {:03o}; expected owner-only access",
                 mode
             );
         }

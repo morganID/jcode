@@ -675,7 +675,7 @@ fn render_compact_launch_and_divergence_notices_as_one_line() {
     let saved = crate::tui::markdown::center_code_blocks();
     let notices = [
         DisplayMessage::system(
-            "Configured Jcode launch hotkeys (niri):\nSuper+; → jcode (/home/user/project)\n\nBound system-wide.",
+            "Configured Lupus launch hotkeys (niri):\nSuper+; → jcode (/home/user/project)\n\nBound system-wide.",
         )
         .with_title("Launch hotkeys"),
         DisplayMessage::system(

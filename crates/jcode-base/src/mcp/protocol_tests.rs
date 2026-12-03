@@ -689,7 +689,7 @@ fn claude_json_http_entry_does_not_displace_jcode_stdio_server() {
         home.path().join("mcp.json"),
         r#"{"mcpServers":{"github":{"type":"stdio","command":"npx","args":["-y","mcp-remote"]}}}"#,
     )
-    .expect("write jcode mcp config");
+    .expect("write lupus mcp config");
     // `user_home_path()` maps external configs under JCODE_HOME to an
     // `external/` subdirectory, so this is where ~/.claude.json is read from.
     let external = home.path().join("external");

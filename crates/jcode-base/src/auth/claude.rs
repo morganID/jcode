@@ -72,7 +72,7 @@ pub struct AnthropicAccount {
     pub scopes: Vec<String>,
 }
 
-/// Multi-account jcode auth.json format.
+/// Multi-account lupus auth.json format.
 /// Backwards-compatible: also reads the old single-account `{"anthropic": {...}}` layout.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct JcodeAuthFile {
@@ -297,7 +297,7 @@ pub fn jcode_path() -> Result<PathBuf> {
 
 // ---- Multi-account helpers ----
 
-/// Read the jcode auth file, auto-migrating from legacy format if needed.
+/// Read the lupus auth file, auto-migrating from legacy format if needed.
 pub fn load_auth_file() -> Result<JcodeAuthFile> {
     let _store_lock =
         crate::auth::account_store::lock_store(&crate::storage::jcode_dir()?, "auth.json")?;
@@ -339,7 +339,7 @@ pub fn load_auth_file() -> Result<JcodeAuthFile> {
     Ok(auth)
 }
 
-/// Write the jcode auth file (multi-account format).
+/// Write the lupus auth file (multi-account format).
 pub fn save_auth_file(auth: &JcodeAuthFile) -> Result<()> {
     let _store_lock =
         crate::auth::account_store::lock_store(&crate::storage::jcode_dir()?, "auth.json")?;
@@ -666,7 +666,7 @@ pub fn load_credentials() -> Result<ClaudeCredentials> {
     anyhow::bail!("No Claude OAuth credentials found (checked Claude Code, jcode, external auth)")
 }
 
-/// Load credentials for a specific jcode account by label.
+/// Load credentials for a specific lupus account by label.
 pub fn load_credentials_for_account(label: &str) -> Result<ClaudeCredentials> {
     let auth = load_auth_file()?;
     let account = auth
@@ -684,11 +684,11 @@ pub fn load_credentials_for_account(label: &str) -> Result<ClaudeCredentials> {
     })
 }
 
-/// Load credentials from the active jcode account (multi-account aware).
+/// Load credentials from the active lupus account (multi-account aware).
 fn load_jcode_credentials() -> Result<ClaudeCredentials> {
     let auth = load_auth_file()?;
     if auth.anthropic_accounts.is_empty() {
-        anyhow::bail!("No anthropic accounts configured in jcode auth.json");
+        anyhow::bail!("No anthropic accounts configured in lupus auth.json");
     }
 
     let active_label = get_active_account_override()
@@ -700,7 +700,7 @@ fn load_jcode_credentials() -> Result<ClaudeCredentials> {
         .iter()
         .find(|a| a.label == active_label)
         .or_else(|| auth.anthropic_accounts.first())
-        .context("No anthropic accounts in jcode auth.json")?;
+        .context("No anthropic accounts in lupus auth.json")?;
 
     Ok(ClaudeCredentials {
         access_token: account.access.clone(),

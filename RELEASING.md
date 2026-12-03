@@ -19,8 +19,8 @@ curl -fsSL https://jcode.sh/install | bash -s -- --prerelease
 ```
 
 Once on a build with prerelease channel support, testers can also run
-`jcode update --prerelease` (or `/update prerelease` inside a running jcode
-session) and return to stable anytime with `jcode update --stable` (or
+`lupus update --prerelease` (or `/update prerelease` inside a running jcode
+session) and return to stable anytime with `lupus update --stable` (or
 `/update stable`). Automatic updates will continue live-updating opted-in users
 as new `selfdev-linux-<commit>` builds publish. Manual downloads via
 `gh release download <tag> -R 1jehuang/jcode` also remain supported. Rebuilding
@@ -52,7 +52,7 @@ verify it against `SHA256SUMS`, and extract the entire archive into a separate
 directory. Keep the Linux wrapper, `.bin`, and any shared libraries together.
 Run the extracted binary explicitly by its full path (the `.exe` on Windows),
 not the old stable `jcode` on PATH. Using that preview binary's path in place of
-`jcode`, run `jcode update --channel preview` to persist the opt-in. Future
+`jcode`, run `lupus update --channel preview` to persist the opt-in. Future
 preview updates can use the same command. To roll back, run the preview binary
 with `update --channel stable`, or reinstall the current stable release. Stable
 users are never automatically upgraded to previews.

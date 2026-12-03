@@ -12,7 +12,7 @@ use serde_json::{Map, Value};
 use std::fmt;
 use std::sync::Arc;
 
-/// JSON Schema accepted by [`JcodeClient::run_structured`].
+/// JSON Schema accepted by [`LupusClient::run_structured`].
 pub type StructuredOutputSchema = Value;
 
 /// Callback invoked for every event in every structured-output attempt.
@@ -71,7 +71,7 @@ pub struct StructuredValidationIssue {
     pub params: Option<Map<String, Value>>,
 }
 
-/// One model attempt made by [`JcodeClient::run_structured`].
+/// One model attempt made by [`LupusClient::run_structured`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StructuredOutputAttempt {
     /// One-based attempt number.
@@ -108,7 +108,7 @@ impl<T> StructuredTurnResult<T> {
     }
 }
 
-/// An invalid JSON Schema supplied to [`JcodeClient::run_structured`].
+/// An invalid JSON Schema supplied to [`LupusClient::run_structured`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StructuredSchemaError {
     pub message: String,

@@ -95,7 +95,7 @@ even when controlled measurements show different speed behavior for requested
 tiers. Do not infer a confirmed downgrade, an applied Ultrafast tier, or a billing
 rate from throughput or that field alone. Preserve the raw report and request
 separately. Provider support can correlate requests using the allowlisted
-`request_id` / `oai_request_id` fields in Jcode's stream lifecycle logs.
+`request_id` / `oai_request_id` fields in Lupus's stream lifecycle logs.
 
 Example shape:
 
@@ -152,5 +152,5 @@ JSON output includes:
 
 - JSON commands are designed so the intended machine-readable result is printed to `stdout`
 - With `--quiet`, wrapper-oriented commands should keep `stderr` empty unless there is a real warning/error
-- `jcode model list` and `jcode run --json` do not require the TUI
-- `jcode model list` does not require an already-running shared server
+- `lupus model list` and `lupus run --json` do not require the TUI
+- `lupus model list` does not require an already-running shared server

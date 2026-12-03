@@ -144,7 +144,7 @@ Suite counts overlap. They should not be summed into a count of distinct tests.
 
 ## Reproducing the public CLI acceptance
 
-Requires Python 3.9+ and an explicitly selected freshly built Jcode binary.
+Requires Python 3.9+ and an explicitly selected freshly built Lupus binary.
 The fixture uses only Python's standard library. No real Apple/Expo account,
 credentials, browser login, paid model or deployment is needed.
 
@@ -164,7 +164,7 @@ Fixture state is temporary and removed on completion.
 ## Explicit limits and remaining intentional behavior
 
 - Registry measurements do not quantify total TUI/server application startup.
-- Default `jcode run` retains an intentional cold-schema wait of up to five
+- Default `lupus run` retains an intentional cold-schema wait of up to five
   seconds. `JCODE_RUN_MCP_WAIT_MS=0` disables it. Disabled servers and already
   registered exact identities no longer consume that wait.
 - Cold or changed explicit-eager schemas may intentionally rebuild the tool

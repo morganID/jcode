@@ -16,7 +16,7 @@ can reconnect transparently after disconnects or server reloads.
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                              SERVER (🔥 blazing)                              │
 │                                                                             │
-│  jcode serve                                                                │
+│  lupus serve                                                                │
 │  ├── Unix socket:  /run/user/$UID/jcode.sock                                │
 │  ├── Debug socket: /run/user/$UID/jcode-debug.sock                          │
 │  ├── Registry:     ~/.jcode/servers.json                                    │
@@ -73,14 +73,14 @@ with a fresh name. Stale entries are cleaned up automatically.
 When you run `jcode`, it checks if a server is already running:
 
 1. **Server exists**: connect directly as a client
-2. **No server**: spawn `jcode serve` as a detached daemon (with `setsid`),
+2. **No server**: spawn `lupus serve` as a detached daemon (with `setsid`),
    wait for the socket, then connect
 
 The server is fully detached from the spawning client via `setsid()`, so killing
 any client never affects the server or other clients.
 
 Long-lived deployments can give the daemon a stable client-visible identity with
-`jcode serve --server-name <name>` or the `JCODE_SERVER_NAME` environment
+`lupus serve --server-name <name>` or the `JCODE_SERVER_NAME` environment
 variable. The optional `JCODE_SERVER_DISPLAY_NAME` environment variable is also
 accepted for service managers that prefer a display-oriented name. CLI input wins
 over environment input. Names are normalized to registry-safe lowercase labels,
@@ -102,13 +102,13 @@ use a separate lifecycle policy.
 
 ### Headless `run` Sessions and Ephemeral Servers
 
-`jcode run` does not use a server at all: it builds an `Agent` in-process,
+`lupus run` does not use a server at all: it builds an `Agent` in-process,
 sends one message, and exits. `--socket <path>` only selects which socket its
 tools dial, so for most runs nothing ever binds that path.
 
 One tool genuinely needs a server: `swarm` talks to the daemon over the socket
 because workers are server-hosted headless sessions. For a `run` session that
-used to fail outright ("jcode server is not running"), which made swarm
+used to fail outright ("lupus server is not running"), which made swarm
 unavailable to headless automation (issue #1748). Instead, the `run` command
 registers an on-demand server spawner
 (`crate::server_spawn::register_on_demand_server_spawner`), and the first swarm
@@ -117,18 +117,18 @@ normal long-lived daemon; on a custom `--socket` it is a server owned by the
 run:
 
 ```
-jcode run --socket /tmp/run.sock "spawn a worker that ..."
+lupus run --socket /tmp/run.sock "spawn a worker that ..."
    │
    ├─▶ agent runs in-process; no server started
    ├─▶ swarm tool dials /tmp/run.sock → not found
-   ├─▶ spawn `jcode serve --temporary-server --owner-pid <run pid>`
+   ├─▶ spawn `lupus serve --temporary-server --owner-pid <run pid>`
    │      on /tmp/run.sock, using the *current* executable
    └─▶ retry the request; the server exits within ~10s of the run
 ```
 
 Properties worth knowing:
 
-- **Lazy.** Runs that never use `swarm` pay nothing; `jcode run` startup is
+- **Lazy.** Runs that never use `swarm` pay nothing; `lupus run` startup is
   unchanged.
 - **Socket-directed.** Only a custom `--socket` gets the owned, temporary
   server. Without `--socket` the run bootstraps the ordinary shared daemon:
@@ -215,7 +215,7 @@ the spawn lock has always been socket-scoped, and the daemon lock now matches.
 When running `jcode` inside the jcode repository:
 
 1. Auto-detects the repo and enables self-dev mode
-2. Connects to the normal shared jcode server
+2. Connects to the normal shared lupus server
 3. Marks that session as canary/self-dev via subscribe metadata
 4. Enables selfdev prompt/tooling only for that session
 5. `/reload` still hot-reloads the shared server and clients reconnect
@@ -230,5 +230,5 @@ When running `jcode` inside the jcode repository:
 | `/reload` | Server execs new binary, clients reconnect |
 | All clients close | Shared-server idle timeout after 5 min without live headless swarm workers (unless debug control is enabled) |
 | Resume session | `jcode --resume fox` reconnects to existing session |
-| `jcode run` | Agent runs in-process; no server unless a tool needs one |
-| `jcode run` + `swarm` | Bootstraps the shared daemon, or a run-owned temporary server when `--socket` is custom |
+| `lupus run` | Agent runs in-process; no server unless a tool needs one |
+| `lupus run` + `swarm` | Bootstraps the shared daemon, or a run-owned temporary server when `--socket` is custom |

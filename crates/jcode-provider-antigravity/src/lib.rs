@@ -112,7 +112,7 @@ pub struct PersistedCatalog {
     pub default_model_id: Option<String>,
     /// Cloud Code base endpoint (see [`antigravity_endpoint`]) the catalog was
     /// fetched from. `None` means the cache predates this field (written by an
-    /// older jcode version) and its endpoint is unknown.
+    /// older lupus version) and its endpoint is unknown.
     ///
     /// A model catalog is endpoint-specific: model availability, ids, and
     /// quotas can differ between Cloud Code hosts (e.g. `cloudcode-pa` vs

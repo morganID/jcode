@@ -19,7 +19,7 @@ pub(super) fn history_provider_name_from_session(
         "gemini" => "Gemini".to_string(),
         "bedrock" => "Bedrock".to_string(),
         "antigravity" => "Antigravity".to_string(),
-        "jcode" => "Jcode".to_string(),
+        "jcode" => "Lupus".to_string(),
         // A direct OpenAI-compatible profile is persisted either bare
         // (`deepseek`, the session vocabulary) or as its source key
         // (`openai-compatible:deepseek`). Both name the same profile, so report

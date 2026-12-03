@@ -9,7 +9,7 @@
   the same controller. Do not add auth input, URLs, or subprocess output to chat.
 - Build the picker with `AuthClient::providers()`. `resolve_provider()` accepts
   shared catalog IDs, aliases, and display names, filtered to supported methods.
-- `LoginMethod::ApiKey` uses `JcodeClient::set_api_key(provider.id, key)`. Keys
+- `LoginMethod::ApiKey` uses `LupusClient::set_api_key(provider.id, key)`. Keys
   belong in a masked, transient input. Clear that input after submission.
 - For OAuth/device code, `begin(provider.id, account)` allocates an `AuthFlow`
   without starting I/O. Retain a clone for the Cancel button. On a worker thread,
@@ -47,13 +47,13 @@ The SDK bounds subprocess output, suppresses stderr, and returns redacted errors
 Normal CLI completion already notifies the daemon. The SDK sends a best-effort
 legacy auth-change notification after saved-but-unvalidated completion, so this
 path needs no daemon or harness upgrade. The additive
-`JcodeClient::notify_auth_changed()` / TypeScript `notifyAuthChanged()` API requires
+`LupusClient::notify_auth_changed()` / TypeScript `notifyAuthChanged()` API requires
 an updated harness bridge, advertised as `auth_changed_notification`. Its reply
 acknowledges the notification, not completion of asynchronous model discovery.
 
 OAuth supports Claude, OpenAI, Gemini, Antigravity, and Google. Copilot supports
 device code. Google requires previously configured OAuth client credentials.
-Jcode subscription supports API-key entry here, not interactive device login.
+Lupus subscription supports API-key entry here, not interactive device login.
 Other CLI-only providers are excluded instead of falling back to a terminal.
 
 ## Verification

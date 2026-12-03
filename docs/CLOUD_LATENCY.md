@@ -1,7 +1,7 @@
 # Cloud latency diagnostics
 
 Cloud operations emit info-level, content-free timing records to the ordinary
-Jcode logs in `$JCODE_HOME/logs/jcode-YYYY-MM-DD.log` (default `~/.jcode/logs`).
+Lupus logs in `$JCODE_HOME/logs/jcode-YYYY-MM-DD.log` (default `~/.jcode/logs`).
 They do not require trace mode. Each process writes its own records, so a local
 client and a cloud daemon must both be updated to see both sides of a resume.
 A new local binary does not update an already-running cloud daemon.

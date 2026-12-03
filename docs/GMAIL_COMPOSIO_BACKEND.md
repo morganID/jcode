@@ -9,7 +9,7 @@ auth/transport layer changes.
 
 | Backend | Auth | Pros | Cons |
 |---|---|---|---|
-| `direct` (default) | Local Google OAuth tokens (`jcode login google`) | No third party in the loop | Unverified-app warning; 7-day refresh-token expiry in Google "Testing" mode |
+| `direct` (default) | Local Google OAuth tokens (`lupus login google`) | No third party in the loop | Unverified-app warning; 7-day refresh-token expiry in Google "Testing" mode |
 | `composio` | Composio-managed OAuth (Google-verified app) | No unverified-app warning, no 7-day expiry, no per-user Google Cloud project | Composio brokers Gmail token custody; external dependency/cost |
 
 Both backends call the *same* Gmail REST endpoints
@@ -83,7 +83,7 @@ a hint telling the agent to run `action: "connect"` first.
 
 ## Access tiers
 
-- `direct`: honors the access tier chosen at `jcode login google`
+- `direct`: honors the access tier chosen at `lupus login google`
   (Read & Draft Only logins cannot send/trash, enforced at the OAuth scope level).
 - `composio`: connections request full Gmail scopes, so send/trash are
   available. The tool still requires explicit `confirmed: true` for send,

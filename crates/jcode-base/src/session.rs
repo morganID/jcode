@@ -171,7 +171,7 @@ pub struct Session {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub replay_events: Vec<StoredReplayEvent>,
     /// Migration epoch of the machine move that delivered this copy
-    /// (`jcode cloud move` / `return`). Zero for sessions that never moved.
+    /// (`lupus cloud move` / `return`). Zero for sessions that never moved.
     #[serde(default, skip_serializing_if = "is_zero_u64")]
     pub migration_epoch: u64,
     #[serde(skip)]

@@ -7,7 +7,7 @@ impl App {
             .unwrap_or_else(|| crate::subscription_catalog::DEFAULT_JCODE_API_BASE.to_string());
         let runtime_mode = crate::subscription_catalog::is_runtime_mode_enabled();
 
-        let mut message = String::from("Jcode Hosted Model Status\n\n");
+        let mut message = String::from("Lupus Hosted Model Status\n\n");
         message.push_str(&format!(
             "  - Credentials: {}\n",
             if configured_key {
@@ -55,7 +55,7 @@ impl App {
         }
 
         message.push_str("\nBilling\n\n");
-        message.push_str("  - Set the monthly spending limit you control in your Jcode account\n");
+        message.push_str("  - Set the monthly spending limit you control in your Lupus account\n");
         message.push_str("  - Email and account warnings are sent at usage milestones\n");
         message.push_str("  - Warning milestones do not rate limit hosted requests\n");
         message.push_str("  - Charges begin at $20, then use progressively larger tranches\n");
@@ -89,7 +89,7 @@ impl App {
                                 crate::bus::UiActivity::background(
                                     Some(session_id),
                                     format!(
-                                        "Jcode Hosted Model Account\n\n  - Email: {}\n  - Billing: {}\n  - Spend: ${:.2} of ${:.2} monthly limit\n  - Billed in tranches: ${:.2}{}{}",
+                                        "Lupus Hosted Model Account\n\n  - Email: {}\n  - Billing: {}\n  - Spend: ${:.2} of ${:.2} monthly limit\n  - Billed in tranches: ${:.2}{}{}",
                                         me.email,
                                         me.status,
                                         me.usage.used_usd,
@@ -112,7 +112,7 @@ impl App {
                                 revoked_account_status_message(crate::subscription_catalog::clear_account_credentials())
                             } else {
                                 format!(
-                                    "Jcode Account Status\n\nCould not load /v1/me: {}\n\nThe local credential was retained. Retry /account jcode status, open /account jcode manage, or use /account jcode logout.",
+                                    "Lupus Account Status\n\nCould not load /v1/me: {}\n\nThe local credential was retained. Retry /account jcode status, open /account jcode manage, or use /account jcode logout.",
                                     error
                                 )
                             };
@@ -120,7 +120,7 @@ impl App {
                                 crate::bus::UiActivity::background(
                                     Some(session_id),
                                     message,
-                                    Some("Jcode account status unavailable"),
+                                    Some("Lupus account status unavailable"),
                                 ),
                             ));
                         }
@@ -133,9 +133,9 @@ impl App {
 
 fn revoked_account_status_message(cleanup: anyhow::Result<()>) -> String {
     match cleanup {
-                                    Ok(()) => "Jcode Account Status\n\nThe saved account key was revoked or expired. Local credentials were cleared. Use /account jcode login to sign in again.".to_string(),
+                                    Ok(()) => "Lupus Account Status\n\nThe saved account key was revoked or expired. Local credentials were cleared. Use /account jcode login to sign in again.".to_string(),
                                     Err(clear_error) => format!(
-                                        "Jcode Account Status\n\nThe saved account key was revoked or expired, but local credentials could not be cleared: {clear_error}\n\nUse /account jcode logout to retry cleanup before signing in again."
+                                        "Lupus Account Status\n\nThe saved account key was revoked or expired, but local credentials could not be cleared: {clear_error}\n\nUse /account jcode logout to retry cleanup before signing in again."
                                     ),
                                 }
 }

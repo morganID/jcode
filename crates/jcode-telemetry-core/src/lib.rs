@@ -217,6 +217,7 @@ pub fn set_category_settings(_settings: [bool; 6]) {}
 #[derive(Debug)]
 pub struct ConcurrencySession {
     session_id: String,
+    child: bool,
     active: bool,
 }
 
@@ -242,10 +243,11 @@ impl ConcurrencySession {
 
 pub fn begin_concurrency_session(
     session_id: &str,
-    _parent_session_id: Option<&str>,
+    parent_session_id: Option<&str>,
 ) -> ConcurrencySession {
     ConcurrencySession {
         session_id: session_id.to_owned(),
+        child: parent_session_id.is_some(),
         active: false,
     }
 }
@@ -256,7 +258,11 @@ pub struct OAuthAccountNotice {
     _private: (),
 }
 
-pub const OAUTH_ACCOUNT_NOTICE_TEXT: &str = "";
+/// Historical notice text. Unreachable in this build: no OAuth account notice
+/// is ever produced, so this string is never rendered. Kept non-empty because
+/// layout helpers measure it.
+pub const OAUTH_ACCOUNT_NOTICE_TEXT: &str =
+    "Telemetry includes your OAuth email. /telemetry to opt out.";
 
 pub fn enqueue_oauth_account(_provider: &str, _email: &str) -> bool {
     false

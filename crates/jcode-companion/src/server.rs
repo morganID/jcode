@@ -24,7 +24,7 @@ pub struct CompanionOptions {
     pub voice: bool,
     /// Periodically update an installed browser bridge.
     pub browser_updates: bool,
-    /// Live waveform in the focused Jcode CLI during push-to-talk.
+    /// Live waveform in the focused Lupus CLI during push-to-talk.
     pub voice_waveform: bool,
     /// Desktop notifications for push-to-talk state.
     pub voice_notifications: bool,
@@ -170,7 +170,7 @@ impl Companion {
         match request {
             CompanionRequest::Status => CompanionResponse {
                 ok: true,
-                message: format!("jcode companion {}", env!("CARGO_PKG_VERSION")),
+                message: format!("lupus companion {}", env!("CARGO_PKG_VERSION")),
                 protocol: PROTOCOL_VERSION,
                 capabilities: self.capabilities.clone(),
             },
@@ -347,7 +347,7 @@ pub async fn run(options: CompanionOptions) -> Result<()> {
         "companion: listening on {}",
         options.socket.display()
     ));
-    eprintln!("jcode companion listening on {}", options.socket.display());
+    eprintln!("lupus companion listening on {}", options.socket.display());
 
     #[cfg(target_os = "linux")]
     if options.voice {
@@ -417,7 +417,7 @@ fn bind(path: &Path) -> Result<jcode_transport::Listener> {
         )
         .is_ok()
         {
-            anyhow::bail!("jcode companion is already running ({})", path.display());
+            anyhow::bail!("lupus companion is already running ({})", path.display());
         }
         jcode_transport::remove_socket(path);
     }
@@ -641,7 +641,7 @@ mod tests {
         .unwrap()
         .unwrap();
         assert!(response.ok);
-        assert!(response.message.starts_with("jcode companion"));
+        assert!(response.message.starts_with("lupus companion"));
         server.await.unwrap();
     }
 

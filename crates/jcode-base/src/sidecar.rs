@@ -27,7 +27,7 @@ const SIDECAR_CLAUDE_MODEL: &str = "claude-haiku-4-5-20251001";
 const OPENAI_API_BASE: &str = "https://api.openai.com/v1";
 const CHATGPT_API_BASE: &str = "https://chatgpt.com/backend-api/codex";
 const OPENAI_RESPONSES_PATH: &str = "responses";
-/// See `ORIGINATOR` in jcode-provider-openai-runtime: Jcode identifies itself.
+/// See `ORIGINATOR` in jcode-provider-openai-runtime: Lupus identifies itself.
 const OPENAI_ORIGINATOR: &str = "jcode";
 
 /// Claude Messages API endpoint (with beta=true for OAuth)

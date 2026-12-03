@@ -48,7 +48,7 @@ use tokio::sync::RwLock;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AppRuntimeMode {
-    /// Normal product TUI. The client renders state owned by the jcode server.
+    /// Normal product TUI. The client renders state owned by the lupus server.
     RemoteClient,
     /// Deterministic playback of recorded session/server events. Never calls live providers.
     Replay,
@@ -460,7 +460,7 @@ struct FallbackResendPayload {
 ///
 /// Surfaced when an update fails because the local checkout and upstream have
 /// diverged (a fast-forward pull is impossible). Accepting it spawns a fresh
-/// jcode session, pre-loaded with a prompt to reconcile the branches, instead of
+/// lupus session, pre-loaded with a prompt to reconcile the branches, instead of
 /// silently giving up and continuing on the old version.
 #[derive(Debug, Clone)]
 struct PendingMergeOffer {
@@ -1304,7 +1304,7 @@ pub struct App {
     /// the recovery screen (opens the picker) or onboarding advances.
     onboarding_import_error: Option<String>,
     /// The provider id we were importing/validating when onboarding failed, used
-    /// to target the agent repair brief (`jcode auth-test --provider X`). `None`
+    /// to target the agent repair brief (`lupus auth-test --provider X`). `None`
     /// when unknown.
     onboarding_import_failed_provider: Option<String>,
     /// Whether the user explicitly committed a choice on the onboarding
@@ -1726,7 +1726,7 @@ pub struct App {
     voice_input: Option<voice_input::VoiceInput>,
     // Last voice key press, to tell a held key's auto-repeat from a new press
     voice_input_last_press: Option<Instant>,
-    // Push-to-talk captured outside this client (`jcode companion`), with the
+    // Push-to-talk captured outside this client (`lupus companion`), with the
     // time it was last updated so a vanished sender cannot leave it stuck.
     external_voice: Option<(crate::protocol::VoiceActivity, Instant)>,
     // Optional configured keybinding for accepting the post-error fallback offer

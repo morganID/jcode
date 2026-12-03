@@ -23,7 +23,7 @@ Inside tmux, jcode also requests xterm `modifyOtherKeys` mode 2
 before it forwards modified keys. A Kitty protocol request or a terminal mapping
 that sends CSI-u to tmux is not enough: tmux decodes and re-encodes keys for each
 pane. With `extended-keys-format csi-u`, Shift+Enter then reaches jcode as
-`ESC[13;2u`. Jcode reasserts the request when reapplying terminal modes and resets
+`ESC[13;2u`. Lupus reasserts the request when reapplying terminal modes and resets
 it with `ESC[>4;0m` on cleanup. `extended-keys always` is not required.
 
 Three situations still break, and jcode handles each explicitly:

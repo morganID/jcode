@@ -35,7 +35,7 @@ pub fn bundled_docs() -> Result<BundledDocs> {
     DOCUMENTS
         .get()
         .copied()
-        .ok_or_else(|| anyhow!("bundled Jcode documentation was not registered by the executable"))
+        .ok_or_else(|| anyhow!("bundled Lupus documentation was not registered by the executable"))
 }
 
 const DEFAULT_LIMIT: usize = 5;
@@ -80,7 +80,7 @@ impl Tool for JcodeDocsTool {
     }
 
     fn description(&self) -> &str {
-        "Search bundled Jcode docs. Use first for questions about Jcode itself."
+        "Search bundled Lupus docs. Use first for questions about Lupus itself."
     }
 
     fn parameters_schema(&self) -> Value {
@@ -142,7 +142,7 @@ impl Tool for JcodeDocsTool {
 }
 
 fn list_docs(docs: BundledDocs) -> String {
-    let mut output = format!("Bundled Jcode documentation ({} files):\n", docs.len());
+    let mut output = format!("Bundled Lupus documentation ({} files):\n", docs.len());
     for (path, body) in docs {
         let title = body
             .lines()
@@ -161,7 +161,7 @@ fn read_doc(docs: BundledDocs, path: &str) -> Result<String> {
             anyhow!("documentation path not found: {path}. Use action=list to see available paths.")
         })?;
     Ok(format!(
-        "Source: `{path}` (bundled with this Jcode build)\n\n{body}"
+        "Source: `{path}` (bundled with this Lupus build)\n\n{body}"
     ))
 }
 
@@ -199,7 +199,7 @@ fn search(docs: BundledDocs, query: &str, limit: Option<usize>) -> String {
     matches
         .sort_by_key(|(score, section)| (Reverse(*score), section.path, section.heading.clone()));
     let limit = limit.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT);
-    let mut output = format!("Jcode docs results for {query:?} (bundled with this Jcode build):\n");
+    let mut output = format!("Lupus docs results for {query:?} (bundled with this Lupus build):\n");
     for (index, (_, section)) in matches.into_iter().take(limit).enumerate() {
         let excerpt = relevant_excerpt(&section.body, &terms);
         output.push_str(&format!(
@@ -305,7 +305,7 @@ mod tests {
             Some(3),
         );
         assert!(output.contains("docs/SWARM_ARCHITECTURE.md"), "{output}");
-        assert!(output.contains("bundled with this Jcode build"));
+        assert!(output.contains("bundled with this Lupus build"));
     }
 
     #[test]

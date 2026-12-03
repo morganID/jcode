@@ -792,8 +792,8 @@ fn configured_swarm_root_effort_reads_real_config() {
 
 /// Grok Build: a real chat/completions request built by the Grok Build
 /// subscription runtime carries the OIDC bearer from `$GROK_HOME/auth.json`
-/// and the Grok CLI identity headers the chat proxy requires, plus Jcode's
-/// tools in OpenAI format (Jcode owns tool execution).
+/// and the Grok CLI identity headers the chat proxy requires, plus Lupus's
+/// tools in OpenAI format (Lupus owns tool execution).
 #[test]
 fn grok_build_subscription_request_spoofs_grok_cli_and_uses_oidc_bearer() {
     let _lock = ENV_LOCK.lock();

@@ -91,7 +91,7 @@ fn setup_marker_path() -> PathBuf {
     browser_dir().join(".setup-complete")
 }
 
-/// Records which browser `jcode browser setup` last configured, so detection
+/// Records which browser `lupus browser setup` last configured, so detection
 /// stays stable even if the system default browser changes later.
 fn browser_preference_path() -> PathBuf {
     browser_dir().join(".browser")
@@ -282,7 +282,7 @@ pub async fn ensure_browser_setup_for(target: BrowserDetection) -> Result<String
         && target.source != browser_detect::DetectionSource::EnvOverride
     {
         log.push_str(
-            "Override with `jcode browser setup <firefox|chrome|edge|brave|chromium|safari>` or JCODE_BROWSER.\n",
+            "Override with `lupus browser setup <firefox|chrome|edge|brave|chromium|safari>` or JCODE_BROWSER.\n",
         );
     }
 
@@ -431,7 +431,7 @@ pub async fn ensure_browser_setup_for(target: BrowserDetection) -> Result<String
                         Ok(false) => {
                             log.push_str("timed out\n");
                             log.push_str(&format!(
-                                "       Finish the steps above, then re-run `jcode browser setup {}`.\n",
+                                "       Finish the steps above, then re-run `lupus browser setup {}`.\n",
                                 kind.id()
                             ));
                         }
@@ -451,7 +451,7 @@ pub async fn ensure_browser_setup_for(target: BrowserDetection) -> Result<String
                 "       Existing browser setup was already completed, so setup will not reopen the extension installer.\n",
             );
             log.push_str(&format!(
-                "       Make sure {} is running with the Browser Agent Bridge extension enabled, then re-run `jcode browser status`.\n",
+                "       Make sure {} is running with the Browser Agent Bridge extension enabled, then re-run `lupus browser status`.\n",
                 name
             ));
         }
@@ -469,7 +469,7 @@ pub async fn ensure_browser_setup_for(target: BrowserDetection) -> Result<String
             ));
         }
         log.push_str(&format!(
-            "Use `jcode browser status` to verify readiness after updating the extension in {}.\n",
+            "Use `lupus browser status` to verify readiness after updating the extension in {}.\n",
             name
         ));
     } else if final_status.binary_installed {
@@ -479,7 +479,7 @@ pub async fn ensure_browser_setup_for(target: BrowserDetection) -> Result<String
             log.push('\n');
         }
         log.push_str(
-            "Use `jcode browser status` to re-check readiness after any manual browser step.\n",
+            "Use `lupus browser status` to re-check readiness after any manual browser step.\n",
         );
     } else {
         log.push_str("\nSetup is not complete yet. Browser bridge binary is still missing.\n");
@@ -1439,7 +1439,7 @@ async fn install_safari_extension() -> Result<String> {
             .unwrap_or(false);
         anyhow::ensure!(
             has_xcode,
-            "Xcode is required to package Safari extensions. Install Xcode from the App Store, run `xcode-select --install`, then re-run `jcode browser setup safari`."
+            "Xcode is required to package Safari extensions. Install Xcode from the App Store, run `xcode-select --install`, then re-run `lupus browser setup safari`."
         );
         let project = safari_app_project_dir();
         if project.exists() {

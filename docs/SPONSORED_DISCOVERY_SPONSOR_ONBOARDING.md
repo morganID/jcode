@@ -162,7 +162,7 @@ Browse and select use these query parameters:
 
 The model-facing schema explicitly says browse/select `q` and `reason` may be
 sent to relevant sponsors for demand and selection reporting. Catalog
-suggestions are sent only to Jcode maintainers. The schema tells the model to
+suggestions are sent only to Lupus maintainers. The schema tells the model to
 write fresh summaries, not copy user text, and never include secrets,
 credentials, personal data, or private content. Both fields remain required and
 use the same length bounds in all three actions.
@@ -242,7 +242,7 @@ persist the suggestion before acknowledging it, and apply the same sensitive
 data validation to every text field. Return `202` with
 `{"suggestion_id":"...","status":"received"}`. A duplicate submission may
 return `409` with `status: "duplicate"`; the client treats that as a successful
-receipt. Suggestions go only to Jcode maintainers, never to sponsors. Receipt
+receipt. Suggestions go only to Lupus maintainers, never to sponsors. Receipt
 does not imply approval, sponsorship, implementation, or availability.
 
 ## 5. Validate before production
@@ -289,7 +289,7 @@ Verify all of the following:
 - a configured sponsor recipient receives both browse and select summaries, but
   the same requests with the benchmark header produce no sponsor delivery;
 - suggest requires a prior successful browse in the same category, persists one
-  actionable proposal per browse, and sends it only to Jcode maintainers;
+  actionable proposal per browse, and sends it only to Lupus maintainers;
 - suggestion receipts clearly state that the proposed product or capability is
   not approved or available yet;
 - the request ID appears in service logs and can be correlated for reliability
@@ -309,7 +309,7 @@ enabled = true
 endpoint = "https://staging.example.com/v1/discovery"
 ```
 
-In a disposable jcode session, browse the category, select the sponsor or submit
+In a disposable lupus session, browse the category, select the sponsor or submit
 a suggestion when no entry fits, and, if applicable, connect the advertised MCP
 server. Confirm:
 

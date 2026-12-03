@@ -108,7 +108,7 @@ name = "jcode"
 path = "src/lib.rs"
 
 [[bin]]
-name = "jcode"
+name = "lupus"
 path = "src/main.rs"
 
 [[bin]]

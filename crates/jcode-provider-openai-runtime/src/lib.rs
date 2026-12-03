@@ -58,7 +58,7 @@ const DEFAULT_MODEL: &str = jcode_provider_core::DEFAULT_OPENAI_MODEL;
 /// websocket, two ChatGPT accounts, gpt-5.6-sol and gpt-6-astra) showed
 /// `codex_cli_rs`, `jcode` and no originator at all are all accepted and get
 /// identical `x-codex-plan-type` / `x-codex-active-limit` / usage headers, so
-/// Jcode now identifies itself. See
+/// Lupus now identifies itself. See
 /// docs/ANTHROPIC_OAUTH_IDENTITY_PROBE_2026_11_05.md.
 const ORIGINATOR: &str = "jcode";
 

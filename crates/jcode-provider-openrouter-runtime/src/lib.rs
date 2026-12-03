@@ -317,7 +317,7 @@ pub enum OpenRouterTransportState {
     /// Real OpenRouter BYOK. The provider implementation is both the runtime identity
     /// and the HTTP transport.
     OpenRouterApiKey,
-    /// Jcode subscription access currently reuses the OpenRouter HTTP slot, but is
+    /// Lupus subscription access currently reuses the OpenRouter HTTP slot, but is
     /// not user BYOK/OpenRouter billing.
     JcodeSubscription,
     /// A direct OpenAI-compatible endpoint that needs a user key, Azure credential,
@@ -1708,8 +1708,8 @@ impl OpenRouterProvider {
     /// (`https://cli-chat-proxy.grok.com/v1`, OpenAI-compatible).
     ///
     /// Auth is the Grok CLI OIDC session, not `XAI_API_KEY`. The token is read
-    /// from `auth.json` for every request so refreshes (by Jcode or the Grok
-    /// CLI) are picked up without rebuilding the provider. Jcode owns tools.
+    /// from `auth.json` for every request so refreshes (by Lupus or the Grok
+    /// CLI) are picked up without rebuilding the provider. Lupus owns tools.
     pub fn new_grok_build_subscription(model: &str) -> Self {
         let static_models = GROK_BUILD_MODELS
             .iter()
@@ -2456,7 +2456,7 @@ impl OpenRouterProvider {
                         })
                     } else {
                         anyhow::bail!(
-                            "Azure OpenAI is configured for Entra ID, but Azure settings are incomplete. Run `jcode login --provider azure`."
+                            "Azure OpenAI is configured for Entra ID, but Azure settings are incomplete. Run `lupus login --provider azure`."
                         )
                     }
                 }

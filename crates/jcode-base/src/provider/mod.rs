@@ -197,7 +197,7 @@ use direct_profile_routes::{
     configured_standard_openrouter_profile_routes, direct_openai_compatible_profile_routes,
     standard_openrouter_profile_configured,
 };
-/// Strip an explicit Jcode subscription prefix (`jcode:` or
+/// Strip an explicit Lupus subscription prefix (`jcode:` or
 /// `jcode-subscription:`) from a model spec.
 pub(crate) fn jcode_subscription_model_prefix(model: &str) -> Option<&str> {
     let (prefix, rest) = model.split_once(':')?;
@@ -1098,7 +1098,7 @@ impl MultiProvider {
                     anthropic.set_model(&model)?;
                 } else {
                     anyhow::bail!(
-                        "Claude credentials not available. Run `jcode login --provider claude` first."
+                        "Claude credentials not available. Run `lupus login --provider claude` first."
                     );
                 }
                 self.set_active_provider(ActiveProvider::Claude);
@@ -1119,7 +1119,7 @@ impl MultiProvider {
                         );
                     }
                     anyhow::bail!(
-                        "OpenAI credentials not available. Run `jcode login --provider openai` first."
+                        "OpenAI credentials not available. Run `lupus login --provider openai` first."
                     );
                 };
                 if let Some(mode) = openai_credential_mode {
@@ -1132,7 +1132,7 @@ impl MultiProvider {
             ActiveProvider::Copilot => {
                 let Some(copilot) = self.copilot_provider() else {
                     anyhow::bail!(
-                        "GitHub Copilot credentials not available. Run `jcode login --provider copilot` first."
+                        "GitHub Copilot credentials not available. Run `lupus login --provider copilot` first."
                     );
                 };
                 copilot.set_model(model)?;
@@ -1142,7 +1142,7 @@ impl MultiProvider {
             ActiveProvider::Antigravity => {
                 let Some(antigravity) = self.antigravity_provider() else {
                     anyhow::bail!(
-                        "Antigravity credentials not available. Run `jcode login --provider antigravity` first."
+                        "Antigravity credentials not available. Run `lupus login --provider antigravity` first."
                     );
                 };
                 antigravity.set_model(model)?;
@@ -1152,7 +1152,7 @@ impl MultiProvider {
             ActiveProvider::Gemini => {
                 let Some(gemini) = self.gemini_provider() else {
                     anyhow::bail!(
-                        "Gemini credentials not available. Run `jcode login --provider gemini` first."
+                        "Gemini credentials not available. Run `lupus login --provider gemini` first."
                     );
                 };
                 gemini.set_model(model)?;
@@ -1162,7 +1162,7 @@ impl MultiProvider {
             ActiveProvider::Cursor => {
                 let Some(cursor) = self.cursor_provider() else {
                     anyhow::bail!(
-                        "Cursor credentials not available. Run `jcode login --provider cursor` first."
+                        "Cursor credentials not available. Run `lupus login --provider cursor` first."
                     );
                 };
                 cursor.set_model(model)?;
@@ -1232,7 +1232,7 @@ impl MultiProvider {
                 } else {
                     let Some(openrouter) = self.openrouter_provider() else {
                         anyhow::bail!(
-                            "OpenRouter/OpenAI-compatible credentials not available. Set the configured API key or run `jcode login --provider openrouter` first."
+                            "OpenRouter/OpenAI-compatible credentials not available. Set the configured API key or run `lupus login --provider openrouter` first."
                         );
                     };
                     (openrouter, false)
@@ -1263,7 +1263,7 @@ impl MultiProvider {
         let resolved = crate::provider_catalog::resolve_openai_compatible_profile(profile);
         if !crate::provider_catalog::openai_compatible_profile_is_configured(profile) {
             anyhow::bail!(
-                "{} credentials not available. Run `jcode login --provider {}` first.",
+                "{} credentials not available. Run `lupus login --provider {}` first.",
                 resolved.display_name,
                 resolved.id,
             );
@@ -2096,7 +2096,7 @@ impl Provider for MultiProvider {
             return Ok(());
         }
 
-        // `jcode:<model>` is the explicit spec for the Jcode subscription
+        // `jcode:<model>` is the explicit spec for the Lupus subscription
         // runtime. Without this it fell through to the active provider and
         // `--model jcode:gpt-5.5` silently stayed on the previous model.
         if let Some(target_model) = jcode_subscription_model_prefix(requested_model) {

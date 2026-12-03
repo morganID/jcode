@@ -43,9 +43,9 @@ pub enum ErrorKind {
     EventBufferOverflow,
     /// The caller cancelled a long-running operation (sign-in, host wake).
     Cancelled,
-    /// Jcode Cloud rejected the account credentials. Sign in again.
+    /// Lupus Cloud rejected the account credentials. Sign in again.
     CloudAuth,
-    /// The account has no Jcode Cloud entitlement or allowance left.
+    /// The account has no Lupus Cloud entitlement or allowance left.
     CloudNotEntitled,
     /// The server's SSH host key did not match any pinned key.
     HostKeyMismatch,

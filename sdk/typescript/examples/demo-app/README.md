@@ -12,7 +12,7 @@ npm install
 npm start -- "Summarize this project"
 ```
 
-The SDK inherits your existing jcode provider logins by default. The private
+The SDK inherits your existing lupus provider logins by default. The private
 instance has separate sessions and state, and `client.close()` removes it when
 the application exits.
 

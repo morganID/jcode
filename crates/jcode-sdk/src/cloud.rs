@@ -1,6 +1,6 @@
-//! Jcode Cloud: account sign-in and the managed host's connection target.
+//! Lupus Cloud: account sign-in and the managed host's connection target.
 //!
-//! Shared by every client of the Jcode Cloud control plane (desktop, iOS, CLI
+//! Shared by every client of the Lupus Cloud control plane (desktop, iOS, CLI
 //! tools) so sign-in, wake/provision polling and host-key pinning behave the
 //! same everywhere. Blocking HTTP via `ureq`, no async runtime, no `ssh`
 //! binary: it builds unchanged for iOS.
@@ -17,7 +17,7 @@
 //! ```
 //!
 //! With the `ssh-native` feature, [`connect`] does the whole thing (fresh key,
-//! wake, pinned in-process SSH, handshake) and returns a [`crate::JcodeClient`].
+//! wake, pinned in-process SSH, handshake) and returns a [`crate::LupusClient`].
 
 use crate::{Error, ErrorKind, Result};
 use serde::{Deserialize, Serialize};
@@ -35,7 +35,7 @@ pub const DEFAULT_API_BASE: &str = "https://api.jcode.sh/v1";
 pub const PROVISION_DEADLINE: Duration = Duration::from_secs(8 * 60);
 const POLL_INTERVAL: Duration = Duration::from_secs(4);
 
-/// A signed-in Jcode account.
+/// A signed-in Lupus account.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Account {
     pub api_key: String,
@@ -162,9 +162,9 @@ impl CloudTarget {
         let address = reply
             .address
             .as_deref()
-            .ok_or_else(|| invalid("Jcode Cloud returned no host address"))?
+            .ok_or_else(|| invalid("Lupus Cloud returned no host address"))?
             .parse()
-            .map_err(|_| invalid("Jcode Cloud returned an invalid host address"))?;
+            .map_err(|_| invalid("Lupus Cloud returned an invalid host address"))?;
         let user = reply
             .user
             .as_deref()
@@ -175,7 +175,7 @@ impl CloudTarget {
                     && u.bytes()
                         .all(|b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
             })
-            .ok_or_else(|| invalid("Jcode Cloud returned an invalid user"))?;
+            .ok_or_else(|| invalid("Lupus Cloud returned an invalid user"))?;
         let host_keys: Vec<String> = reply
             .host_keys
             .iter()
@@ -189,10 +189,10 @@ impl CloudTarget {
             .cloned()
             .collect();
         if host_keys.is_empty() {
-            return Err(invalid("Jcode Cloud did not provide verified host keys"));
+            return Err(invalid("Lupus Cloud did not provide verified host keys"));
         }
         if reply.port == Some(0) {
-            return Err(invalid("Jcode Cloud returned an invalid port"));
+            return Err(invalid("Lupus Cloud returned an invalid port"));
         }
         Ok(Self {
             address,
@@ -217,7 +217,7 @@ impl CloudTarget {
     }
 }
 
-/// Talks to the Jcode Cloud control plane.
+/// Talks to the Lupus Cloud control plane.
 #[derive(Debug, Clone)]
 pub struct CloudClient {
     /// e.g. `https://api.jcode.sh/v1`, no trailing slash.
@@ -451,7 +451,7 @@ impl CloudClient {
                 let message = reply
                     .message
                     .clone()
-                    .unwrap_or_else(|| format!("Jcode Cloud machine is {}…", reply.state));
+                    .unwrap_or_else(|| format!("Lupus Cloud machine is {}…", reply.state));
                 if message != last {
                     progress(&message);
                     last = message;
@@ -459,7 +459,7 @@ impl CloudClient {
                 if Instant::now() >= deadline {
                     return Err(Error::new(
                         ErrorKind::StartupTimeout,
-                        "Jcode Cloud did not become ready in time. Retry to keep waiting.",
+                        "Lupus Cloud did not become ready in time. Retry to keep waiting.",
                     ));
                 }
                 timing::measured("poll_wait", "wait_for_host", || {
@@ -690,11 +690,11 @@ pub fn describe(status: u16, code: &str, message: &str) -> Error {
     match (status, code) {
         (401, _) => Error::new(
             ErrorKind::CloudAuth,
-            "Your Jcode sign-in has expired. Sign in again.",
+            "Your Lupus sign-in has expired. Sign in again.",
         ),
         (402, "cloud_not_entitled") => Error::new(
             ErrorKind::CloudNotEntitled,
-            "Jcode Cloud requires an active paid Jcode subscription.",
+            "Lupus Cloud requires an active paid Lupus subscription.",
         ),
         (402, _) if !message.is_empty() => Error::new(ErrorKind::CloudNotEntitled, message),
         (400..500, _) if !message.is_empty() => Error::new(ErrorKind::InvalidOption, message),
@@ -717,7 +717,7 @@ pub fn connect(
 ) -> Result<crate::JcodeClient> {
     let key = crate::native_ssh::NativeSshKey::generate(&cloud.client_name)?;
     let target = cloud.wait_for_host(account, key.public_openssh(), progress, cancelled)?;
-    progress("Connecting to your Jcode Cloud machine…");
+    progress("Connecting to your Lupus Cloud machine…");
     let mut options = crate::NativeSshOptions::new(target, key);
     options.client_name = cloud.client_name.clone();
     crate::JcodeClient::connect_native_ssh(options)
@@ -1007,7 +1007,7 @@ mod tests {
         assert_eq!(target.user, "u");
         assert_eq!(
             progress.into_inner().unwrap(),
-            vec!["Jcode Cloud machine is provisioning…"]
+            vec!["Lupus Cloud machine is provisioning…"]
         );
         let req = seen.recv().unwrap().to_ascii_lowercase();
         assert!(req.contains("authorization: bearer secret"));

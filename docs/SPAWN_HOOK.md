@@ -52,7 +52,7 @@ The hook (and any terminal spawned by the built-in fallback) receives:
 | Variable | Meaning |
 | --- | --- |
 | `JCODE_SPAWN_KIND` | Why the spawn happened: `swarm-agent`, `resume`, `selfdev`, `restart`, `jade-relay` |
-| `JCODE_SPAWN_SESSION_ID` | The jcode session the window will run |
+| `JCODE_SPAWN_SESSION_ID` | The lupus session the window will run |
 | `JCODE_SPAWN_TITLE` | Suggested window/tab title (includes session icon + name) |
 | `JCODE_SPAWN_CWD` | Session working directory |
 | `JCODE_SPAWN_PROGRAM` | Path of the jcode binary to execute |
@@ -87,7 +87,7 @@ command string.
 
 ### Client terminal environment (multi-terminal routing)
 
-The jcode server process is long-lived: it captures terminal-identifying env
+The lupus server process is long-lived: it captures terminal-identifying env
 vars (`ZELLIJ_SESSION_NAME`, `TMUX`, `DISPLAY`, `KITTY_WINDOW_ID`, ...) once at
 startup. When you later open a *new* terminal/tmux/zellij session and connect a
 client to the same server, the server's copies are stale, so a spawn hook run by

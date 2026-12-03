@@ -144,7 +144,7 @@ Success criteria:
 
 - Touching common TUI code no longer recompiles app-core/provider/server implementation crates.
 - Touching a provider implementation no longer recompiles TUI or broad base code.
-- Cargo timing shows multiple medium-sized Jcode crates running in parallel instead of one 4-deep mega-crate ladder.
+- Cargo timing shows multiple medium-sized Lupus crates running in parallel instead of one 4-deep mega-crate ladder.
 
 ### Phase 2: kill glob re-export ladders
 

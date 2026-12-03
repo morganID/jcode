@@ -1,6 +1,6 @@
 //! Shared-server lifecycle hooks usable from lower layers.
 //!
-//! The actual "spawn a shared jcode server" logic lives in the CLI command
+//! The actual "spawn a shared lupus server" logic lives in the CLI command
 //! layer (`cli::dispatch::spawn_server`) because it depends on CLI types like
 //! `ProviderChoice` and on argument-driven bootstrap. Lower layers such as the
 //! TUI reconnect loop still need to (a) check whether a shared server is
@@ -12,7 +12,7 @@
 //! [`is_running`] and [`spawn_default_server`] without knowing about `cli`.
 //!
 //! The same inversion carries the *owned* (ephemeral, process-scoped) spawner
-//! used by headless one-shot `jcode run`: see
+//! used by headless one-shot `lupus run`: see
 //! [`register_on_demand_server_spawner`] and [`ensure_on_demand_server`].
 
 use anyhow::Result;
@@ -56,11 +56,11 @@ pub async fn spawn_default_server() -> Result<()> {
 
 /// Register a spawner this process may use to start a server for itself.
 ///
-/// Headless one-shot `jcode run` sessions host their agent in-process, so no
+/// Headless one-shot `lupus run` sessions host their agent in-process, so no
 /// server exists for them at all: `--socket X` only selects the path tools
 /// will dial, and nothing ever binds `X` (issue #1748). The `run` path
 /// registers a spawner here so a tool that genuinely needs a server (today:
-/// `swarm`) can start one on demand, instead of failing with "jcode server is
+/// `swarm`) can start one on demand, instead of failing with "lupus server is
 /// not running". Whether that server is the shared daemon or an ephemeral one
 /// is the CLI's decision; this layer only knows that one can be started.
 ///

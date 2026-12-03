@@ -4,26 +4,26 @@ Date: October 18, 2026
 
 ## What the user asked for
 
-Use a Muse Code subscription through Jcode's `/login` without installing or running the Muse CLI. Compare the existing Claude, OpenAI and Antigravity implementations, keep subscription and API billing distinct, and show usage. Coding workers use Muse Spark through OpenCode Go, not the Meta provider.
+Use a Muse Code subscription through Lupus's `/login` without installing or running the Muse CLI. Compare the existing Claude, OpenAI and Antigravity implementations, keep subscription and API billing distinct, and show usage. Coding workers use Muse Spark through OpenCode Go, not the Meta provider.
 
 ## Why the process-backed adapter was rejected
 
 An earlier proposal drove `muse serve` over the Muse Session Protocol (MSP): a process adapter that lets the `muse` binary own credentials, tools and its agent loop, and displays that process's events. Its binary dependency follows from that architecture, not from OAuth itself. It is not native account authentication, and it does not satisfy a no-Muse-install requirement, so it is not part of this change.
 
-The `muse-subscription` route added here is a separate, experimental native device-login route. It uses Jcode's ordinary compatible-provider runtime with the Responses wire. Jcode retains its own system prompt, complete supplied conversation history, tools, workspace and stream lifetime. It does not read Muse's credential files or spawn a Muse executable.
+The `muse-subscription` route added here is a separate, experimental native device-login route. It uses Lupus's ordinary compatible-provider runtime with the Responses wire. Lupus retains its own system prompt, complete supplied conversation history, tools, workspace and stream lifetime. It does not read Muse's credential files or spawn a Muse executable.
 
 `meta-muse` remains pay-as-you-go API-key authentication, unchanged by this change. Its keys are never a fallback for `muse-subscription`. Existing aliases such as `muse` continue to mean what they meant before. Select the new route explicitly as `muse-subscription`.
 
 ## How the existing OAuth providers work in this checkout
 
-These are descriptions of Jcode's implementation, not a statement that every vendor authorizes every third-party client.
+These are descriptions of Lupus's implementation, not a statement that every vendor authorizes every third-party client.
 
 | Provider | Native login | Renewal and credential ownership | Inference |
 | --- | --- | --- | --- |
-| Claude | Authorization-code browser flow with PKCE, authorization-code exchange and a public client identifier | Jcode-managed `auth.json`, account selection, refresh-token handling | Bearer OAuth on Anthropic Messages with OAuth-specific beta headers. Direct Anthropic API-key auth is a separate route. |
-| OpenAI | Browser authorization-code flow with PKCE and state validation | Jcode-managed `openai-auth.json`, account selection and coordinated refresh-token handling | The existing subscription implementation uses the ChatGPT/Codex backend rather than treating a ChatGPT login as an ordinary API key. Direct OpenAI API-key auth is separate. |
-| Antigravity | Google authorization-code browser flow with PKCE, state and a loopback callback | Jcode-managed `antigravity_oauth.json`, Google access-token refresh and project discovery | Cloud Code Assist transport with project/model discovery, not the AI Studio API-key endpoint. |
-| Muse subscription, experimental | RFC 8628 device flow followed by a separate API-key mint | Jcode-owned native credential file, conditional key re-minting from its saved device grant. No claim that the device grant has a supported refresh-token mechanism. | Direct Meta Responses using the minted credential, behind explicit experimental opt-in. Subscription billing for a third-party client is not verified. |
+| Claude | Authorization-code browser flow with PKCE, authorization-code exchange and a public client identifier | Lupus-managed `auth.json`, account selection, refresh-token handling | Bearer OAuth on Anthropic Messages with OAuth-specific beta headers. Direct Anthropic API-key auth is a separate route. |
+| OpenAI | Browser authorization-code flow with PKCE and state validation | Lupus-managed `openai-auth.json`, account selection and coordinated refresh-token handling | The existing subscription implementation uses the ChatGPT/Codex backend rather than treating a ChatGPT login as an ordinary API key. Direct OpenAI API-key auth is separate. |
+| Antigravity | Google authorization-code browser flow with PKCE, state and a loopback callback | Lupus-managed `antigravity_oauth.json`, Google access-token refresh and project discovery | Cloud Code Assist transport with project/model discovery, not the AI Studio API-key endpoint. |
+| Muse subscription, experimental | RFC 8628 device flow followed by a separate API-key mint | Lupus-owned native credential file, conditional key re-minting from its saved device grant. No claim that the device grant has a supported refresh-token mechanism. | Direct Meta Responses using the minted credential, behind explicit experimental opt-in. Subscription billing for a third-party client is not verified. |
 
 Relevant source files:
 
@@ -66,24 +66,24 @@ Sources reviewed:
 
 ## Testing the native route
 
-Use the built branch binary, not an older globally installed Jcode. The examples assume the repository root.
+Use the built branch binary, not an older globally installed Lupus. The examples assume the repository root.
 
 ```sh
 export JCODE_EXPERIMENTAL_MUSE_SUBSCRIPTION=1
-./target/debug/jcode login --provider muse-subscription
+./target/debug/lupus login --provider muse-subscription
 ```
 
 For remote/manual login, use the existing scriptable begin and completion interface:
 
 ```sh
-./target/debug/jcode login --provider muse-subscription --print-auth-url --json
+./target/debug/lupus login --provider muse-subscription --print-auth-url --json
 # Open the returned verification URL and confirm the displayed user code.
 # Use the resume command returned by this invocation to complete the same flow.
 ```
 
 The returned prompt is not login success. Credentials are saved only after approval, key minting, subscription checks and secure persistence succeed. Do not paste access tokens or credential files into chat or issue comments. Cancelling a pending flow removes local pending state, it does not revoke an already approved server-side grant.
 
-After native login, select the explicitly named provider in Jcode's model picker or use the native profile on the CLI. Check the binary's `--help` for the exact run and model-list command syntax. Do not test an inference turn until you accept the disclosed third-party support and billing limitations.
+After native login, select the explicitly named provider in Lupus's model picker or use the native profile on the CLI. Check the binary's `--help` for the exact run and model-list command syntax. Do not test an inference turn until you accept the disclosed third-party support and billing limitations.
 
 The default is standard `muse-spark-1.3`, not a Contributor model. Contributor model selection has content-use implications and must be deliberate. The account's live catalog supplies model identifiers and context limits. Wonder Full is not fabricated from a guessed ID or a subscription price. An advertised model still needs an actual inference turn to establish access for that request.
 
@@ -91,7 +91,7 @@ The default is standard `muse-spark-1.3`, not a Contributor model. Contributor m
 
 - Login/auth status shows subscription usage only when returned in an account mint snapshot. It is labelled as a last account snapshot, not a continuously refreshed quota meter.
 - Native Responses subscription-usage frames are mapped to status details only when numeric percentage fields are valid. Missing usage is unknown, never zero.
-- Responses token usage continues through Jcode's normal token-usage events.
+- Responses token usage continues through Lupus's normal token-usage events.
 - Quota percentages are not token counts or dollar-cost estimates. Neither quota nor token display proves subscription billing.
 
 ## Acceptance ledger
@@ -129,15 +129,15 @@ These were run against Meta with a real subscription. The automated suite still 
 
 | Step | Command | Observed |
 | --- | --- | --- |
-| Device authorization | `jcode login muse-subscription --print-auth-url --json` | Challenge returned: `verification_uri` `https://auth.meta.com/oauth/device/`, `verification_uri_complete`, `user_code`, `expires_in` 600, `interval` 5 |
-| Browser approval, then exchange and mint | `jcode login muse-subscription --complete --flow-id …` | `authenticated`; credentials written to `~/.jcode/muse_subscription.json` with mode `0600` |
+| Device authorization | `lupus login muse-subscription --print-auth-url --json` | Challenge returned: `verification_uri` `https://auth.meta.com/oauth/device/`, `verification_uri_complete`, `user_code`, `expires_in` 600, `interval` 5 |
+| Browser approval, then exchange and mint | `lupus login muse-subscription --complete --flow-id …` | `authenticated`; credentials written to `~/.jcode/muse_subscription.json` with mode `0600` |
 | Mint response | (same run) | `base_url` `https://api.meta.ai/v1`, `is_subs_active` true, `require_payment` false, account email and name returned, tier `Muse Code High Usage` |
 | Native model discovery | `GET https://api.meta.ai/muse-code/models` with the minted key | `200` with 7 models, including `muse-spark-1.3`, `muse-wonder-1.0`, `muse-image-1.0` and their contributor variants |
 | Credential choice for discovery | same endpoint with the device access token instead | `401`, so the minted key is the correct credential |
-| Account status | `jcode auth status` | `muse-subscription` available; usage shown as `quota unknown` (the mint returned no window or weekly percentages, so nothing was fabricated) |
-| Account usage view | `jcode usage -p muse-subscription` | `Plan: Muse Code High Usage` and `Quota: unknown (the account mint reports no usage windows)`. Before this change the entry showed only `Last used`, because the credential lives in Jcode's own store rather than an env file and so failed the env-based configured check. |
-| Real inference turn | `jcode run "Reply with exactly: OK" -p muse-subscription -m muse-spark-1.3` | Replied exactly `OK`; token report `upload: 15849 download: 14` |
-| Real tool round-trip | `jcode run "Use the bash tool to run exactly: echo hello-from-muse…"` | Model called `bash`, `echo hello-from-muse` executed, result returned to the model (upload grew 15866 → 16024), final answer `hello-from-muse` |
+| Account status | `lupus auth status` | `muse-subscription` available; usage shown as `quota unknown` (the mint returned no window or weekly percentages, so nothing was fabricated) |
+| Account usage view | `lupus usage -p muse-subscription` | `Plan: Muse Code High Usage` and `Quota: unknown (the account mint reports no usage windows)`. Before this change the entry showed only `Last used`, because the credential lives in Lupus's own store rather than an env file and so failed the env-based configured check. |
+| Real inference turn | `lupus run "Reply with exactly: OK" -p muse-subscription -m muse-spark-1.3` | Replied exactly `OK`; token report `upload: 15849 download: 14` |
+| Real tool round-trip | `lupus run "Use the bash tool to run exactly: echo hello-from-muse…"` | Model called `bash`, `echo hello-from-muse` executed, result returned to the model (upload grew 15866 → 16024), final answer `hello-from-muse` |
 
 A required header that the published schema does not mention: the device-authorization endpoint answers a request with **no `User-Agent`** with `302 → https://www.facebook.com/unsupportedbrowser` instead of the challenge JSON, and rejects browser-like user-agents with `400`. Because this client deliberately refuses redirects, the missing header made login impossible. `http_client()` now sends `jcode/<version>`. The token endpoint is unaffected. This is the kind of fact only a live call surfaces.
 

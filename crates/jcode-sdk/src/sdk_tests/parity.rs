@@ -18,9 +18,9 @@
 
 /// One capability, named in both SDKs' conventions.
 struct Capability {
-    /// Rust method on `JcodeClient`.
+    /// Rust method on `LupusClient`.
     rust: &'static str,
-    /// TypeScript method on `JcodeClient`.
+    /// TypeScript method on `LupusClient`.
     ts: &'static str,
 }
 
@@ -151,7 +151,7 @@ fn neither_sdk_has_an_untriaged_public_capability() {
         .collect();
     assert!(
         untriaged.is_empty(),
-        "these public JcodeClient methods are in the Rust SDK but not in the \
+        "these public LupusClient methods are in the Rust SDK but not in the \
          shared capability list: {untriaged:?}. Add each to CAPABILITIES with \
          its TypeScript counterpart, or to RUST_ONLY with a comment saying why \
          it is Rust-specific."
@@ -168,7 +168,7 @@ fn neither_sdk_has_an_untriaged_public_capability() {
         .collect();
     assert!(
         untriaged.is_empty(),
-        "these public JcodeClient methods are in the TypeScript SDK but not in the \
+        "these public LupusClient methods are in the TypeScript SDK but not in the \
          shared capability list: {untriaged:?}. Add each to CAPABILITIES and the \
          Rust SDK, or to TS_ONLY with a reason when it is genuinely language-specific."
     );
@@ -231,12 +231,12 @@ fn ts_client_source() -> Option<String> {
     std::fs::read_to_string(path).ok()
 }
 
-/// Public method names in `impl JcodeClient`.
+/// Public method names in `impl LupusClient`.
 fn rust_public_methods() -> Vec<String> {
     let source = rust_client_source();
     let mut methods = std::collections::BTreeSet::new();
     let mut remaining = source.as_str();
-    while let Some(start) = remaining.find("impl JcodeClient {") {
+    while let Some(start) = remaining.find("impl LupusClient {") {
         let body = &remaining[start..];
         let end = body.find("\n}").unwrap_or(body.len());
         methods.extend(body[..end].lines().filter_map(|line| {
@@ -252,14 +252,14 @@ fn rust_public_methods() -> Vec<String> {
     methods.into_iter().collect()
 }
 
-/// Public method names in the TypeScript `JcodeClient` class.
+/// Public method names in the TypeScript `LupusClient` class.
 ///
 /// Methods are two-space-indented in this file. Private helpers are explicitly
 /// excluded and overloads are deduplicated. Keeping this small parser here makes
 /// the guard run under ordinary `cargo test`, without requiring Node or a TS AST.
 fn ts_public_methods() -> Option<Vec<String>> {
     let source = ts_client_source()?;
-    let start = source.find("export class JcodeClient")?;
+    let start = source.find("export class LupusClient")?;
     let mut methods = std::collections::BTreeSet::new();
     for line in source[start..].lines() {
         let Some(mut declaration) = line.strip_prefix("  ") else {

@@ -1,7 +1,7 @@
-//! Which jcode session each local client is showing.
+//! Which lupus session each local client is showing.
 //!
 //! TUI clients record the session they display when they gain focus. The server
-//! reads this to route `jcode transcript` text to the session the user is
+//! reads this to route `lupus transcript` text to the session the user is
 //! looking at, and desktop-side tools (dictation, the voice companion) map a
 //! focused window to its client's session. Plain files under `~/.jcode`, so
 //! readers never need a live connection.
@@ -26,7 +26,7 @@ pub fn remember_last_focused_session(session_id: &str) -> Result<()> {
     if let Some(parent) = path.parent() {
         crate::storage::ensure_dir(parent)?;
     }
-    std::fs::write(&path, session_id).context("failed to persist last focused jcode session")?;
+    std::fs::write(&path, session_id).context("failed to persist last focused lupus session")?;
 
     // Best effort: lets a global voice hold map a focused terminal window to
     // exactly this client's session, even with several CLIs open.
@@ -70,7 +70,7 @@ pub fn last_focused_session() -> Result<Option<String>> {
     let session_id = match std::fs::read_to_string(path) {
         Ok(text) => text.trim().to_string(),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(err) => return Err(err).context("failed to read last focused jcode session"),
+        Err(err) => return Err(err).context("failed to read last focused lupus session"),
     };
     if session_id.is_empty() {
         return Ok(None);

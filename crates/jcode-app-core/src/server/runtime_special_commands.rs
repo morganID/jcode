@@ -159,7 +159,7 @@ fn logout(args: &[String]) -> Result<(Value, String)> {
     use crate::provider_catalog::{LoginProviderTarget, resolve_login_provider};
     let (name, confirmed) = match args {
         [] => return Ok((json!({"confirmation_required": true, "scope": "runtime host"}),
-            "Logout requires an explicit provider and confirmation. Use `/auth` to inspect runtime-host credentials, then `/logout <provider> confirm`. For `claude` and `openai`, this removes all Jcode-managed OAuth accounts plus the saved API key for that provider. API-specific ids remove only that saved API key. No credential was removed.".into())),
+            "Logout requires an explicit provider and confirmation. Use `/auth` to inspect runtime-host credentials, then `/logout <provider> confirm`. For `claude` and `openai`, this removes all Lupus-managed OAuth accounts plus the saved API key for that provider. API-specific ids remove only that saved API key. No credential was removed.".into())),
         [name] => (name.as_str(), false),
         [name, confirmation] if confirmation == "confirm" => (name.as_str(), true),
         _ => bail!("Usage: `/logout <provider> confirm`. Nothing was removed."),
@@ -188,7 +188,7 @@ fn logout(args: &[String]) -> Result<(Value, String)> {
         return Ok((
             json!({"confirmation_required": true, "provider": provider.id, "scope": "runtime host"}),
             format!(
-                "To remove {} credentials stored by Jcode on the attached runtime host, run `/logout {} confirm`. For Claude/OpenAI this removes every Jcode-managed OAuth account and the saved API key for that provider. Other apps' credentials and externally supplied environment keys are not revoked. No credential was removed.",
+                "To remove {} credentials stored by Lupus on the attached runtime host, run `/logout {} confirm`. For Claude/OpenAI this removes every Lupus-managed OAuth account and the saved API key for that provider. Other apps' credentials and externally supplied environment keys are not revoked. No credential was removed.",
                 provider.display_name, provider.id
             ),
         ));
@@ -256,7 +256,7 @@ fn logout(args: &[String]) -> Result<(Value, String)> {
         "saved_api_key_cleared": cleared_api_key, "errors": errors, "live_provider_reloaded": false,
         "external_credentials_revoked": false});
     let mut message = format!(
-        "{} stored credential cleanup: removed {removed_oauth_accounts} Jcode-managed OAuth account(s); saved API key cleared: {cleared_api_key}. Existing provider instances may still hold in-memory credentials until reconnect/reinitialization. External credentials and upstream tokens were not revoked.",
+        "{} stored credential cleanup: removed {removed_oauth_accounts} Lupus-managed OAuth account(s); saved API key cleared: {cleared_api_key}. Existing provider instances may still hold in-memory credentials until reconnect/reinitialization. External credentials and upstream tokens were not revoked.",
         provider.display_name
     );
     if !errors.is_empty() {
@@ -275,7 +275,7 @@ fn remote(args: &[String]) -> Result<(Value, String)> {
         .context("Invalid remote command")?
         .map_err(anyhow::Error::msg)?;
     match command {
-        RemoteCommand::Cloud => bail!("Jcode Cloud activation belongs to the client's native account/cloud dialog. No local gateway setting was changed. Use Desktop's cloud setup UI."),
+        RemoteCommand::Cloud => bail!("Lupus Cloud activation belongs to the client's native account/cloud dialog. No local gateway setting was changed. Use Desktop's cloud setup UI."),
         RemoteCommand::Help => Ok((json!({"scope": "runtime host"}),
             "Usage: `/remote status`, `/remote on`, `/remote off`, `/remote pair`, `/remote revoke <device-id-or-name>`. These commands manage the attached runtime host's gateway. Gateway enable/disable settings take effect after a coordinated server restart; no server is restarted automatically. `/remote cloud` uses the client's Cloud setup dialog.".into())),
         RemoteCommand::Status => {

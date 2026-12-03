@@ -31,9 +31,9 @@ pub fn scoped_session_id(tenant_id: &TenantId, session_id: &str) -> String {
     format!("{}::{}", tenant_id.as_key(), session_id)
 }
 
-/// Verifies a user's Jcode account token against `https://api.jcode.sh/v1/me`
+/// Verifies a user's Lupus account token against `https://api.jcode.sh/v1/me`
 /// (or `JCODE_API_BASE` if configured) and returns their canonical `TenantId`.
-/// Any valid Jcode account (including free tier) is accepted; inference uses
+/// Any valid Lupus account (including free tier) is accepted; inference uses
 /// the user's own BYOK credentials imported into `jcode-auth-proxy`.
 pub fn jcode_account_verifier() -> jcode_serverless::gateway::AccountVerifier {
     let client = reqwest::Client::new();
@@ -51,7 +51,7 @@ pub fn jcode_account_verifier() -> jcode_serverless::gateway::AccountVerifier {
                 &account_token,
             )
             .await
-            .map_err(|e| anyhow::anyhow!("Jcode account verification failed: {e}"))?;
+            .map_err(|e| anyhow::anyhow!("Lupus account verification failed: {e}"))?;
             TenantId::remote(me.account_id)
         })
     })

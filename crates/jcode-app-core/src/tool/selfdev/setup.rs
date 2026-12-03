@@ -143,7 +143,7 @@ impl SelfDevTool {
                 None => checks.push(SetupCheck::missing(
                     "dev binary",
                     "no built binary in target/selfdev or target/release",
-                    "Build it once with `jcode self-dev --build`, or inside a \
+                    "Build it once with `lupus self-dev --build`, or inside a \
                      self-dev session run `selfdev build`.",
                 )),
             }

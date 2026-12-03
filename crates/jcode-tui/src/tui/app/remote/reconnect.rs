@@ -554,7 +554,7 @@ pub(in crate::tui::app) async fn connect_with_retry(
                     ));
                 }
                 return Err(anyhow::anyhow!(
-                    "Failed to connect to server. Is `jcode serve` running? Error: {}",
+                    "Failed to connect to server. Is `lupus serve` running? Error: {}",
                     e
                 ));
             }

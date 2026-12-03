@@ -80,7 +80,7 @@ Cargo test commands above also passed: 62 unit tests and the production HTTP
 integration test (5.029 ms for its measured replacement).
 
 A real daemon and the same standalone API bridge were run against private
-HOME, JCODE_HOME, JCODE_RUNTIME_DIR, and sockets. Both versions used the Jcode
+HOME, JCODE_HOME, JCODE_RUNTIME_DIR, and sockets. Both versions used the Lupus
 provider, a synthetic credential, and the loopback stalled HTTPS proxy. Selecting
 the current model through the API seeded meaningful telemetry without submitting
 any prompt or requesting model inference. Each following create_session then

@@ -965,7 +965,7 @@ fn test_tui_grok_build_login_starts_managed_oauth_flow() {
         .join("\n");
     assert!(rendered.contains("Grok Build login: requesting xAI device code"));
     assert!(rendered.contains("Type /cancel to abort."));
-    assert!(!rendered.contains("run `jcode login"));
+    assert!(!rendered.contains("run `lupus login"));
 }
 
 #[test]
@@ -2249,7 +2249,7 @@ fn test_rejected_refresh_token_stops_all_automatic_resends_immediately() {
                 assert!(!app.handle_server_event(
                     crate::protocol::ServerEvent::Error {
                         id: 30,
-                        message: "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `jcode login --provider claude` to mint a fresh token.".to_string(),
+                        message: "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `lupus login --provider claude` to mint a fresh token.".to_string(),
                         retry_after_secs,
                     },
                     &mut remote,
@@ -2316,7 +2316,7 @@ fn test_local_rejected_refresh_token_stops_pokes_and_preserves_input() {
         )
         .unwrap();
         app.handle_turn_error(
-            "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `jcode login --provider claude` to mint a fresh token.",
+            "Claude OAuth refresh token was previously rejected by Anthropic and cannot be refreshed. Run `lupus login --provider claude` to mint a fresh token.",
         );
         assert!(!app.auto_poke_incomplete_todos);
         assert!(!app.auto_poke_default_on);

@@ -837,7 +837,7 @@ fn startup_check_skips_selfdev_canary_session() {
         let mut app = create_test_app();
         app.onboarding_flow = None;
         app.onboarding_startup_checked = false;
-        // Self-dev / canary sessions (e.g. the niri `jcode self-dev` hotkey) take
+        // Self-dev / canary sessions (e.g. the niri `lupus self-dev` hotkey) take
         // a launch path that never bumps `launch_count`, so without this guard the
         // new-user heuristic would re-onboard on every spawn.
         app.session.is_canary = true;
@@ -1385,7 +1385,7 @@ fn import_failure_h_key_prepares_agent_repair_brief() {
             .find(|m| m.content.contains("Agent repair brief"))
             .map(|m| m.content.clone())
             .expect("repair brief message");
-        assert!(brief.contains("jcode auth-test --provider openai --json"), "{brief}");
+        assert!(brief.contains("lupus auth-test --provider openai --json"), "{brief}");
         assert!(brief.contains("--api-key-stdin"), "{brief}");
         assert!(brief.contains("the saved credential was rejected"), "{brief}");
         // The brief was also persisted to a stable path a helper agent can read.
@@ -1393,7 +1393,7 @@ fn import_failure_h_key_prepares_agent_repair_brief() {
             .expect("repair brief path");
         assert!(brief_path.exists(), "brief file should be written: {brief_path:?}");
         let on_disk = std::fs::read_to_string(&brief_path).expect("read brief file");
-        assert!(on_disk.contains("jcode auth-test --provider openai --json"), "{on_disk}");
+        assert!(on_disk.contains("lupus auth-test --provider openai --json"), "{on_disk}");
         assert!(brief.contains(&brief_path.display().to_string()), "brief cites its own path");
         // Staying on the recovery screen, Enter still opens the provider picker.
         assert!(app.handle_onboarding_continue_prompt_key(KeyCode::Enter));
@@ -1433,7 +1433,7 @@ fn import_summary_defaults_to_continue_and_enter_imports_all() {
         ])
         .unwrap();
         // Import tests explicitly select Continue because the product default is
-        // now Jcode subscription.
+        // now Lupus subscription.
         assert!(!review.choosing);
         review.focus_summary_pill(crate::tui::app::onboarding_flow::SummaryPill::Continue);
         assert!(review.continue_focused);

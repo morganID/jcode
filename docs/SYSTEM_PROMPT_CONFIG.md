@@ -70,7 +70,7 @@ working_dir: None, system_prompt: Some("You are a concise programming tutor.".in
 })`. The existing `create_session(working_dir)` API remains available.
 
 Unlike `system-prompt.md`, which replaces only the base layer, this option replaces
-all assembled prompt layers. Omit the option to retain normal Jcode prompting.
+all assembled prompt layers. Omit the option to retain normal Lupus prompting.
 An empty string explicitly selects an empty system prompt. The override belongs
 to that session and is persisted for resume and inherited by forks. Attaching to
 an existing session does not change its prompt. This requires a daemon version

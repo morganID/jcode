@@ -316,7 +316,7 @@ async fn send_ntfy(
 // ---------------------------------------------------------------------------
 
 #[cfg(target_os = "macos")]
-const MACOS_NOTIFICATION_BROKER_APP_NAME: &str = "Jcode Notifications.app";
+const MACOS_NOTIFICATION_BROKER_APP_NAME: &str = "Lupus Notifications.app";
 #[cfg(target_os = "macos")]
 const MACOS_NOTIFICATION_BROKER_EXECUTABLE: &str = "jcode-notification-broker";
 
@@ -423,7 +423,7 @@ fn macos_notification_broker_app_path() -> Option<std::path::PathBuf> {
     }
     let home = dirs::home_dir()?;
     // Current location: hidden beside the inbox so Spotlight and Launchpad do
-    // not list the faceless helper as a second "Jcode" app. Older CLIs
+    // not list the faceless helper as a second "Lupus" app. Older CLIs
     // published it in ~/Applications; keep using that copy until the next
     // interactive launch migrates it.
     let current = home
@@ -694,7 +694,7 @@ fn applescript_escape(s: &str) -> String {
 ///
 /// When `bundle_id` is set the `display notification` is wrapped in a
 /// `tell application id` block so macOS attributes the banner to that app.
-/// Clicking the banner then activates the terminal hosting the jcode session
+/// Clicking the banner then activates the terminal hosting the lupus session
 /// instead of Script Editor, which owns bare `osascript` notifications.
 #[cfg(target_os = "macos")]
 fn build_macos_notification_script(

@@ -389,9 +389,9 @@ pub fn anthropic_reasoning_caps(model: &str) -> AnthropicReasoningCaps {
 
 /// Tool name sent to Anthropic on the OAuth path.
 ///
-/// Jcode used to rename its tools to Claude Code's PascalCase names (`bash` to
+/// Lupus used to rename its tools to Claude Code's PascalCase names (`bash` to
 /// `Bash`, `subagent` to `Agent`, ...) on the way out. Live probes on
-/// 2026-11-05 showed OAuth requests with Jcode's own tool names are accepted,
+/// 2026-11-05 showed OAuth requests with Lupus's own tool names are accepted,
 /// so tools now go out under their real names. Kept as a function so call
 /// sites don't churn. [`anthropic_map_tool_name_from_oauth`] still accepts the
 /// old PascalCase names, so a model that emits them out of habit, or a resumed
@@ -400,7 +400,7 @@ pub fn anthropic_map_tool_name_for_oauth(name: &str) -> String {
     name.to_string()
 }
 
-/// Map a tool name returned by Anthropic back to Jcode's local name. Accepts
+/// Map a tool name returned by Anthropic back to Lupus's local name. Accepts
 /// the legacy Claude Code PascalCase names for compatibility.
 pub fn anthropic_map_tool_name_from_oauth(name: &str) -> String {
     match name {

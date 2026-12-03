@@ -709,7 +709,7 @@ pub(super) fn draw_help_overlay(frame: &mut Frame, area: Rect, scroll: usize, ap
     if let Some(label) = crate::tui::keybind::load_new_terminal_key().label {
         lines.push(key_entry(
             &label,
-            "Spawn new jcode session in a new terminal",
+            "Spawn new lupus session in a new terminal",
         ));
     }
 
@@ -808,7 +808,7 @@ pub(super) fn draw_model_status_overlay(
 
 fn model_status_line_style(raw: &str, default: Style) -> Style {
     // Reuse the same semantic classification the CLI uses so the TUI overlay
-    // and `jcode provider-test-coverage` stay color-consistent.
+    // and `lupus provider-test-coverage` stay color-consistent.
     use crate::live_tests::CoverageLineStyle;
     match crate::live_tests::classify_provider_test_coverage_line(raw) {
         CoverageLineStyle::Title => Style::default()

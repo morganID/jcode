@@ -15,7 +15,7 @@ impl StreamingGuard {
         Self {
             _marker: crate::storage::StreamingGuard::new(session_id),
             sleep_assertion: crate::platform::PowerAssertion::prevent_user_idle_system_sleep(
-                "Jcode streaming model response",
+                "Lupus streaming model response",
             ),
         }
     }

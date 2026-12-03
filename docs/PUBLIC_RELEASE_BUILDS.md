@@ -9,7 +9,7 @@ per-package overrides retained.
 
 Linux, macOS, and Windows compilation uses the pinned justrust client installed
 by `scripts/install_justrust_ci.sh`. The installer selects the compiler host,
-not the Jcode target (Windows ARM64 cross-compilation still uses the x64 client),
+not the Lupus target (Windows ARM64 cross-compilation still uses the x64 client),
 verifies the published archive checksum, validates the executable before replacing
 an installation, and never logs in or installs from an unpinned source fallback.
 
@@ -39,7 +39,7 @@ not yet a safe replacement for these release environments:
   `CARGO_PROFILE_RELEASE_OPT_LEVEL` override. A hosted migration must preserve
   level 3 explicitly, along with release metadata and the selected toolchain.
 
-Before enabling hosted, validate the actual Jcode executable's ABI/architecture,
+Before enabling hosted, validate the actual Lupus executable's ABI/architecture,
 release metadata, artifact paths/checksums, and native smoke tests. Configure CI
 account authentication via a repository secret only after the route is supported.
 Keep signing and publication separate from compilation and do not send deployment

@@ -1,6 +1,6 @@
 //! Shared Jev typed Decisions transport, separate from chat completions.
 //!
-//! BYOK credentials are bound to fixed provider endpoints. The Jcode route uses
+//! BYOK credentials are bound to fixed provider endpoints. The Lupus route uses
 //! the configured trusted account gateway, and checks its live purpose-specific
 //! capability before each evaluation. Credential presence is not entitlement.
 
@@ -221,7 +221,7 @@ pub struct JevClient {
 
 impl JevClient {
     /// A configured credential route exists. This is not a health or entitlement
-    /// probe. In particular, Jcode entitlement is checked live by `evaluate`.
+    /// probe. In particular, Lupus entitlement is checked live by `evaluate`.
     pub fn available() -> bool {
         Self::resolve(JevPurpose::Memory).is_ok()
     }
@@ -236,8 +236,8 @@ impl JevClient {
         Self::for_purpose(JevPurpose::Browser)
     }
 
-    /// Voice uses included Jcode access (whose gateway uses Typesafe directly),
-    /// then Typesafe BYOK when no Jcode credential exists. Other provider keys and
+    /// Voice uses included Lupus access (whose gateway uses Typesafe directly),
+    /// then Typesafe BYOK when no Lupus credential exists. Other provider keys and
     /// memory/browser configuration are ignored. JCODE_VOICE_JEV_PROVIDER may
     /// explicitly select typesafe or jcode. Evaluation never changes accounts.
     pub fn for_voice() -> Result<Self> {
@@ -355,7 +355,7 @@ impl JevClient {
                 .await
                 .map_err(|_| {
                     anyhow!(DecisionTransportFailure::Network).context(format!(
-                        "Could not verify Jcode {} entitlement; try again later",
+                        "Could not verify Lupus {} entitlement; try again later",
                         self.purpose.name()
                     ))
                 })?;
@@ -365,7 +365,7 @@ impl JevClient {
                     .get(self.purpose.capability())
                     .and_then(Value::as_bool)
                     == Some(true),
-                "Jcode Jev {} is unavailable for this account or gateway. An active entitled subscription and a gateway with {} support are required. Configure a Jev BYOK provider to use your own account.",
+                "Lupus Jev {} is unavailable for this account or gateway. An active entitled subscription and a gateway with {} support are required. Configure a Jev BYOK provider to use your own account.",
                 self.purpose.name(),
                 self.purpose.capability()
             );
@@ -507,9 +507,9 @@ impl JevClient {
             request = request.header("HTTP-Referer", "https://jcode.sh").header(
                 "X-Title",
                 match self.purpose {
-                    JevPurpose::Memory => "Jcode Memory",
-                    JevPurpose::Browser => "Jcode Browser",
-                    JevPurpose::Voice => "Jcode Voice",
+                    JevPurpose::Memory => "Lupus Memory",
+                    JevPurpose::Browser => "Lupus Browser",
+                    JevPurpose::Voice => "Lupus Voice",
                 },
             );
         }
@@ -653,7 +653,7 @@ fn request_body_with_model(
                     && instructions.as_str().is_some_and(|s| !s.trim().is_empty())
                     && question["criteria"]["true"].is_string()
                     && question["criteria"]["false"].is_string(),
-                "Jcode memory Decisions supports noul questions with text instructions and true/false criteria"
+                "Lupus memory Decisions supports noul questions with text instructions and true/false criteria"
             );
         }
     }
@@ -1139,7 +1139,7 @@ mod tests {
             .0,
             JevProvider::TypeSafe
         );
-        // Deliberate BYOK remains available even when a Jcode login is present.
+        // Deliberate BYOK remains available even when a Lupus login is present.
         assert_eq!(
             resolve_with("openrouter", |_, _| Some("all-present".into()))
                 .unwrap()
@@ -1417,7 +1417,7 @@ mod tests {
                     .to_ascii_lowercase()
                     .contains("authorization: bearer test-route-secret")
             );
-            assert!(headers.contains("Jcode Memory"));
+            assert!(headers.contains("Lupus Memory"));
         }
     }
 

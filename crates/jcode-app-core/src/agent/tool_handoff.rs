@@ -1,7 +1,7 @@
 use super::*;
 
 pub(super) fn foreground_budget() -> Duration {
-    // A one-shot `jcode run` has no live TUI/session agent attached to the
+    // A one-shot `lupus run` has no live TUI/session agent attached to the
     // server, so a handed-off tool's completion cannot be delivered back into
     // its turn (the server can only fan out to attached clients or wake a
     // registered session agent). Handing off there strands the result and the

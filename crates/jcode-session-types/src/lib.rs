@@ -819,7 +819,7 @@ pub fn format_session_search_results(
     ));
 
     output.push_str(&format!(
-        "_Scanned: {} Jcode sessions ({} candidates), {} external sessions{}{}._\n\n",
+        "_Scanned: {} Lupus sessions ({} candidates), {} external sessions{}{}._\n\n",
         report.scanned_jcode_sessions,
         report.candidate_jcode_sessions,
         report.scanned_external_sessions,

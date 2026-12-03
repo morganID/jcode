@@ -38,12 +38,12 @@ Ask for these outputs, not credentials or full raw logs:
 
 ```sh
 jcode --version
-jcode mobile status
-jcode mobile sync
+lupus mobile status
+lupus mobile sync
 ```
 
-If sync is off, sign in to the same Jcode account and explicitly opt in with
-`jcode mobile enable`. Do not enable or backfill transcripts without consent.
+If sync is off, sign in to the same Lupus account and explicitly opt in with
+`lupus mobile enable`. Do not enable or backfill transcripts without consent.
 `mobile status` reports local persisted configuration, not proof of the version
 or configuration held by an already running daemon. Likewise a new CLI binary
 alone is not proof the long-lived daemon was updated.
