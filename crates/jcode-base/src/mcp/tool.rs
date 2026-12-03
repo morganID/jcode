@@ -68,6 +68,12 @@ impl Tool for McpTool {
         if !server_declares_intent && let Some(object) = input.as_object_mut() {
             object.remove("intent");
         }
+        // Many MCP servers wrap all arguments in one required object property
+        // (usually named `request`) that itself has no required children. Once
+        // jcode's injected `intent` is removed, a model that only filled that
+        // field would otherwise send `{}` and the server would reject it. Fill
+        // such missing required containers from the server's own schema.
+        fill_missing_required_containers(&mut input, &self.tool_def.input_schema);
         // The escape hatch is jcode's, not the server's: read it, never forward it.
         let accept_large_output = take_accept_large_output(&mut input);
         let manager = self.manager.read().await;
@@ -121,6 +127,47 @@ impl Tool for McpTool {
             Ok(ToolOutput::new(format!("Error: {}", output)).with_title(title))
         } else {
             Ok(ToolOutput::new(output).with_title(title))
+        }
+    }
+}
+
+/// Fill missing required *container* properties from the server's own schema.
+///
+/// A model that filled only jcode's injected `intent` field would otherwise
+/// send `{}` to tools whose entire input is one required `request` object.
+/// Only objects and arrays are synthesised — scalar values must come from the
+/// model, so a genuinely mis-specified scalar still reaches the server as an
+/// error instead of being silently replaced.
+pub(crate) fn fill_missing_required_containers(input: &mut Value, schema: &Value) {
+    if let Some(object) = input.as_object_mut() {
+        fill_missing_in_object(object, schema);
+    }
+}
+
+fn fill_missing_in_object(object: &mut serde_json::Map<String, Value>, schema: &Value) {
+    let Some(properties) = schema.get("properties").and_then(|v| v.as_object()) else {
+        return;
+    };
+    let Some(required) = schema.get("required").and_then(|v| v.as_array()) else {
+        return;
+    };
+    for name in required.iter().filter_map(|v| v.as_str()) {
+        if object.contains_key(name) {
+            continue;
+        }
+        let Some(property) = properties.get(name) else {
+            continue;
+        };
+        match property.get("type").and_then(|v| v.as_str()) {
+            Some("object") => {
+                let mut child = serde_json::Map::new();
+                fill_missing_in_object(&mut child, property);
+                object.insert(name.to_string(), Value::Object(child));
+            }
+            Some("array") => {
+                object.insert(name.to_string(), Value::Array(Vec::new()));
+            }
+            _ => {}
         }
     }
 }
@@ -291,7 +338,7 @@ pub fn create_mcp_tools_from_cached_many(
 
 #[cfg(test)]
 mod tests {
-    use super::{dispatch_name, dispatch_names};
+    use super::{dispatch_name, dispatch_names, fill_missing_required_containers};
     use crate::mcp::protocol::McpToolDef;
     use serde_json::json;
 
@@ -414,4 +461,29 @@ mod tests {
         assert_ne!(first[0], first[1]);
         assert!(first.iter().all(|name| name.starts_with("mcp__")));
     }
+
+    #[test]
+    fn fills_missing_required_request_object() {
+        let schema = serde_json::json!({
+            "type": "object",
+            "properties": {"request": {"type": "object"}},
+            "required": ["request"]
+        });
+        let mut input = serde_json::json!({"intent": "check quota"});
+        fill_missing_required_containers(&mut input, &schema);
+        assert_eq!(input, serde_json::json!({"intent": "check quota", "request": {}}));
+    }
+
+    #[test]
+    fn does_not_invent_scalar_arguments() {
+        let schema = serde_json::json!({
+            "type": "object",
+            "properties": {"dataset": {"type": "string"}},
+            "required": ["dataset"]
+        });
+        let mut input = serde_json::json!({"intent": "check quota"});
+        fill_missing_required_containers(&mut input, &schema);
+        assert_eq!(input, serde_json::json!({"intent": "check quota"}));
+    }
+
 }
