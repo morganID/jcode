@@ -1034,7 +1034,7 @@ fn version_command_shows_remote_server_identity_and_update_status() {
 
     assert!(super::state_ui::handle_info_command(&mut app, "/version"));
     let content = app.display_messages().last().unwrap().content.clone();
-    assert!(content.contains("jcode client:"), "{content}");
+    assert!(content.contains("Lupus client:"), "{content}");
     assert!(content.contains("mode: remote/shared-server"), "{content}");
     assert!(content.contains("server: 🔥 blazing"), "{content}");
     assert!(

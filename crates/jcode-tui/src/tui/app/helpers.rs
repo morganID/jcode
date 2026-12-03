@@ -966,7 +966,7 @@ pub(super) fn ssh_child_invocation_args(session_id: &str) -> Vec<String> {
 
 pub(super) fn ssh_child_manual_command(session_id: &str) -> String {
     command_display(
-        Path::new("jcode"),
+        Path::new("lupus"),
         &ssh_child_invocation_args(session_id)[1..],
     )
 }
@@ -1115,7 +1115,7 @@ fn build_fresh_session_command(socket: Option<&str>) -> crate::terminal_launch::
         args.push(socket.to_string());
     }
     crate::terminal_launch::TerminalCommand::new(&exe, args)
-        .title("jcode · new session".to_string())
+        .title("Lupus · new session".to_string())
         .kind("new-terminal")
         .fresh_spawn()
 }

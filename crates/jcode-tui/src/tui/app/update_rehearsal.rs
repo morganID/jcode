@@ -156,7 +156,7 @@ fn spawn_rehearsal_terminal(script: &Path, args: Vec<String>, cwd: &Path) -> any
         return Ok(false);
     }
     let command = crate::terminal_launch::TerminalCommand::new(script, args)
-        .title("jcode · update rehearsal".to_string())
+        .title("Lupus · update rehearsal".to_string())
         .kind("update-rehearsal");
     crate::terminal_launch::spawn_command_in_new_terminal(&command, cwd)
 }

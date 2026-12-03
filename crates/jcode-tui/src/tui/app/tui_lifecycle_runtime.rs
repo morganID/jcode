@@ -80,7 +80,7 @@ impl App {
                 .as_deref()
                 .or(self.resume_session_id.as_deref())
                 .unwrap_or("connecting");
-            self.set_terminal_title_base(session, format!("jcode SSH {host} {session}"));
+            self.set_terminal_title_base(session, format!("Lupus SSH {host} {session}"));
             return;
         }
         let session_id = if self.is_remote {
@@ -119,9 +119,9 @@ impl App {
         let icon = session_icon;
         let session_label = crate::process_title::terminal_session_label(&session_name, None);
         let fallback_label = if server_name.eq_ignore_ascii_case("jcode") {
-            format!("jcode {session_label}")
+            format!("Lupus {session_label}")
         } else {
-            format!("jcode/{} {session_label}", server_name.to_lowercase())
+            format!("Lupus/{} {session_label}", server_name.to_lowercase())
         };
         if server_name.eq_ignore_ascii_case("jcode") {
             crate::process_title::set_client_display_title(&session_name, is_canary);

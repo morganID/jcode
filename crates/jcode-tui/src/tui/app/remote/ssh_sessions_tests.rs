@@ -104,7 +104,7 @@ fn ssh_fork_hotkey_forks_on_the_host_and_stages_the_prompt() {
         let shown = &app.display_messages.last().unwrap().content;
         assert!(!shown.contains("unavailable in SSH mode"), "{shown}");
         assert!(
-            shown.contains("jcode --ssh test-remote --ssh-binary /opt/jcode --remote-working-dir /srv/repo --resume remote-fork"),
+            shown.contains("lupus --ssh test-remote --ssh-binary /opt/jcode --remote-working-dir /srv/repo --resume remote-fork"),
             "{shown}"
         );
     });

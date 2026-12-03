@@ -37,7 +37,7 @@ fn fit_header_lines(lines: Vec<Line<'static>>, width: u16) -> Vec<Line<'static>>
 
 fn product_header_line(is_canary: bool, status_items: &[&str]) -> Line<'static> {
     let mut spans = vec![Span::styled(
-        "jcode",
+        "Lupus",
         Style::default().fg(header_name_color()).bold(),
     )];
     if is_canary {
@@ -675,9 +675,9 @@ fn semver_minor() -> String {
 
 #[cfg(test)]
 fn version_display_candidates() -> Vec<String> {
-    let full = format!("jcode {}", semver());
-    let core = format!("jcode {}", semver_core());
-    let minor = format!("jcode {}", semver_minor());
+    let full = format!("Lupus {}", semver());
+    let core = format!("Lupus {}", semver_core());
+    let minor = format!("Lupus {}", semver_minor());
     let shortest = semver_minor();
     vec![full, core, minor, shortest]
 }
