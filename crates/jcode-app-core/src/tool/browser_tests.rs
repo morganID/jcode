@@ -1,4 +1,15 @@
 #![cfg_attr(test, allow(clippy::await_holding_lock))]
+
+#[test]
+fn browser_schema_does_not_panic_with_free_form_action() {
+    let schema = BrowserTool::new().parameters_schema();
+    let action = &schema["properties"]["action"];
+    assert_eq!(action["type"], json!("string"));
+    assert!(action.get("enum").is_none(), "action must accept any native op");
+    assert_eq!(schema["additionalProperties"], json!(true));
+}
+
+
 use super::*;
 
 #[test]

@@ -577,22 +577,18 @@ impl Tool for BrowserTool {
         ] {
             properties.insert(name.into(), schema);
         }
-        if browser_handoff_disabled() {
-            let action = properties.get_mut("action").expect("action schema");
-            action["enum"]
-                .as_array_mut()
-                .expect("action enum")
-                .retain(|value| value != "handoff");
-            for name in [
-                "goal",
-                "context",
-                "max_steps",
-                "confidence_threshold",
-                "text_values",
-                "candidates",
-            ] {
-                properties.remove(name);
-            }
+        // The native driver has no handoff action, so the handoff-only
+        // parameters are never advertised. Do not touch `action` here: it is a
+        // free-form op name, not a fixed enum.
+        for name in [
+            "goal",
+            "context",
+            "max_steps",
+            "confidence_threshold",
+            "text_values",
+            "candidates",
+        ] {
+            properties.remove(name);
         }
         Value::Object(Map::from_iter([
             ("type".into(), json!("object")),
