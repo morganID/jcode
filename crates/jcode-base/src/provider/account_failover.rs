@@ -27,6 +27,34 @@ impl super::MultiProvider {
         }
     }
 
+    /// Antigravity's sidecar accounts are a queue, not one shared credential.
+    /// Provider-level failures must cool down the active account by label and
+    /// move it to the back, otherwise every later request keeps using the
+    /// same verified/blocked login until the global cooldown expires.
+    pub(super) fn record_candidate_unavailable(
+        &self,
+        candidate: ActiveProvider,
+        key: &str,
+        reason: &str,
+    ) {
+        if candidate == ActiveProvider::Antigravity
+            && let Some(label) = crate::auth::antigravity::active_account_label()
+        {
+            super::record_provider_unavailable_for_account_label(
+                "antigravity",
+                Some(&label),
+                reason,
+            );
+            if let Ok(next) = crate::auth::antigravity::rotate_failed_account(&label) {
+                crate::logging::info(&format!(
+                    "Antigravity account '{label}' unavailable ({reason}); queued at the back, next account '{next}'"
+                ));
+            }
+            return;
+        }
+        super::record_provider_unavailable_for_account(key, reason);
+    }
+
     pub(super) fn provider_runtime_cooldown_key(&self, provider: ActiveProvider) -> String {
         match provider {
             ActiveProvider::OpenAI if !self.provider_uses_oauth_accounts(provider) => {

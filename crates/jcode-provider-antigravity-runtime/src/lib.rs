@@ -31,6 +31,7 @@ use jcode_provider_gemini::{
     GeminiToolConfig, VertexGenerateContentRequest, build_generation_config_for_thoughts_with_mode,
 };
 use serde_json::{Value, json};
+use std::sync::Mutex;
 use std::sync::{Arc, RwLock};
 use tokio::sync::mpsc;
 use tokio_stream::StreamExt;
@@ -39,6 +40,43 @@ use uuid::Uuid;
 
 const DEFAULT_MODEL: &str = "default";
 const PREFERRED_CLAUDE_MODEL: &str = "claude-sonnet-4-6";
+static VALIDATION_LAST_URL: Mutex<Option<String>> = Mutex::new(None);
+
+fn antigravity_validation_url(body: &str) -> Option<String> {
+    let value: Value = serde_json::from_str(body).ok()?;
+    let error = value.get("error")?;
+    if error.get("status")?.as_str()? != "PERMISSION_DENIED" {
+        return None;
+    }
+    let details = error.get("details")?.as_array()?;
+    for detail in details {
+        let reason = detail.get("reason")?.as_str().unwrap_or_default();
+        if reason != "VALIDATION_REQUIRED" {
+            continue;
+        }
+        if let Some(url) = detail
+            .get("metadata")
+            .and_then(|metadata| metadata.get("validation_url"))
+            .and_then(Value::as_str)
+        {
+            return Some(url.to_string());
+        }
+    }
+    None
+}
+
+#[cfg(target_os = "macos")]
+fn open_validation_link_in_safari(url: &str) -> bool {
+    std::process::Command::new("open")
+        .args(["-a", "Safari", url])
+        .spawn()
+        .is_ok()
+}
+
+#[cfg(not(target_os = "macos"))]
+fn open_validation_link_in_safari(_url: &str) -> bool {
+    false
+}
 
 /// Curate Antigravity's model surface before it reaches the picker.
 ///
@@ -119,9 +157,7 @@ fn gemini_route_rank(model: &str) -> u32 {
     } else {
         20
     };
-    family
-        + tier
-        + if lower.contains("tiered") { 0 } else { 5 }
+    family + tier + if lower.contains("tiered") { 0 } else { 5 }
 }
 
 pub struct AntigravityProvider {
@@ -576,6 +612,34 @@ impl AntigravityProvider {
         if !response.status().is_success() {
             let status = response.status();
             let body = jcode_base::util::http_error_body(response, "HTTP error").await;
+            let validation_url = if status.as_u16() == 403 {
+                antigravity_validation_url(&body)
+            } else {
+                None
+            };
+            let should_open_validation = validation_url.as_ref().is_some_and(|url| {
+                VALIDATION_LAST_URL
+                    .lock()
+                    .map(|mut last| {
+                        if last.as_deref() == Some(url.as_str()) {
+                            return false;
+                        }
+                        *last = Some(url.clone());
+                        true
+                    })
+                    .unwrap_or(true)
+            });
+            if let Some(url) = validation_url
+                && should_open_validation
+                && open_validation_link_in_safari(&url)
+            {
+                jcode_base::logging::info("Opened Antigravity account validation link in Safari");
+                anyhow::bail!(
+                    "Antigravity needs account verification. Opened the validation link in Safari; \
+                     finish verification there, then retry. Details: {}",
+                    body.trim()
+                );
+            }
             anyhow::bail!(
                 "Antigravity streamGenerateContent failed (HTTP {}): {}",
                 status,

@@ -1265,8 +1265,31 @@ fn curated_catalog_routes_expose_one_claude_and_strongest_gemini() {
         model("gemini-4-neon-disabled", false),
     ]);
     let ids: Vec<_> = routes.iter().map(|route| route.id.as_str()).collect();
+    assert_eq!(ids, vec![PREFERRED_CLAUDE_MODEL, "gemini-4-hydrogen-xhigh"]);
+}
+
+#[test]
+fn antigravity_validation_url_is_extracted_from_403_body() {
+    let body = r#"{
+      "error": {
+        "code": 403,
+        "status": "PERMISSION_DENIED",
+        "details": [
+          {
+            "reason": "VALIDATION_REQUIRED",
+            "metadata": {
+              "validation_url": "https://accounts.google.com/v3/signin/continue?authuser"
+            }
+          }
+        ]
+      }
+    }"#;
     assert_eq!(
-        ids,
-        vec![PREFERRED_CLAUDE_MODEL, "gemini-4-hydrogen-xhigh"]
+        antigravity_validation_url(body).as_deref(),
+        Some("https://accounts.google.com/v3/signin/continue?authuser")
+    );
+    assert_eq!(
+        antigravity_validation_url(r#"{"error":{"status":"UNAUTHENTICATED"}}"#),
+        None
     );
 }

@@ -670,7 +670,7 @@ impl MultiProvider {
                 }
                 notes.push(note);
                 if cached_unavailability.is_none() {
-                    record_provider_unavailable_for_account(&key, &reason);
+                    self.record_candidate_unavailable(candidate, &key, &reason);
                 }
                 if candidate == active
                     && let Some(stream) = self
@@ -739,7 +739,7 @@ impl MultiProvider {
                     notes.push(format!("{}: {}", label, display_summary));
                     if decision.should_failover() {
                         if decision.should_mark_provider_unavailable() {
-                            record_provider_unavailable_for_account(&key, &summary);
+                            self.record_candidate_unavailable(candidate, &key, &summary);
                         }
                         if candidate == active
                             && decision.should_mark_provider_unavailable()
