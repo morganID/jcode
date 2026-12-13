@@ -103,6 +103,17 @@ impl Agent {
             return;
         }
         let provider = self.provider.name().to_ascii_lowercase();
+        if provider == "openrouter" {
+            // The OpenRouter runtime name is shared by every direct
+            // OpenAI-compatible profile. Scope the cooldown to the execution
+            // identity so one endpoint's 401/403/429 cannot skip another one.
+            let label = self.provider.runtime_display_name();
+            let key = crate::provider::openrouter_cooldown_provider_key(&label);
+            if crate::provider::provider_unavailability_detail_for_account(&key).is_none() {
+                crate::provider::record_provider_unavailable_for_account(&key, error);
+            }
+            return;
+        }
         let provider = match provider.as_str() {
             "openai" => "openai",
             "claude" | "anthropic" => "claude",
@@ -111,7 +122,6 @@ impl Agent {
             "gemini" => "gemini",
             "cursor" => "cursor",
             "bedrock" => "bedrock",
-            "openrouter" => "openrouter",
             _ => return,
         };
         let label = self.provider.oauth_account_label();

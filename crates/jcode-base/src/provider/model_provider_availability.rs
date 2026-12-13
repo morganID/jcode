@@ -1,5 +1,25 @@
 use super::*;
 
+/// Cooldown scope for the multiplexed OpenRouter slot.
+///
+/// Every direct OpenAI-compatible profile reports `provider.name() ==
+/// "openrouter"`, so deriving a cooldown from that name would make one
+/// endpoint's failure skip every other profile in the slot. Resolve the
+/// active execution identity instead. The public aggregator and the
+/// subscription keep the shared `openrouter` scope.
+pub fn openrouter_cooldown_provider_key(runtime_display_name: &str) -> String {
+    let runtime = std::env::var("JCODE_RUNTIME_PROVIDER").ok();
+    let source = crate::provider_activity::source_key_for_provider_label(
+        runtime_display_name,
+        runtime.as_deref(),
+    );
+    if source.starts_with("openai-compatible:") {
+        source
+    } else {
+        "openrouter".to_string()
+    }
+}
+
 pub(super) fn runtime_provider_unavailability(
     provider: &str,
 ) -> Option<RuntimeProviderUnavailability> {
@@ -213,6 +233,33 @@ pub(super) fn format_provider_unavailability_detail(
 #[cfg(test)]
 mod quota_recovery_tests {
     use super::*;
+
+    #[test]
+    fn openrouter_cooldown_is_scoped_to_the_active_compatible_profile() {
+        let _guard = crate::storage::lock_test_env();
+        assert_eq!(
+            openrouter_cooldown_provider_key("Cline"),
+            "openai-compatible:cline"
+        );
+        assert_eq!(
+            openrouter_cooldown_provider_key("OpenCode Zen"),
+            "openai-compatible:opencode"
+        );
+        assert_eq!(openrouter_cooldown_provider_key("OpenRouter"), "openrouter");
+        assert_eq!(
+            openrouter_cooldown_provider_key("Lupus Subscription"),
+            "openrouter"
+        );
+
+        record_provider_unavailable_for_account(
+            &openrouter_cooldown_provider_key("Cline"),
+            "401 unauthorized",
+        );
+        assert!(provider_unavailability_detail_for_account("openai-compatible:cline").is_some());
+        assert!(provider_unavailability_detail_for_account("openai-compatible:opencode").is_none());
+        assert!(provider_unavailability_detail_for_account("openrouter").is_none());
+        clear_provider_unavailable_for_account("openai-compatible:cline");
+    }
 
     #[test]
     fn successful_request_preserves_a_concurrent_sessions_newer_denial() {

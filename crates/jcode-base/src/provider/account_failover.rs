@@ -27,13 +27,22 @@ impl super::MultiProvider {
         }
     }
 
-    pub(super) fn provider_runtime_cooldown_key(&self, provider: ActiveProvider) -> &'static str {
+    pub(super) fn provider_runtime_cooldown_key(&self, provider: ActiveProvider) -> String {
         match provider {
-            ActiveProvider::OpenAI if !self.provider_uses_oauth_accounts(provider) => "openai-api",
-            ActiveProvider::Claude if !self.provider_uses_oauth_accounts(provider) => {
-                "anthropic-api"
+            ActiveProvider::OpenAI if !self.provider_uses_oauth_accounts(provider) => {
+                "openai-api".to_string()
             }
-            _ => Self::provider_key(provider),
+            ActiveProvider::Claude if !self.provider_uses_oauth_accounts(provider) => {
+                "anthropic-api".to_string()
+            }
+            ActiveProvider::OpenRouter => {
+                let label = self
+                    .active_openrouter_execution_provider()
+                    .map(|execution| execution.runtime_display_name())
+                    .unwrap_or_else(|| "OpenRouter".to_string());
+                super::models::openrouter_cooldown_provider_key(&label)
+            }
+            _ => Self::provider_key(provider).to_string(),
         }
     }
 }

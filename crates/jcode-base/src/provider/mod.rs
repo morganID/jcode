@@ -232,16 +232,17 @@ pub use self::models::{
     is_model_available_for_account, known_anthropic_model_ids, known_anthropic_model_ids_for_scope,
     known_openai_model_ids, model_availability_for_account,
     model_unavailability_detail_for_account, note_openai_model_catalog_refresh_attempt,
-    openai_platform_api_key_configured, persist_anthropic_model_catalog,
-    persist_anthropic_model_catalog_for_scope, persist_openai_model_catalog,
-    populate_account_models, populate_anthropic_models, populate_anthropic_models_for_scope,
-    populate_context_limits, populate_context_limits_from_config,
-    populate_context_limits_from_config_value, provider_for_model, provider_for_model_with_hint,
-    provider_unavailability_detail_for_account, provider_unavailability_detail_for_account_label,
-    record_model_unavailable_for_account, record_provider_unavailable_for_account,
-    record_provider_unavailable_for_account_label, refresh_openai_model_catalog_in_background,
-    resolve_model_capabilities, should_refresh_anthropic_model_catalog,
-    should_refresh_anthropic_model_catalog_for_scope, should_refresh_openai_model_catalog,
+    openai_platform_api_key_configured, openrouter_cooldown_provider_key,
+    persist_anthropic_model_catalog, persist_anthropic_model_catalog_for_scope,
+    persist_openai_model_catalog, populate_account_models, populate_anthropic_models,
+    populate_anthropic_models_for_scope, populate_context_limits,
+    populate_context_limits_from_config, populate_context_limits_from_config_value,
+    provider_for_model, provider_for_model_with_hint, provider_unavailability_detail_for_account,
+    provider_unavailability_detail_for_account_label, record_model_unavailable_for_account,
+    record_provider_unavailable_for_account, record_provider_unavailable_for_account_label,
+    refresh_openai_model_catalog_in_background, resolve_model_capabilities,
+    should_refresh_anthropic_model_catalog, should_refresh_anthropic_model_catalog_for_scope,
+    should_refresh_openai_model_catalog,
 };
 pub use self::models::{
     begin_openai_model_catalog_refresh_for_scope, cached_openai_model_ids_for_scope,
@@ -649,7 +650,7 @@ impl MultiProvider {
                 continue;
             }
 
-            let cached_unavailability = provider_unavailability_detail_for_account(key);
+            let cached_unavailability = provider_unavailability_detail_for_account(&key);
             if let Some(reason) = cached_unavailability
                 .clone()
                 .or_else(|| self.provider_precheck_unavailable_reason(candidate))
@@ -669,7 +670,7 @@ impl MultiProvider {
                 }
                 notes.push(note);
                 if cached_unavailability.is_none() {
-                    record_provider_unavailable_for_account(key, &reason);
+                    record_provider_unavailable_for_account(&key, &reason);
                 }
                 if candidate == active
                     && let Some(stream) = self
@@ -690,7 +691,11 @@ impl MultiProvider {
 
             match attempt {
                 Ok(stream) => {
-                    models::clear_provider_unavailability_after_request(key, None, attempt_started);
+                    models::clear_provider_unavailability_after_request(
+                        &key,
+                        None,
+                        attempt_started,
+                    );
                     self.record_provider_activity(candidate);
                     if candidate != active {
                         self.set_active_provider(candidate);
@@ -734,7 +739,7 @@ impl MultiProvider {
                     notes.push(format!("{}: {}", label, display_summary));
                     if decision.should_failover() {
                         if decision.should_mark_provider_unavailable() {
-                            record_provider_unavailable_for_account(key, &summary);
+                            record_provider_unavailable_for_account(&key, &summary);
                         }
                         if candidate == active
                             && decision.should_mark_provider_unavailable()

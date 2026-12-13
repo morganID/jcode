@@ -130,3 +130,52 @@ async fn saved_account_observed_binding_is_persisted() {
             .contains("personal")
     );
 }
+
+struct CompatRouteProvider(&'static str);
+
+#[async_trait::async_trait]
+impl crate::provider::Provider for CompatRouteProvider {
+    async fn complete(
+        &self,
+        _: &[crate::message::Message],
+        _: &[crate::message::ToolDefinition],
+        _: &str,
+        _: Option<&str>,
+    ) -> anyhow::Result<crate::provider::EventStream> {
+        panic!("cooldown test must not send a request")
+    }
+    fn name(&self) -> &str {
+        "OpenRouter"
+    }
+    fn runtime_display_name(&self) -> String {
+        self.0.to_string()
+    }
+    fn fork(&self) -> Arc<dyn crate::provider::Provider> {
+        Arc::new(Self(self.0))
+    }
+}
+
+#[tokio::test]
+async fn failed_compatible_route_does_not_cool_down_sibling_profiles() {
+    let _guard = crate::storage::lock_test_env();
+    let cline = "openai-compatible:cline-cooldown-test";
+    let opencode = "openai-compatible:opencode-cooldown-test";
+    let provider: Arc<dyn crate::provider::Provider> = Arc::new(CompatRouteProvider(cline));
+    let mut agent = Agent::new(provider, Registry::empty());
+    agent.session.route_api_method = Some(cline.to_string());
+    agent.record_failed_account_route("401 Unauthorized: invalid API key");
+
+    assert!(
+        crate::provider::provider_unavailability_detail_for_account(cline).is_some(),
+        "the failing route must still be cooled down"
+    );
+    assert!(
+        crate::provider::provider_unavailability_detail_for_account(opencode).is_none(),
+        "a sibling OpenAI-compatible profile must not inherit the cooldown"
+    );
+    assert!(
+        crate::provider::provider_unavailability_detail_for_account("openrouter").is_none(),
+        "the shared OpenRouter scope must not be poisoned"
+    );
+    crate::provider::clear_provider_unavailable_for_account(cline);
+}
