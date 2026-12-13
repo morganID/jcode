@@ -85,11 +85,11 @@ mkdir signed-handoff
 cp handoff/jcode signed-handoff/jcode
 chmod 755 signed-handoff/jcode
 codesign --force --sign "$certificate_sha1" --keychain "$keychain" \
-    --identifier com.jcode.cli --options runtime --timestamp signed-handoff/jcode
+    --identifier dev.lupus.cli --options runtime --timestamp signed-handoff/jcode
 echo 'Developer ID signature created'
 # Match justrust's Apple Developer ID chain and stable-identifier requirement,
 # additionally binding the leaf Team ID to the exact identity selected above.
-requirement='anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and identifier "com.jcode.cli"'
+requirement='anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and identifier "dev.lupus.cli"'
 requirement+=" and certificate leaf[subject.OU] = \"$team_id\""
 # The leading '=' selects inline requirement text, otherwise codesign opens a file.
 codesign --verify --strict --verbose=2 -R "=$requirement" signed-handoff/jcode

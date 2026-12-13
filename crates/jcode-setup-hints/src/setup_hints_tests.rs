@@ -179,9 +179,9 @@ fn install_writes_executable_scripts_and_plan() {
 #[test]
 fn mac_hotkey_launch_agent_plist_uses_valid_xml_quotes() {
     let plist = mac_hotkey_launch_agent_plist(
-        "/Applications/Lupus.app/Contents/MacOS/jcode",
-        "/tmp/jcode-hotkey.out.log",
-        "/tmp/jcode-hotkey.err.log",
+        "/Applications/Lupus.app/Contents/MacOS/lupus",
+        "/tmp/lupus-hotkey.out.log",
+        "/tmp/lupus-hotkey.err.log",
         "ghostty",
     );
 

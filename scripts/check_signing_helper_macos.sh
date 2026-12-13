@@ -118,7 +118,7 @@ assert all(c[0] == '/usr/bin/codesign' for c in plan['commands'])
 assert plan['commands'][1][-2].startswith('=anchor apple generic')
 PY
 python3 "$helper" "${args[@]}" --execute > "$work/execution.json"
-requirement='anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and identifier "com.jcode.cli"'
+requirement='anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and identifier "dev.lupus.cli"'
 requirement+=" and certificate leaf[subject.OU] = \"$team_id\""
 /usr/bin/codesign --verify --strict --verbose=2 -R "=$requirement" "$fixture/signed"
 [[ "$("./$fixture/signed")" == jcode-signing-helper-native-ok ]]
@@ -140,7 +140,7 @@ receipt = {
     'workflow': os.environ['GITHUB_WORKFLOW'], 'helper_repository': '1jehuang/justrust',
     'helper_revision': sys.argv[2], 'unsigned_sha256': os.environ['TRUSTED_SHA256'],
     'signed_sha256': sys.argv[3], 'team_id': sys.argv[4],
-    'target': 'aarch64-apple-darwin', 'identifier': 'com.jcode.cli',
+    'target': 'aarch64-apple-darwin', 'identifier': 'dev.lupus.cli',
     'checks': ['wrong-hash-no-output', 'plan-no-output', 'real-helper-execute', 'apple-chain-identifier-team',
                'signed-native-execution', 'unsigned-unchanged', 'existing-destination-preserved'],
     'notarized': False,

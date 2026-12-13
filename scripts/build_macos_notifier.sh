@@ -9,7 +9,7 @@ set -euo pipefail
 
 APP_NAME="Lupus Notifier.app"
 APP_DIR="${JCODE_NOTIFIER_APP_DIR:-$HOME/Applications/$APP_NAME}"
-BUNDLE_ID="com.jcode.notifier.helper"
+BUNDLE_ID="dev.lupus.notifier.helper"
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/assets/macos-notifier"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then

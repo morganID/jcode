@@ -420,7 +420,7 @@ fn mac_hotkey_launch_agent_path() -> Result<PathBuf> {
     Ok(home
         .join("Library")
         .join("LaunchAgents")
-        .join("com.jcode.hotkey.plist"))
+        .join("com.lupus.hotkey.plist"))
 }
 
 #[cfg(any(test, target_os = "macos"))]
@@ -430,13 +430,16 @@ fn mac_hotkey_launch_agent_plist(
     stderr_path: &str,
     terminal: &str,
 ) -> String {
+    let jcode_home = dirs::home_dir()
+        .map(|home| home.join(".lupus").display().to_string())
+        .unwrap_or_else(|| ".lupus".to_string());
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.jcode.hotkey</string>
+    <string>com.lupus.hotkey</string>
     <key>ProgramArguments</key>
     <array>
         <string>{exe}</string>
@@ -455,6 +458,8 @@ fn mac_hotkey_launch_agent_plist(
     <string>{stderr_path}</string>
     <key>EnvironmentVariables</key>
     <dict>
+        <key>JCODE_HOME</key>
+        <string>{jcode_home}</string>
         <key>JCODE_PREFERRED_TERMINAL</key>
         <string>{terminal}</string>
     </dict>

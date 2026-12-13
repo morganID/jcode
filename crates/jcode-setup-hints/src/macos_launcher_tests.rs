@@ -25,7 +25,7 @@ fn legacy_cli_launchers_and_old_broker_location_are_found() {
     write_bundle(&apps.join("Jcode.app"), "com.jcode.launcher");
     write_bundle(
         &apps.join(MACOS_NOTIFICATION_APP_NAME),
-        "com.jcode.notifications",
+        "dev.lupus.notifications",
     );
 
     let found = legacy_macos_bundles(apps);
@@ -97,7 +97,7 @@ fn broker_lives_in_a_hidden_directory_outside_applications() {
 fn macos_notification_bundle_is_faceless_and_uses_multicall_binary() {
     let plist = macos_notification_info_plist();
     assert!(plist.contains("<key>LSUIElement</key>\n    <true/>"));
-    assert!(plist.contains("<string>com.jcode.notifications</string>"));
+    assert!(plist.contains("<string>dev.lupus.notifications</string>"));
     assert!(plist.contains("<string>jcode-notification-broker</string>"));
     assert!(plist.contains(jcode_build_meta::version()));
 }

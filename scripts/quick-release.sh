@@ -100,7 +100,7 @@ fi
 # signature otherwise uses cargo's hashed output name, which macOS Tahoe treats
 # as a new program on every release (duplicate "Allow in the Menu Bar" entries,
 # #621). Must match the identifier in .github/workflows/release.yml.
-MACOS_SIGNING_IDENTIFIER="com.jcode.cli"
+MACOS_SIGNING_IDENTIFIER="dev.lupus.cli"
 sign_macos_binary() {
     local bin="$1"
     if command -v codesign &>/dev/null; then

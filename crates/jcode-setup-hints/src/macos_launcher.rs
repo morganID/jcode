@@ -22,7 +22,7 @@ const MACOS_APP_ICON_BYTES: &[u8] = include_bytes!(concat!(
 const MACOS_NOTIFICATION_APP_NAME: &str = "Lupus Notifications.app";
 const MACOS_NOTIFICATION_EXECUTABLE: &str = "jcode-notification-broker";
 const MACOS_NOTIFICATION_VERSION_MARKER: &str = "jcode-broker-version";
-const MACOS_NOTIFICATION_BUNDLE_ID: &str = "com.jcode.notifications";
+const MACOS_NOTIFICATION_BUNDLE_ID: &str = "dev.lupus.notifications";
 
 /// Bundle identifiers of CLI-generated launchers that must be removed.
 /// `com.jcode.app` is the original `jcode.app`, `com.jcode.launcher` the later
