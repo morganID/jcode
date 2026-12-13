@@ -91,7 +91,7 @@ class Jcode < Formula
   end
 
   test do
-    assert_match "jcode", shell_output("#{bin}/jcode --version")
+    assert_match(/Lupus|jcode/, shell_output("#{bin}/jcode --version"))
   end
 end
 EOF

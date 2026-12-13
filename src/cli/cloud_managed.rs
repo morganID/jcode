@@ -727,7 +727,7 @@ version_matches() {{
   [ -z "$development_candidate" ] || return 0
   version=$(version_output "$1") || return 1
   case "$version" in
-    "jcode $want"|"jcode $want "*|"$want"|"$want "*) return 0 ;;
+    "Lupus $want"|"Lupus $want "*|"lupus $want"|"lupus $want "*|"jcode $want"|"jcode $want "*|"$want"|"$want "*) return 0 ;;
     *) return 1 ;;
   esac
 }}
@@ -736,7 +736,7 @@ version_at_least() {{
   # A newer compatible stable release need not be downgraded. Compare decimal
   # components as strings to avoid floating-point/lexicographic version errors.
   printf '%s\n' "$version" | awk -v want="$want" '
-    NR == 1 {{ version = ($1 == "jcode" ? $2 : $1) }}
+    NR == 1 {{ version = ($1 == "Lupus" || $1 == "lupus" || $1 == "jcode" ? $2 : $1) }}
     END {{
       if (NR != 1 || version !~ /^v[0-9]+\.[0-9]+\.[0-9]+$/) exit 1;
       sub(/^v/, "", version); sub(/^v/, "", want);

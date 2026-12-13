@@ -33,7 +33,7 @@ pub(crate) enum ProviderAuthArg {
 }
 
 #[derive(Parser, Debug)]
-#[command(name = "jcode")]
+#[command(name = "Lupus")]
 #[command(version = jcode_build_meta::version())]
 #[command(about = "Lupus: A coding agent using Claude Max or ChatGPT Pro subscriptions")]
 pub(crate) struct Args {

@@ -298,14 +298,17 @@ fn safe_version(bytes: &[u8]) -> Option<String> {
             return None;
         }
     };
-    let version = text.strip_prefix("jcode ")?.split_whitespace().next()?;
+    let version = ["Lupus ", "lupus ", "jcode "]
+        .into_iter()
+        .find_map(|prefix| text.strip_prefix(prefix))
+        .and_then(|rest| rest.split_whitespace().next())?;
     let release = version.trim_start_matches('v').split('-').next()?;
     (release.len() <= 40
         && release.split('.').count() == 3
         && release
             .split('.')
             .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit())))
-    .then(|| format!("jcode {release}"))
+    .then(|| format!("Lupus {release}"))
 }
 
 pub(super) fn doctor(target: &super::Target, json: bool) -> Result<()> {
@@ -461,11 +464,15 @@ mod tests {
         let json = serde_json::to_string(&safe_problem(raw)).unwrap();
         assert!(!json.contains("secret-token"));
         assert_eq!(
+            safe_version(b"Lupus v0.99.714-dev (secret-token)"),
+            Some("Lupus 0.99.714".into())
+        );
+        assert_eq!(
             safe_version(b"jcode v0.99.714-dev (secret-token)"),
-            Some("jcode 0.99.714".into())
+            Some("Lupus 0.99.714".into())
         );
         assert!(safe_version(b"Bearer secret-token").is_none());
-        assert!(safe_version(b"jcode \xff").is_none());
+        assert!(safe_version(b"Lupus \xff").is_none());
     }
 
     #[test]
