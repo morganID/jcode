@@ -831,6 +831,37 @@ mod tests {
             None
         );
     }
+    #[test]
+    fn failed_account_is_queued_at_back_and_next_ready_activated() {
+        let _guard = lock_test_env();
+        let home = tempfile::tempdir().unwrap();
+        let previous = std::env::var_os("JCODE_HOME");
+        crate::env::set_var("JCODE_HOME", home.path());
+        let account = |label: &str| StoredAccount {
+            label: label.to_string(),
+            tokens: AntigravityTokens {
+                access_token: "token".to_string(),
+                refresh_token: "refresh".to_string(),
+                expires_at: 0,
+                email: Some(format!("{label}@example.com")),
+                project_id: None,
+            },
+        };
+        save_accounts_file(&AccountsFile {
+            active: Some("a".to_string()),
+            accounts: vec![account("a"), account("b"), account("c")],
+        })
+        .unwrap();
+        let next = rotate_failed_account("a").unwrap();
+        assert_eq!(next, "b");
+        let file = load_accounts_file().unwrap();
+        assert_eq!(file.active.as_deref(), Some("b"));
+        assert_eq!(file.accounts.last().unwrap().label, "a");
+        match previous {
+            Some(value) => crate::env::set_var("JCODE_HOME", value),
+            None => crate::env::remove_var("JCODE_HOME"),
+        }
+    }
 }
 
 /// A labeled account from the optional multi-account sidecar store.
@@ -870,6 +901,87 @@ pub fn accounts() -> Result<Vec<StoredAccount>> {
         .clone()
         .unwrap_or_else(|| "active".to_string());
     Ok(vec![StoredAccount { label, tokens }])
+}
+
+fn load_accounts_file() -> Result<AccountsFile> {
+    let path = accounts_path()?;
+    if !path.exists() {
+        return Ok(AccountsFile::default());
+    }
+    crate::storage::harden_secret_file_permissions(&path);
+    crate::storage::read_json(&path)
+}
+
+fn save_accounts_file(file: &AccountsFile) -> Result<()> {
+    let path = accounts_path()?;
+    crate::storage::write_json_secret(&path, file)
+}
+
+/// Label of the account currently backing `antigravity_oauth.json`.
+pub fn active_account_label() -> Option<String> {
+    if let Ok(file) = load_accounts_file()
+        && let Some(label) = file.active
+        && !label.trim().is_empty()
+    {
+        return Some(label);
+    }
+    load_tokens().ok().and_then(|tokens| tokens.email)
+}
+
+fn antigravity_account_ready(label: &str) -> bool {
+    crate::provider::provider_unavailability_detail_for_account_label("antigravity", Some(label))
+        .is_none()
+}
+
+/// Move a failed account to the back of the sidecar queue and activate the
+/// next ready account. Routing happens here, before any model picker is built.
+pub fn rotate_failed_account(label: &str) -> Result<String> {
+    let mut file = load_accounts_file()?;
+    if file.accounts.is_empty() {
+        return Ok(label.to_string());
+    }
+    if let Some(index) = file
+        .accounts
+        .iter()
+        .position(|account| account.label == label)
+    {
+        let failed = file.accounts.remove(index);
+        file.accounts.push(failed);
+    }
+    let next = file
+        .accounts
+        .iter()
+        .find(|account| account.label != label && antigravity_account_ready(&account.label))
+        .or_else(|| {
+            file.accounts
+                .iter()
+                .find(|account| antigravity_account_ready(&account.label))
+        })
+        .or_else(|| file.accounts.first())
+        .cloned();
+    let Some(next) = next else {
+        return Ok(label.to_string());
+    };
+    let next_label = next.label.clone();
+    save_tokens(&next.tokens)?;
+    file.active = Some(next_label.clone());
+    save_accounts_file(&file)?;
+    crate::logging::info(&format!(
+        "Antigravity account '{label}' failed; queued at the back and switched to '{next_label}'"
+    ));
+    Ok(next_label)
+}
+
+/// Rotate away from the active account if its scoped cooldown is still live.
+/// Returns the new label when a switch happened.
+pub fn rotate_ready_active_account() -> Result<Option<String>> {
+    let Some(label) = active_account_label() else {
+        return Ok(None);
+    };
+    if antigravity_account_ready(&label) {
+        return Ok(None);
+    }
+    rotate_failed_account(&label).map(Some)
 }
 
 /// Refresh a sidecar account without touching the active `antigravity_oauth.json`.

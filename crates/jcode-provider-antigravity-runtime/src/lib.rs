@@ -11,13 +11,13 @@ use jcode_message_types::{ConnectionPhase, Message, StreamEvent, ToolDefinition}
 use jcode_provider_antigravity::{
     AVAILABLE_MODELS, CatalogModel, CatalogSnapshot, DEFAULT_FALLBACK_MODEL, PersistedCatalog,
     X_GOOG_API_CLIENT, antigravity_compatible_schema, antigravity_user_agent, catalog_is_stale,
-    catalog_model_detail, client_metadata_header, merge_antigravity_model_ids,
-    remap_unsupported_model, stream_generate_content_api_url,
+    catalog_model_detail, client_metadata_header, merge_antigravity_model_ids, model_is_claude,
+    model_is_gemini, remap_unsupported_model, stream_generate_content_api_url,
 };
 #[cfg(test)]
 use jcode_provider_antigravity::{
     flatten_schema_combiners, generate_content_api_url, is_retryable_empty_turn, metadata_platform,
-    model_is_claude, model_is_gemini, strip_numeric_schema_bounds,
+    strip_numeric_schema_bounds,
 };
 use jcode_provider_core::{EventStream, Provider};
 #[cfg(test)]
@@ -38,6 +38,89 @@ use tokio_stream::wrappers::ReceiverStream;
 use uuid::Uuid;
 
 const DEFAULT_MODEL: &str = "default";
+const PREFERRED_CLAUDE_MODEL: &str = "claude-sonnet-4-6";
+
+/// Curate Antigravity's model surface before it reaches the picker.
+///
+/// Multi-account routing stays behind this layer: the picker should only see
+/// one Claude and one Gemini route, each chosen from the models the active
+/// account can actually use. A disabled/unavailable model never reaches here.
+fn curated_catalog_routes(catalog: Vec<CatalogModel>) -> Vec<CatalogModel> {
+    let claude = catalog
+        .iter()
+        .filter(|model| model.available && model_is_claude(&model.id))
+        .max_by_key(|model| claude_route_rank(&model.id))
+        .cloned();
+    let gemini = catalog
+        .iter()
+        .filter(|model| model.available && model_is_gemini(&model.id))
+        .max_by_key(|model| gemini_route_rank(&model.id))
+        .cloned();
+    let mut routes = Vec::new();
+    if let Some(model) = claude {
+        routes.push(model);
+    }
+    if let Some(model) = gemini {
+        routes.push(model);
+    }
+    routes
+}
+
+fn claude_route_rank(model: &str) -> u32 {
+    let lower = model.to_ascii_lowercase();
+    if model == PREFERRED_CLAUDE_MODEL {
+        return 1000;
+    }
+    if lower.contains("disabled") {
+        return 0;
+    }
+    let family = if lower.contains("sonnet") {
+        400
+    } else if lower.contains("opus") {
+        300
+    } else {
+        100
+    };
+    family
+        + if lower.contains("4-6") || lower.contains("4.6") {
+            80
+        } else {
+            0
+        }
+        + if lower.contains("thinking") { 20 } else { 0 }
+}
+
+fn gemini_route_rank(model: &str) -> u32 {
+    let lower = model.to_ascii_lowercase();
+    if lower.contains("disabled") {
+        return 0;
+    }
+    let family = if lower.contains("hydrogen") {
+        500
+    } else if lower.contains("neon") || lower.contains("carbon") {
+        450
+    } else if lower.contains("3.1-pro") || lower.contains("pro-agent") {
+        400
+    } else if lower.contains("3.8") || lower.contains("3.5") {
+        300
+    } else if lower.contains("3-flash") || lower.contains("flash") {
+        200
+    } else {
+        100
+    };
+    let tier = if lower.contains("xhigh") {
+        80
+    } else if lower.contains("high") {
+        70
+    } else if lower.contains("medium") {
+        60
+    } else if lower.contains("low") {
+        50
+    } else {
+        20
+    };
+    family + tier
+}
 
 pub struct AntigravityProvider {
     client: reqwest::Client,
@@ -732,6 +815,11 @@ impl Provider for AntigravityProvider {
         system: &str,
         _resume_session_id: Option<&str>,
     ) -> Result<EventStream> {
+        if let Ok(Some(next)) = antigravity_auth::rotate_ready_active_account() {
+            jcode_base::logging::info(&format!(
+                "Antigravity request routed to next queued account: {next}"
+            ));
+        }
         let model = self
             .model
             .read()
@@ -980,6 +1068,10 @@ impl Provider for AntigravityProvider {
         "antigravity"
     }
 
+    fn oauth_account_label(&self) -> Option<String> {
+        antigravity_auth::active_account_label()
+    }
+
     fn model(&self) -> String {
         self.model
             .read()
@@ -1120,7 +1212,7 @@ impl Provider for AntigravityProvider {
     fn model_routes(&self) -> Vec<jcode_provider_core::ModelRoute> {
         let catalog = self.fetched_catalog();
         if !catalog.is_empty() {
-            return catalog
+            return curated_catalog_routes(catalog)
                 .into_iter()
                 .map(|model| jcode_provider_core::ModelRoute {
                     model: model.id.clone(),
@@ -1134,10 +1226,26 @@ impl Provider for AntigravityProvider {
                 .collect();
         }
 
-        self.available_models_display()
+        let fallback: Vec<CatalogModel> = self
+            .available_models_display()
+            .into_iter()
+            .map(|id| CatalogModel {
+                id,
+                display_name: None,
+                reset_time: None,
+                tag_title: None,
+                model_provider: None,
+                max_tokens: None,
+                max_output_tokens: None,
+                recommended: false,
+                available: true,
+                remaining_fraction_milli: None,
+            })
+            .collect();
+        curated_catalog_routes(fallback)
             .into_iter()
             .map(|model| jcode_provider_core::ModelRoute {
-                model,
+                model: model.id.clone(),
                 provider: "Antigravity".to_string(),
                 api_method: "https".to_string(),
                 available: true,
@@ -1160,6 +1268,7 @@ impl Provider for AntigravityProvider {
     }
 
     async fn prefetch_models(&self) -> Result<()> {
+        let _ = antigravity_auth::rotate_ready_active_account();
         match self.fetch_available_models().await {
             Ok(snapshot) => {
                 if !snapshot.models.is_empty() {

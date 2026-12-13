@@ -141,11 +141,20 @@ impl Agent {
             ("claude", Some(jcode_provider_core::ResolvedCredential::ApiKey), _) => {
                 ("anthropic-api", None)
             }
+            ("antigravity", _, Some(label)) => ("antigravity", Some(label)),
             ("openai" | "claude", _, _) => return,
             (single, _, _) => (single, None),
         };
         if crate::provider::provider_unavailability_detail_for_account_label(key, label).is_none() {
             crate::provider::record_provider_unavailable_for_account_label(key, label, error);
+        }
+        if key == "antigravity"
+            && let Some(label) = label
+            && let Ok(next) = jcode_base::auth::antigravity::rotate_failed_account(label)
+        {
+            crate::logging::info(&format!(
+                "Antigravity account '{label}' cooled down; next queued account is '{next}'"
+            ));
         }
     }
 
@@ -384,10 +393,7 @@ impl Agent {
             Ok(()) => {
                 let current = self.provider.reasoning_effort();
                 self.session.reasoning_effort = current.clone();
-                crate::session_effort::record_session_effort(
-                    &self.session.id,
-                    current.as_deref(),
-                );
+                crate::session_effort::record_session_effort(&self.session.id, current.as_deref());
                 self.log_env_snapshot("jarvis_default_reasoning_effort");
                 Some(current)
             }

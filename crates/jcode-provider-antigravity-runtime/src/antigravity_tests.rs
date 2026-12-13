@@ -1239,3 +1239,33 @@ fn antigravity_retries_malformed_function_call_after_thought_only_turn() {
 
     assert_eq!(tool_names, vec!["read"]);
 }
+
+#[test]
+fn curated_catalog_routes_expose_one_claude_and_strongest_gemini() {
+    let model = |id: &str, available: bool| CatalogModel {
+        id: id.to_string(),
+        display_name: None,
+        reset_time: None,
+        tag_title: None,
+        model_provider: None,
+        max_tokens: None,
+        max_output_tokens: None,
+        recommended: false,
+        available,
+        remaining_fraction_milli: None,
+    };
+    let routes = curated_catalog_routes(vec![
+        model("claude-opus-5-5-disabled", false),
+        model("claude-opus-5-5", true),
+        model(PREFERRED_CLAUDE_MODEL, true),
+        model("gemini-3-flash", true),
+        model("gemini-4-hydrogen-high", true),
+        model("gemini-4-hydrogen-xhigh", true),
+        model("gemini-4-neon-disabled", false),
+    ]);
+    let ids: Vec<_> = routes.iter().map(|route| route.id.as_str()).collect();
+    assert_eq!(
+        ids,
+        vec![PREFERRED_CLAUDE_MODEL, "gemini-4-hydrogen-xhigh"]
+    );
+}
