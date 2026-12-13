@@ -194,6 +194,8 @@ struct FetchAvailableModelEntry {
     #[serde(default)]
     pub recommended: bool,
     #[serde(default)]
+    pub disabled: bool,
+    #[serde(default)]
     pub tag_title: Option<String>,
     #[serde(default)]
     pub model_provider: Option<String>,
@@ -314,12 +316,13 @@ pub fn parse_fetch_available_models_response(
         if id.is_empty() {
             continue;
         }
-        let available = entry
-            .quota_info
-            .as_ref()
-            .and_then(|quota| quota.remaining_fraction)
-            .map(|remaining| remaining > 0.0)
-            .unwrap_or(true);
+        let available = !entry.disabled
+            && entry
+                .quota_info
+                .as_ref()
+                .and_then(|quota| quota.remaining_fraction)
+                .map(|remaining| remaining > 0.0)
+                .unwrap_or(true);
         by_id.insert(
             id.to_string(),
             CatalogModel {
@@ -678,6 +681,7 @@ pub fn flatten_schema_combiners(schema: &Value) -> Value {
 #[cfg(test)]
 mod endpoint_tests {
     use super::*;
+    use serde_json::json;
     use std::sync::Mutex;
 
     // Serialize env-var mutation across tests in this module: `std::env` is
@@ -833,5 +837,24 @@ mod endpoint_tests {
         unsafe {
             std::env::remove_var(ENDPOINT_ENV);
         }
+    }
+
+    #[test]
+    fn disabled_catalog_models_are_not_available() {
+        let response: FetchAvailableModelsResponse = serde_json::from_value(json!({
+            "models": {
+                "claude-sonnet-5-5-disabled": {"disabled": true},
+                "gemini-4-hydrogen-xhigh": {"disabled": false}
+            }
+        }))
+        .unwrap();
+        let snapshot = parse_fetch_available_models_response(&response);
+        let available: std::collections::HashMap<_, _> = snapshot
+            .models
+            .iter()
+            .map(|model| (model.id.as_str(), model.available))
+            .collect();
+        assert_eq!(available.get("claude-sonnet-5-5-disabled"), Some(&false));
+        assert_eq!(available.get("gemini-4-hydrogen-xhigh"), Some(&true));
     }
 }
