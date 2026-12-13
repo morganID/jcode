@@ -2169,8 +2169,8 @@ fn test_model_picker_effort_variants_follow_each_route_vocabulary() {
                 && entry.effort.as_deref() == Some(effort)
                 && entry
                     .options
-                    .first()
-                    .is_some_and(|route| route.api_method == api_method)
+                    .iter()
+                    .any(|route| route.api_method == api_method)
         })
     };
 

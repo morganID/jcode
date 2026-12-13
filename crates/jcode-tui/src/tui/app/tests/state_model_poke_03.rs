@@ -1478,13 +1478,13 @@ fn test_model_picker_waits_for_async_post_login_catalog_activation() {
         picker
             .entries
             .iter()
-            .any(|entry| entry.name == "claude-opus-4.6")
+            .any(|entry| entry.name.starts_with("claude-opus-4.6"))
     );
     assert!(
         picker
             .entries
             .iter()
-            .any(|entry| entry.name == "grok-code-fast-1")
+            .any(|entry| entry.name.starts_with("grok-code-fast-1"))
     );
 }
 
@@ -1810,8 +1810,15 @@ fn test_agent_model_picker_openrouter_bare_openai_route_saves_openai_catalog_pre
         .iter()
         .position(|&i| i == model_idx)
         .expect("entry should be in filtered list");
+    let option_idx = picker.entries[model_idx]
+        .options
+        .iter()
+        .position(|route| route.api_method == "openrouter")
+        .expect("openrouter route should be queued on the model row");
 
-    app.inline_interactive_state.as_mut().unwrap().selected = filtered_pos;
+    let picker = app.inline_interactive_state.as_mut().unwrap();
+    picker.selected = filtered_pos;
+    picker.entries[model_idx].selected_option = option_idx;
     app.handle_key(KeyCode::Enter, KeyModifiers::empty())
         .expect("agent model picker selection should succeed");
 
@@ -1888,131 +1895,54 @@ GPT:
 }
 
 #[test]
-fn test_login_smoke_model_picker_renders_unstacked_provider_rows() {
+fn test_login_smoke_model_picker_shows_model_names_only() {
     let mut app = create_login_smoke_model_app();
-    app.display_messages = vec![DisplayMessage::system("seed render state")];
-    app.bump_display_messages_version();
     app.open_model_picker();
     wait_for_model_picker_load(&mut app);
+    {
+        let picker = app
+            .inline_interactive_state
+            .as_ref()
+            .expect("model picker should be open");
+        assert_eq!(
+            picker.max_navigable_column(),
+            0,
+            "account/provider column should not be navigable in the plain model picker"
+        );
+        let mut names: Vec<_> = picker.entries.iter().map(|e| e.name.as_str()).collect();
+        names.sort_unstable();
+        let before = names.len();
+        names.dedup();
+        assert_eq!(names.len(), before, "each model should appear once");
+        assert!(
+            picker.entries.iter().any(|entry| {
+                entry.name.starts_with("gpt-5.4") && entry.options.len() >= 2
+            }),
+            "multiple account routes should stay queued behind one model row"
+        );
+    }
 
-    let render_filtered = |app: &mut App, filter: &str| {
+    {
         let picker = app
             .inline_interactive_state
             .as_mut()
             .expect("model picker should be open");
-        picker.filter = filter.to_string();
+        picker.filter = "gpt-5.4".to_string();
         App::apply_inline_interactive_filter(picker);
-        let _render_lock = scroll_render_test_lock();
-        let backend = ratatui::backend::TestBackend::new(180, 48);
-        let mut terminal = ratatui::Terminal::new(backend).expect("failed to create test terminal");
-        render_and_snap(app, &mut terminal)
-    };
-
-    // Effort-capable routes now expand into multiple rows. Render focused
-    // slices so each provider remains observable without assuming the complete
-    // catalog fits in one terminal viewport.
-    let openai_text = render_filtered(&mut app, "gpt-5.4");
-    let comtegra_text = render_filtered(&mut app, "glm-51-nvfp4");
-    let copilot_text = render_filtered(&mut app, "claude-opus-4.6");
-    let deepseek_text = render_filtered(&mut app, "deepseek/deepseek-v4-pro");
-    let kimi_text = render_filtered(&mut app, "moonshotai/kimi-k2.5");
-    let openrouter_openai_text = render_filtered(&mut app, "openai/gpt-5.5");
-
+    }
+    let _render_lock = scroll_render_test_lock();
+    let backend = ratatui::backend::TestBackend::new(180, 48);
+    let mut terminal = ratatui::Terminal::new(backend).expect("failed to create test terminal");
+    let text = render_and_snap(&mut app, &mut terminal);
     assert!(
-        openai_text.contains("▸ GPT-5.4") && openai_text.contains("↑↓ choose"),
-        "rendered /model suggestions should show the selected row and navigation, got:\n{}",
-        openai_text
+        text.contains("gpt-5.4") || text.contains("GPT-5.4"),
+        "model name should still be visible, got:\n{}",
+        text
     );
-    assert!(
-        openai_text.contains("GPT-5.4")
-            && openai_text.contains("OpenAI")
-            && openai_text.contains("oauth")
-            && openai_text.contains("api key"),
-        "OpenAI OAuth and API-key routes should be separately visible, got:\n{}",
-        openai_text
-    );
-    let glm_row = comtegra_text
-        .lines()
-        .find(|line| line.contains("glm-51-nvfp4"))
-        .unwrap_or("");
-    assert!(
-        glm_row.contains("Comtegra GPU Cloud")
-            && glm_row.contains("api key")
-            && !glm_row.contains("copilot"),
-        "Comtegra GLM row should show its provider and API-key method, got row `{}` in:\n{}",
-        glm_row,
-        comtegra_text
-    );
-    assert!(
-        comtegra_text.contains("glm-51-nvfp4")
-            && comtegra_text.contains("Comtegra GPU Cloud")
-            && comtegra_text.contains("new"),
-        "Comtegra login route should be visible and marked new, got:\n{}",
-        comtegra_text
-    );
-    assert!(
-        copilot_text.contains("Claude Opus 4.6") && copilot_text.contains("Copilot"),
-        "Copilot route should be visible, got:\n{}",
-        copilot_text
-    );
-    assert!(
-        deepseek_text.contains("deepseek/deepseek-v4-pro") && deepseek_text.contains("openrouter"),
-        "OpenRouter route should be visible, got:\n{}",
-        deepseek_text
-    );
-    let deepseek_auto_row = deepseek_text
-        .lines()
-        .find(|line| line.contains("deepseek/deepseek-v4-pro") && line.contains("auto"))
-        .unwrap_or("");
-    let deepseek_provider_row = deepseek_text
-        .lines()
-        .find(|line| line.contains("deepseek/deepseek-v4-pro") && line.contains("DeepSeek"))
-        .unwrap_or("");
-    assert!(
-        !deepseek_auto_row.contains('★'),
-        "OpenRouter auto route should not carry the recommended marker, got row `{}` in:\n{}",
-        deepseek_auto_row,
-        deepseek_text
-    );
-    assert!(
-        !deepseek_provider_row.contains('★'),
-        "OpenRouter provider-specific routes should not carry the recommended marker, got row `{}` in:\n{}",
-        deepseek_provider_row,
-        deepseek_text
-    );
-    let kimi25_row = kimi_text
-        .lines()
-        .find(|line| line.contains("moonshotai/kimi-k2.5"))
-        .unwrap_or("");
-    assert!(
-        !kimi25_row.contains('★'),
-        "Kimi K2.5 should not be recommended, got row `{}` in:\n{}",
-        kimi25_row,
-        kimi_text
-    );
-    let openrouter_openai_row = openrouter_openai_text
-        .lines()
-        .find(|line| line.contains("openai/gpt-5.5"))
-        .unwrap_or("");
-    assert!(
-        openrouter_openai_row.contains("OpenRou")
-            && openrouter_openai_row.contains("openrouter")
-            && !openrouter_openai_row.contains("api key"),
-        "OpenRouter endpoint routes should not look like native OpenAI API-key rows, got row `{}` in:\n{}",
-        openrouter_openai_row,
-        openrouter_openai_text
-    );
-    for text in [
-        &openai_text,
-        &comtegra_text,
-        &copilot_text,
-        &deepseek_text,
-        &kimi_text,
-        &openrouter_openai_text,
-    ] {
+    for hidden in ["OpenAI", "Comtegra", "Copilot", "openrouter", "api key"] {
         assert!(
-            !text.contains("(2)"),
-            "provider routes should not be hidden behind stacked option counts, got:\n{}",
+            !text.contains(hidden),
+            "model picker should not show {hidden}, got:\n{}",
             text
         );
     }
@@ -3187,6 +3117,28 @@ fn test_finish_turn_does_not_challenge_moderate_or_unrecorded_confidence_jumps()
             );
         }
     });
+}
+
+#[test]
+fn test_model_picker_groups_accounts_for_one_model_row() {
+    let mut app = create_login_smoke_model_app();
+    app.open_model_picker();
+    wait_for_model_picker_load(&mut app);
+    let picker = app
+        .inline_interactive_state
+        .as_ref()
+        .expect("model picker should be open");
+    let mut names: Vec<_> = picker.entries.iter().map(|e| e.name.as_str()).collect();
+    names.sort_unstable();
+    let before = names.len();
+    names.dedup();
+    assert_eq!(names.len(), before, "model names must not repeat");
+    assert!(
+        picker.entries.iter().any(|entry| {
+            entry.name.starts_with("gpt-5.4") && entry.options.len() >= 2
+        }),
+        "multiple account routes should queue behind one model row"
+    );
 }
 
 #[path = "state_model_poke_03/prompt_history_keys.rs"]

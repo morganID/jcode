@@ -177,7 +177,7 @@ fn selected_route_notice_text(
     picker: &crate::tui::InlineInteractiveState,
     route: Option<&crate::tui::PickerOption>,
 ) -> Option<(String, bool)> {
-    if picker.kind != crate::tui::PickerKind::Model {
+    if picker.kind != crate::tui::PickerKind::Model || !picker.is_agent_target_picker() {
         return None;
     }
     let route = route?;
@@ -472,6 +472,8 @@ pub(super) fn model_suggestion_lines(
         return Vec::new();
     }
     let dim = Style::default().fg(dim_color());
+    let name_only_model =
+        picker.kind == crate::tui::PickerKind::Model && !picker.is_agent_target_picker();
     if picker.filtered.is_empty() {
         let message = if picker.filter.is_empty() {
             "No matching models".to_string()
@@ -533,7 +535,7 @@ pub(super) fn model_suggestion_lines(
         if entry.is_current {
             spans.push(Span::styled(" current", dim));
         }
-        if let Some(route) = route {
+        if let Some(route) = route.filter(|_| !name_only_model) {
             let route_style = if row == selected { style } else { dim };
             let name_width = display_width(&picker_entry_display_name(entry))
                 + if entry.is_current {
@@ -742,6 +744,9 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         [model_width, provider_width, via_width]
     };
 
+    let name_only_model = picker.kind == crate::tui::PickerKind::Model
+        && !picker.is_agent_target_picker()
+        && !is_preview;
     let mut header_spans: Vec<Span> = Vec::new();
 
     let first_label = col_labels[0];
@@ -756,23 +761,25 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
         first_style,
     ));
 
-    let second_label = col_labels[1];
-    let second_w = col_widths[1];
-    let second_style = if col_logical[1] == col {
-        col_focus_style
-    } else {
-        col_dim_style
-    };
-    header_spans.push(Span::styled(
-        if is_preview {
-            format!(" {:<w$}", second_label, w = second_w.saturating_sub(1))
+    if !name_only_model {
+        let second_label = col_labels[1];
+        let second_w = col_widths[1];
+        let second_style = if col_logical[1] == col {
+            col_focus_style
         } else {
-            format!("{:<w$}", second_label, w = second_w)
-        },
-        second_style,
-    ));
+            col_dim_style
+        };
+        header_spans.push(Span::styled(
+            if is_preview {
+                format!(" {:<w$}", second_label, w = second_w.saturating_sub(1))
+            } else {
+                format!("{:<w$}", second_label, w = second_w)
+            },
+            second_style,
+        ));
+    }
 
-    if !is_account_picker {
+    if !is_account_picker && !name_only_model {
         let third_label = col_labels[2];
         let third_style = if col_logical[2] == col {
             col_focus_style
@@ -987,7 +994,8 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
 
             spans.extend(title_spans);
             spans.push(Span::styled(state_display, state_style));
-            if let Some(route) = route
+            if picker.kind != crate::tui::PickerKind::Model
+                && let Some(route) = route
                 && let Some(detail_text) = route_detail_display_text(&route.detail, unavailable)
                 && detail_width > 0
             {
@@ -1086,14 +1094,19 @@ pub(super) fn draw_inline_interactive(frame: &mut Frame, app: &dyn TuiState, are
             Style::default().fg(rgb(220, 190, 120))
         };
 
+        let model_picker_name_only = picker.kind == crate::tui::PickerKind::Model
+            && !picker.is_agent_target_picker()
+            && !is_preview;
         if is_preview && !is_account_picker {
             spans.push(Span::styled(provider_display, provider_style));
             spans.extend(model_spans);
             spans.push(Span::styled(via_display, via_style));
         } else {
             spans.extend(model_spans);
-            spans.push(Span::styled(provider_display, provider_style));
-            spans.push(Span::styled(via_display, via_style));
+            if !model_picker_name_only {
+                spans.push(Span::styled(provider_display, provider_style));
+                spans.push(Span::styled(via_display, via_style));
+            }
         }
 
         if let Some(route) = route

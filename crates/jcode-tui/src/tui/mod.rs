@@ -1960,6 +1960,11 @@ impl InlineInteractiveState {
     }
 
     pub fn max_navigable_column(&self) -> usize {
+        // The plain /model picker shows model names only; account/provider
+        // routes stay in the queue behind the chosen row.
+        if self.kind == PickerKind::Model && !self.is_agent_target_picker() {
+            return 0;
+        }
         match self.schema().layout {
             InlineInteractiveLayout::Compact => 0,
             InlineInteractiveLayout::ThreeColumn => 2,

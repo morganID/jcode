@@ -62,17 +62,15 @@ fn fallback_route_details_are_warning_limited() {
 }
 
 #[test]
-fn selected_fallback_model_shows_warning_notice() {
+fn selected_fallback_model_hides_warning_notice_in_name_only_picker() {
     let mut picker = sample_picker();
     picker.entries[0].options[0].detail =
         "https://mkp-api.fptcloud.com; fallback: static provider model list".to_string();
 
-    let (notice, warning) = selected_route_notice_text(&picker, picker.entries[0].active_option())
-        .expect("fallback model should show a warning notice");
-
-    assert!(warning);
-    assert!(notice.starts_with("⚠ "));
-    assert!(notice.contains("fallback: static provider model list"));
+    assert!(
+        selected_route_notice_text(&picker, picker.entries[0].active_option()).is_none(),
+        "plain model picker must not show route warnings"
+    );
 }
 
 fn sample_picker() -> crate::tui::InlineInteractiveState {
@@ -108,7 +106,7 @@ fn sample_picker() -> crate::tui::InlineInteractiveState {
 }
 
 #[test]
-fn model_suggestions_align_provider_and_method_columns() {
+fn model_suggestions_show_only_model_names() {
     let mut picker = sample_picker();
     picker.entries[0].is_default = true;
     let mut other = picker.entries[0].clone();
@@ -134,12 +132,18 @@ fn model_suggestions_align_provider_and_method_columns() {
                     .collect()
             })
             .collect();
-        let column =
-            |row: usize, label: &str| display_width(&texts[row][..texts[row].find(label).unwrap()]);
-        assert_eq!(column(0, "openai"), column(1, "Anthropic"));
-        assert_eq!(column(0, "oauth"), column(1, "api key"));
-        assert!(texts[0].contains("default current"));
-        assert!(texts[1].contains("Sep 2026"));
+        assert!(
+            texts
+                .iter()
+                .any(|text| text.to_ascii_lowercase().contains("gpt-5.4")),
+            "model name should be visible, got {texts:?}"
+        );
+        for hidden in ["openai", "Anthropic", "oauth", "api key"] {
+            assert!(
+                !texts.iter().any(|text| text.contains(hidden)),
+                "model picker should hide {hidden}, got {texts:?}"
+            );
+        }
     }
 }
 
@@ -298,27 +302,15 @@ fn route_detail_display_text_prefixes_unavailable_reason() {
 }
 
 #[test]
-fn selected_model_route_notice_explains_unavailable_and_limited_routes() {
+fn selected_model_route_notice_is_hidden_in_name_only_picker() {
     let mut picker = sample_picker();
     picker.entries[0].options[0].available = false;
     picker.entries[0].options[0].detail = "legacy Bedrock model".to_string();
-    let notice = selected_route_notice_text(&picker, picker.entries[0].active_option());
-    assert_eq!(
-        notice
-            .as_ref()
-            .map(|(text, warning)| (text.as_str(), *warning)),
-        Some(("× unavailable · legacy Bedrock model", true))
-    );
+    assert!(selected_route_notice_text(&picker, picker.entries[0].active_option()).is_none());
 
     picker.entries[0].options[0].available = true;
     picker.entries[0].options[0].detail = "ConverseStream · no tools".to_string();
-    let notice = selected_route_notice_text(&picker, picker.entries[0].active_option());
-    assert_eq!(
-        notice
-            .as_ref()
-            .map(|(text, warning)| (text.as_str(), *warning)),
-        Some(("⚠ ConverseStream · no tools", true))
-    );
+    assert!(selected_route_notice_text(&picker, picker.entries[0].active_option()).is_none());
 }
 
 #[test]
@@ -399,7 +391,7 @@ fn oauth_row_displays_email_instead_of_account_label() {
 }
 
 #[test]
-fn oauth_email_is_visible_in_unselected_suggestion_rows_and_width_scan() {
+fn oauth_email_is_hidden_in_name_only_picker() {
     let mut picker = sample_picker();
     picker.entries.push(picker.entries[0].clone());
     picker.filtered.push(1);
@@ -408,9 +400,10 @@ fn oauth_email_is_visible_in_unselected_suggestion_rows_and_width_scan() {
     picker.entries[0].options[0].detail = "account personal · full.person@example.com".into();
     let lines = model_suggestion_lines(&picker, 6);
     assert!(
-        lines
+        !lines
             .iter()
-            .any(|line| line.to_string().contains("full.person@example.com"))
+            .any(|line| line.to_string().contains("full.person@example.com")),
+        "account details must not leak into the model picker"
     );
     let wide = picker_render_width(&picker, 160);
     assert!(wide >= display_width("oauth · full.person@example.com") + 16);

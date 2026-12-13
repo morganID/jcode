@@ -1747,6 +1747,62 @@ impl App {
             }
         }
 
+        // One row per model: collapse the account/provider routes of the same
+        // model into a single entry and expose them as option columns. A route
+        // that is currently unavailable is already sorted last by
+        // `route_sort_key`, so it falls to the bottom of the queue and returns
+        // to its normal position once its cooldown expires.
+        let mut merged_entries: Vec<PickerEntry> = Vec::new();
+        let mut model_entry_index: HashMap<String, usize> = HashMap::new();
+        let mut current_routes: HashMap<String, Option<PickerOption>> = HashMap::new();
+        for entry in entries {
+            if entry.action != PickerAction::Model {
+                merged_entries.push(entry);
+                continue;
+            }
+            let current_route = if entry.is_current {
+                entry.active_option().cloned()
+            } else {
+                None
+            };
+            if let Some(&index) = model_entry_index.get(&entry.name) {
+                let target = &mut merged_entries[index];
+                target.options.extend(entry.options);
+                target.is_current |= entry.is_current;
+                target.recommendation_rank =
+                    target.recommendation_rank.min(entry.recommendation_rank);
+                target.usage_score = target.usage_score.max(entry.usage_score);
+                target.old |= entry.old;
+                target.created_date = target.created_date.clone().or(entry.created_date);
+                target.effort = target.effort.clone().or(entry.effort);
+                target.is_default |= entry.is_default;
+                target.is_favorite |= entry.is_favorite;
+                if current_route.is_some() {
+                    current_routes.insert(entry.name.clone(), current_route);
+                }
+            } else {
+                model_entry_index.insert(entry.name.clone(), merged_entries.len());
+                current_routes.insert(entry.name.clone(), current_route);
+                merged_entries.push(entry);
+            }
+        }
+        for entry in &mut merged_entries {
+            if entry.action != PickerAction::Model {
+                continue;
+            }
+            entry.options.sort_by_key(route_sort_key);
+            let current_route = current_routes.get(&entry.name).and_then(Option::as_ref);
+            entry.selected_option = current_route
+                .and_then(|current| {
+                    entry.options.iter().position(|route| {
+                        route.provider == current.provider && route.api_method == current.api_method
+                    })
+                })
+                .or_else(|| entry.options.iter().position(|route| route.available))
+                .unwrap_or(0);
+        }
+        entries = merged_entries;
+
         // Precompute every sort key once. The comparator used to rebuild an
         // owned (model, provider, api_method) lookup key for both sides of
         // every comparison, which dominated picker open time on large

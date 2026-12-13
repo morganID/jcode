@@ -547,8 +547,9 @@ fn test_model_picker_preserves_recommendation_priority_order() {
                 (model.name == prefix || model.name.starts_with(&format!("{prefix} (")))
                     && api_method.is_none_or(|method| {
                         model
-                            .active_option()
-                            .is_some_and(|route| route.api_method == method)
+                            .options
+                            .iter()
+                            .any(|route| route.api_method == method)
                     })
             })
             .unwrap_or_else(|| panic!("{prefix} {api_method:?} missing from {model_names:?}"))
@@ -594,7 +595,7 @@ fn test_model_picker_preserves_recommendation_priority_order() {
         .filter(|entry| entry.recommended)
         .count();
     assert_eq!(
-        recommended, 3,
-        "only the default routes should be recommended, got {model_names:?}"
+        recommended, 2,
+        "only the default model rows should be recommended, got {model_names:?}"
     );
 }
