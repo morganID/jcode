@@ -1260,6 +1260,7 @@ fn curated_catalog_routes_expose_one_claude_and_strongest_gemini() {
         model(PREFERRED_CLAUDE_MODEL, true),
         model("gemini-3-flash", true),
         model("gemini-4-hydrogen-high", true),
+        model("gemini-4-hydrogen-tiered-xhigh", true),
         model("gemini-4-hydrogen-xhigh", true),
         model("gemini-4-neon-disabled", false),
     ]);

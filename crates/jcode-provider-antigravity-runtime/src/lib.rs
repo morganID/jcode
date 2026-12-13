@@ -119,7 +119,9 @@ fn gemini_route_rank(model: &str) -> u32 {
     } else {
         20
     };
-    family + tier
+    family
+        + tier
+        + if lower.contains("tiered") { 0 } else { 5 }
 }
 
 pub struct AntigravityProvider {
